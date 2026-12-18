@@ -52,7 +52,7 @@ Reference commands (the replica keeps them; exact venv paths are fixed in Phase 
 ```
 py -3.13 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe -m pytest -q                     # tests (offline, no LLM)
+.venv\Scripts\python.exe -m pytest -q                     # tests (offline, no LLM, synthetic inputs)
 .venv\Scripts\python.exe run.py --help                    # CLI
 .venv\Scripts\python.exe scripts\sample_queries.py --check
 ```

@@ -2,28 +2,29 @@
 
 ## Held-out data
 
+TODO(data): there are no Maharashtra evaluation cases yet, so `eval/run_eval.py` has nothing to score.
+
 * Split by **file**: no file used to develop a profile or to train the adapter is used as a test case.
   `training/split.yaml` fixes the split; `training/train_lora.py` and `eval/adapter_eval.py` refuse to run if a
-  training file's SHA-256 also appears in the held-out set (overlap reported as 0 in `adapter_comparison.csv`).
-* Files met during development (e.g. the IMD reports of 22-10-2026 and 24-11-2026, the JAU pages used to build
-  the groundnut profile) are excluded from the held-out cases (`eval/build_cases.py`).
+  training file's SHA-256 also appears in the held-out set.
+* Files met during development are excluded from the held-out cases.
 
-| Agent | Cases | Reference fields | Held-out inputs |
-|---|---:|---:|---|
-| document_agent | 13 | 286 | DES district indicator sheets 2024-25 of 13 districts (one per region at least) |
-| tabular_agent | 10 | 30 | DAG workbook 2024-25 (newest edition, not used in development) |
-| web_api_agent | 13 | 78 | Open-Meteo 2023 files of the 13 held-out districts (+ IMD cases when a fresh report is fetched) |
-| spatial_agent | 15 | 15 | place names as written in sources → official LGD district code |
-| query_agent | 10 | 10 questions | `db/sample_queries.yaml` |
+| Agent | Held-out inputs |
+|---|---|
+| document_agent | TODO(data): district-level PDF / scanned sheets, English and Marathi |
+| tabular_agent | TODO(data): the newest edition of a workbook or CSV not used in development |
+| web_api_agent | TODO(data): weather API responses for held-out districts |
+| spatial_agent | TODO(data): place names as written in sources -> official LGD district code |
+| query_agent | TODO(data): questions for `db/sample_queries.yaml` |
 
-References are read directly from the source (cell address, JSON pointer, PDF line) and listed with
-"where to check" in `eval/cases/review_checklist.csv`; team members tick each one against the original file.
+References must be read directly from the source (cell address, JSON pointer, PDF line), listed with
+"where to check" in `eval/cases/review_checklist.csv`, and ticked against the original file by a person.
 
 ## Normalisation (declared before scoring)
 
 * Crop and variety: case and spacing ignored; synonyms from `configs/crops.yaml`.
 * Location: resolved to the location reference (LGD district code, listed town, or state) with
-  `configs/districts.yaml` aliases (e.g. Arvalli = Aravalli = LGD 672; a town counts as its district for spatial cases).
+  `configs/districts.yaml` aliases (old and variant spellings count as the same district; a town counts as its district for spatial cases).
 * Period: compared as start and end dates after parsing (conventions in `db/dictionary.md`); `missing` matches only `missing`.
 * Units: values converted to the variable's canonical unit before comparison (`'00 Ha.` = 100 ha, `'000 MT.` = 1000 t, …).
 
@@ -40,7 +41,7 @@ integer scores 0 - see `tests/test_regressions.py`).
 
 | ID | Computed as |
 |---|---|
-| M1, M2 | from `configs/sources.yaml` (14 inventory sources) |
+| M1, M2 | from `configs/sources.yaml` (inventory sources; TODO(data) until the manifest is filled) |
 | M3 | field-level F1 per agent, per source group and macro-average on the held-out cases |
 | M4 | random stored records (10 per source) re-opened in the original file at their page / cell / JSON pointer |
 | M5 | instructor's surprise items (live) |

@@ -18,3 +18,12 @@
 | 14 | 2 | No translate-then-extract for Marathi. | Grounding requires the quote verbatim in the source unit. |
 | 15 | 2 | OCR thresholds and preprocessing presets are placeholders until real scans exist. | Tuning on synthetic pages alone would overfit. |
 | 16 | 2 | UI language via `AGRI_UI_LANG`, not a new CLI flag. | Keeps CLI interfaces identical to the reference. |
+| 17 | 3 | Lexical Marathi/Hindi markers run first; lingua is only a fallback at >= 0.80. | lingua labelled a short Marathi sentence as Hindi. |
+| 18 | 3 | A Devanagari word containing another script's letter marks the PDF text layer as garbled. | A broken font map scored 1.0 (perfect) without it, so the page would never reach OCR. |
+| 19 | 3 | Kept the English canonical crop names; removed Gujarati synonyms; Marathi synonyms are TODO(data). | Crop vocabulary must not be invented. |
+| 20 | 3 | Removed `eval/build_cases.py`, `scripts/make_indicator_labels.py`, `scripts/compare_pdf_tools.py`, `docs/challenge.md` and the Gujarat-only figures. | Each depended entirely on specific Gujarat files or results. |
+| 21 | 3 | No downloads (Tesseract, tessdata, Noto font); OCR tests on real recognition are skipped. | Downloads need the user's explicit approval. |
+| 22 | 3 | Synthetic Marathi images/PDFs are rendered with PyMuPDF `insert_htmlbox`. | Pillow here lacks raqm and cannot shape Devanagari. |
+| 23 | 3 | Tests use an invented state profile (`tests/fixtures/synthetic_state_profile.yaml`), not Maharashtra. | No real district data is available, and a third state exposes leftover coupling. |
+| 24 | 3 | Reference tests that need the Gujarat corpus (weather replay, IMD parser, district tables, sample queries) were not ported. | TODO(data): re-create them when Maharashtra sources exist. |
+| 25 | 3 | matplotlib 3.11.2 ships libraqm and shapes Devanagari with Nirmala UI (V16 closed). | Checked by viewing a rendered image. |
