@@ -429,3 +429,11 @@ def test_manifest_with_a_byte_order_mark_is_read(tmp_path, monkeypatch):
     row = "SY01,data/raw/SY01/x.csv,,,abc,1,csv,,,corpus"
     manifest.write_bytes(b"\xef\xbb\xbf" + (",".join(MANIFEST_FIELDS) + "\r\n" + row + "\r\n").encode())
     assert read_manifest()[0]["source_id"] == "SY01"
+
+
+def test_export_verification_failure_is_reported(built_db, tmp_path, capsys, monkeypatch):
+    from agri import cli
+    monkeypatch.setenv("AGRI_SANDBOX", str(tmp_path))
+    monkeypatch.setattr(cli.gzip, "decompress", lambda data: b"CREATE TABLE observations (a);")
+    assert cli.main(["--db", str(built_db["db"]), "export"]) == 1
+    assert not cli._dump_path().exists() and "not exported" in capsys.readouterr().out

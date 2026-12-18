@@ -314,10 +314,12 @@ def cmd_export(args):
             handle.write(dump)
         with closing(sqlite3.connect(":memory:")) as restored:
             restored.executescript(gzip.decompress(staged.read_bytes()).decode("utf-8"))
-            assert restored.execute("SELECT COUNT(*) FROM observations").fetchone()[0] == count
-            assert restored.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+            copied = restored.execute("SELECT COUNT(*) FROM observations").fetchone()[0]
+            check = restored.execute("PRAGMA integrity_check").fetchone()[0]
+        if copied != count or check != "ok":
+            raise sqlite3.DatabaseError(f"dump does not restore: {copied} of {count} observations, integrity {check}")
         staged.replace(target)
-    except OSError as exc:
+    except (OSError, sqlite3.Error) as exc:
         print(t("export_failed", path=target, error=f"{type(exc).__name__}: {exc}"))
         return 1
     finally:
