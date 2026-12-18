@@ -237,3 +237,14 @@ def test_malformed_locator_is_not_traceable(built_db, locator):
                           WHERE o.source_id=? AND d.local_path LIKE ?""", (source, suffix)).fetchone()
     conn.close()
     assert trace_back(dict(row, locator=locator)) is False
+
+
+def test_export_closes_every_connection(built_db, tmp_path, capsys, monkeypatch):
+    from agri import cli
+    monkeypatch.setenv("AGRI_SANDBOX", str(tmp_path))
+    opened, real = [], sqlite3.connect
+    monkeypatch.setattr(sqlite3, "connect", lambda *a, **k: opened.append(real(*a, **k)) or opened[-1])
+    assert cli.main(["--db", str(built_db["db"]), "export"]) == 0 and opened
+    for conn in opened:
+        with pytest.raises(sqlite3.ProgrammingError):
+            conn.execute("SELECT 1")

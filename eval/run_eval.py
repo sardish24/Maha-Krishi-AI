@@ -476,6 +476,8 @@ def main():
         writer = csv.DictWriter(handle, fieldnames=HEADERS)
         writer.writeheader()
         writer.writerows(metrics)
+    conn.close()
+    prod.close()
     for name, rows in (("case_scores.csv", case_rows), ("errors.csv", errors), ("trajectories.csv", trajectory_rows)):
         if rows:
             with (RESULTS / name).open("w", encoding="utf-8", newline="") as handle:

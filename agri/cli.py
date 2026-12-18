@@ -298,6 +298,7 @@ def cmd_export(args):
     restored.executescript(gzip.decompress(target.read_bytes()).decode("utf-8"))
     assert restored.execute("SELECT COUNT(*) FROM observations").fetchone()[0] == count
     assert restored.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+    restored.close()
     print(t("export_done", count=count, path=target, size=target.stat().st_size / 1e6))
     return 0
 
