@@ -1,0 +1,181 @@
+.env.example
+  s_8a85d10f3f58e9::t_5d0d5de6323e00 1-15
+.gitattributes
+  s_8a85d10f3f58e9::t_49dc100da2c1a2 1-5
+.github/workflows/tests.yml
+  s_8a85d10f3f58e9::t_e4e5bec58c1d53 1-23
+.gitignore
+  s_8a85d10f3f58e9::t_b1130da326f309 1,4-46
+CONTRIBUTIONS.md
+  s_8a85d10f3f58e9::t_093b56b15940f4 1-19
+README.md
+  s_8a85d10f3f58e9::t_8434ee33252f2f 1-152
+agri/__init__.py
+  s_8a85d10f3f58e9::t_a07c7dc3fc5177 1
+agri/agents/base.py
+  s_8a85d10f3f58e9::t_ceb425ed560653 1-59
+agri/agents/document_agent.py
+  s_8a85d10f3f58e9::t_5c502b25f440f6 1-124
+agri/agents/query_agent.py
+  s_8a85d10f3f58e9::t_8a1a1428d08f15 1-398
+agri/agents/spatial_agent.py
+  s_8a85d10f3f58e9::t_de723e06b45167 1-58
+agri/agents/tabular_agent.py
+  s_8a85d10f3f58e9::t_c5d9f29dbe94eb 1-124
+agri/agents/web_api_agent.py
+  s_8a85d10f3f58e9::t_51e417a63cdc04 1-57
+agri/cli.py
+  s_8a85d10f3f58e9::t_51a947a33f113f 1-342
+agri/config.py
+  s_8a85d10f3f58e9::t_1a3e84babdebf5 1-86
+agri/core/observation.py
+  s_8a85d10f3f58e9::t_832949114a0009 1-138
+agri/core/periods.py
+  s_8a85d10f3f58e9::t_2ec6505c2aa925 1-96
+agri/core/text.py
+  s_8a85d10f3f58e9::t_9dc3a66149d382 1-74
+agri/core/units.py
+  s_8a85d10f3f58e9::t_b95b0d207188a7 1-110
+agri/llm/client.py
+  s_8a85d10f3f58e9::t_c7ba516c444670 1-43
+agri/llm/prompts.py
+  s_8a85d10f3f58e9::t_4fcb3ad4364389 1-46
+agri/orchestrator/supervisor.py
+  s_8a85d10f3f58e9::t_f43db2de893451 1-206
+agri/orchestrator/trace.py
+  s_8a85d10f3f58e9::t_25d8c426f01081 1-75
+agri/profiles/__init__.py
+  s_8a85d10f3f58e9::t_bad75dc9d5b489 1-20
+agri/profiles/district_tables.py
+  s_8a85d10f3f58e9::t_82196350441c00 1-148
+agri/profiles/gj01_dag_apy.py
+  s_8a85d10f3f58e9::t_26b65db52c3f67 1-172
+agri/profiles/gj06_jau_varieties.py
+  s_8a85d10f3f58e9::t_fdc343f22a1a90 1-78
+agri/profiles/gj07_nau_varieties.py
+  s_8a85d10f3f58e9::t_07a6fd386722e0 1-85
+agri/profiles/gj08_icrisat_crop_map.py
+  s_8a85d10f3f58e9::t_a2a9e291399fd8 1-22
+agri/profiles/gj09_imd_rainfall.py
+  s_8a85d10f3f58e9::t_641c365d0584c9 1-136
+agri/profiles/gj10_district_profile.py
+  s_8a85d10f3f58e9::t_80264dec353438 1-15
+agri/profiles/gj13_open_meteo.py
+  s_8a85d10f3f58e9::t_d0362c27ced1d3 1-68
+agri/storage/db.py
+  s_8a85d10f3f58e9::t_cc6662ea642a26 1-198
+agri/tools/ATTRIBUTION.md
+  s_8a85d10f3f58e9::t_70ffeda22b9a0c 1-14
+agri/tools/dynamic_scraper/core.py
+  s_8a85d10f3f58e9::t_789b16bc0f422c 1-48
+agri/tools/fetcher/core.py
+  s_8a85d10f3f58e9::t_6c3985cb79b277 1-137
+agri/tools/llm_extractor/core.py
+  s_8a85d10f3f58e9::t_a6a02a2261e168 1-128
+agri/tools/location_resolver/core.py
+  s_8a85d10f3f58e9::t_2ced7626be738c 1-71
+agri/tools/open_meteo/core.py
+  s_8a85d10f3f58e9::t_00f6ee151e2a49 1-39
+agri/tools/pdf_extractor/core.py
+  s_8a85d10f3f58e9::t_737a530d0247e5 1-106
+agri/tools/smart_scraper/core.py
+  s_8a85d10f3f58e9::t_08b6bf3a6e415c 1-44
+agri/tools/static_scraper/core.py
+  s_8a85d10f3f58e9::t_4dc18c1797a8e8 1-48
+configs/crops.yaml
+  s_8a85d10f3f58e9::t_9944fc64276929 1-51
+configs/districts.yaml
+  s_8a85d10f3f58e9::t_7a522644b1ced8 1-40
+configs/settings.yaml
+  s_8a85d10f3f58e9::t_387a59adeff144 1-56
+configs/sources.yaml
+  s_8a85d10f3f58e9::t_d80f78ae0b5018 1-184
+configs/table_specs.yaml
+  s_8a85d10f3f58e9::t_ae867386c53ce8 1-102
+configs/variables.yaml
+  s_8a85d10f3f58e9::t_68ad23301624ca 1-56
+db/dictionary.md
+  s_8a85d10f3f58e9::t_e5bb06f0cb56e3 1-101
+db/sample_queries.yaml
+  s_8a85d10f3f58e9::t_9eed04e8dedf64 1-135
+db/schema.sql
+  s_8a85d10f3f58e9::t_ea3ef9b76e5304 1-150
+docs/USER_MANUAL.md
+  s_8a85d10f3f58e9::t_a2acded3bc56be 1-223
+docs/agents/document_agent.md
+  s_8a85d10f3f58e9::t_abbe444b9642e6 1-29
+docs/agents/query_agent.md
+  s_8a85d10f3f58e9::t_2ea40bd5e927ba 1-32
+docs/agents/spatial_agent.md
+  s_8a85d10f3f58e9::t_c21e7313fca2d1 1-19
+docs/agents/supervisor.md
+  s_8a85d10f3f58e9::t_83667090c89d9c 1-30
+docs/agents/tabular_agent.md
+  s_8a85d10f3f58e9::t_1c34a3566c60fe 1-20
+docs/agents/web_api_agent.md
+  s_8a85d10f3f58e9::t_9a94c7d80e25a0 1-18
+docs/challenge.md
+  s_8a85d10f3f58e9::t_1a3dbcd2de409b 1-109
+eval/README.md
+  s_8a85d10f3f58e9::t_9619ebd64377ea 1-75
+eval/adapter_eval.py
+  s_8a85d10f3f58e9::t_d05e2e59288519 1-152
+eval/build_cases.py
+  s_8a85d10f3f58e9::t_80d49c9d1c092d 1-169
+eval/run_eval.py
+  s_8a85d10f3f58e9::t_78c007c0f9f636 1-467
+eval/scoring.py
+  s_8a85d10f3f58e9::t_750adc7aeff7aa 1-83
+pytest.ini
+  s_8a85d10f3f58e9::t_46dccf4cef26ba 1-6
+requirements-lora.txt
+  s_8a85d10f3f58e9::t_bcb955c56af819 1-8
+requirements-optional.txt
+  s_8a85d10f3f58e9::t_c8244e3cfb727d 1-5
+requirements.txt
+  s_8a85d10f3f58e9::t_b173e5a5f3dbfc 1-10
+run.py
+  s_8a85d10f3f58e9::t_f62ddaf9af3881 1-5
+scripts/compare_pdf_tools.py
+  s_8a85d10f3f58e9::t_f03055b50de00b 1-79
+scripts/make_figures.py
+  s_8a85d10f3f58e9::t_0c2c0e8e7bb2ca 1-403
+scripts/make_indicator_labels.py
+  s_8a85d10f3f58e9::t_d99220647a7c57 1-90
+scripts/sample_queries.py
+  s_8a85d10f3f58e9::t_1c7fcd92245c60 1-53
+scripts/setup_windows.ps1
+  s_8a85d10f3f58e9::t_2a0dff7503ed40 1-22
+tests/conftest.py
+  s_8a85d10f3f58e9::t_f7025a3ccbf413 1-47
+tests/test_core.py
+  s_8a85d10f3f58e9::t_ea81d41a14d740 1-69
+tests/test_pipeline.py
+  s_8a85d10f3f58e9::t_0e36428ca6b313 1-76
+tests/test_profiles.py
+  s_8a85d10f3f58e9::t_dd3757755d1aad 1-71
+tests/test_regressions.py
+  s_8a85d10f3f58e9::t_5d66f1f8f42c07 1-128
+training/examples.py
+  s_8a85d10f3f58e9::t_8965dccb327150 1-104
+training/split.yaml
+  s_8a85d10f3f58e9::t_37a5a2e691d29f 1-21
+training/train_lora.py
+  s_8a85d10f3f58e9::t_feef667a56f34f 1-146
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9b39ade31a634f33993fbc55840782e02c8b1cd3",
+  "prompts": {},
+  "sessions": {
+    "s_8a85d10f3f58e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03a064c2-21e5-4cb1-8a22-93b087a9cfee",
+        "model": "unknown"
+      },
+      "human_author": "Kaizer-sardish <f20240563@pilani.bits-pilani.ac.in>"
+    }
+  }
+}
