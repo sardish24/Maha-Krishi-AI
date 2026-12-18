@@ -1,0 +1,19 @@
+agri/core/observation.py
+  s_8a85d10f3f58e9::t_d797e28c330780 87-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4ecfe5ac23996f1117e2c320dedfdae385f119cd",
+  "prompts": {},
+  "sessions": {
+    "s_8a85d10f3f58e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03a064c2-21e5-4cb1-8a22-93b087a9cfee",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kaizer-sardish <f20240563@pilani.bits-pilani.ac.in>"
+    }
+  }
+}
