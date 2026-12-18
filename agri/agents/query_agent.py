@@ -59,6 +59,7 @@ def system_prompt() -> str:
                          local_language=wording["local_language_name"])
 
 
+SQL_TIMEOUT_SECONDS = 10    # model-written SQL (e.g. an endless recursive query) is interrupted after this
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 SCALES = (1, 1e2, 1e3, 1e5, 1e6, 1e7)     # as printed, hundreds, thousand, lakh, million, crore
 
@@ -210,6 +211,8 @@ def build_tools(db_path, resolver_conn):
                     "(e.g. rainfall and temperature); add variable = '...' and run it again.")
         try:
             with _read_only(db_path) as conn:
+                deadline = time.monotonic() + SQL_TIMEOUT_SECONDS
+                conn.set_progress_handler(lambda: time.monotonic() > deadline, 10_000)
                 cursor = conn.execute(statement)
                 rows = cursor.fetchmany(200)
                 columns = [d[0] for d in cursor.description]

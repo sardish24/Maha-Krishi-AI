@@ -40,3 +40,17 @@ def test_unreadable_because_every_page_is_below_the_confidence_floor(tmp_path, i
     monkeypatch.setattr(core, "_ocr_image", lambda *args: ("क्षेत्र १२५ हेक्टर", 5.0))
     result = ingest(str(inputs["marathi_png"]), db_path=tmp_path / "d.sqlite", logs_dir=tmp_path / "l")
     assert result["status"] == "failed" and "confidence" in result["error"]
+
+
+def test_runaway_sql_is_interrupted(built_db, monkeypatch):
+    import threading
+
+    from agri.agents import query_agent
+    from agri.storage import db
+    monkeypatch.setattr(query_agent, "SQL_TIMEOUT_SECONDS", 0.5, raising=False)
+    conn = db.connect(built_db["db"], read_only=True)
+    tools = {t.name: t for t in query_agent.build_tools(built_db["db"], conn)}
+    sql = "with recursive c(x) as (select 1 union all select x+1 from c where x < 30000000) select count(*) from c"
+    out = tools["run_sql"].invoke({"sql": sql})
+    conn.close()
+    assert out.startswith("SQL error") and "interrupted" in out
