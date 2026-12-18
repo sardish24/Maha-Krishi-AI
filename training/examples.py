@@ -3,6 +3,7 @@
 An example = one source unit (page chunk / JSON day / table row) as the live
 extractor sees it, plus the expected observations. Built with the same
 chunking and prompt as agri/agents/document_agent.py, so train = deploy format.
+TODO(data): returns no examples until Maharashtra documents, gold labels and training/split.yaml exist.
 """
 from __future__ import annotations
 
@@ -15,8 +16,7 @@ import yaml
 from agri import config
 from agri.agents.document_agent import chunk_units, document_context
 from agri.core.text import compact
-from agri.profiles import gj06_jau_varieties, gj07_nau_varieties, gj13_open_meteo
-from agri.tools.fetcher.core import media_type_of
+from agri.profiles import open_meteo_daily
 from agri.tools.pdf_extractor.core import read_pages
 
 ROOT = config.ROOT
@@ -34,11 +34,14 @@ def _item(obs) -> dict:
 
 
 def indicator_examples(split: str) -> list[dict]:
-    heldout = set(SPLIT["indicator_sheets"]["heldout"])
+    cfg = SPLIT["indicator_sheets"]
+    if not GOLD.is_file() or not cfg["source_id"]:
+        return []
+    heldout = set(cfg["heldout"])
     examples = []
     for sheet in json.loads(GOLD.read_text(encoding="utf-8")):
         path = ROOT / sheet["file"]
-        slug = path.stem.replace("district_indicators_2024-25_", "")
+        slug = path.stem.replace(cfg["file_prefix"], "")
         if (slug in heldout) != (split == "heldout"):
             continue
         pages = read_pages(path.read_bytes(), ocr="never")
@@ -47,58 +50,40 @@ def indicator_examples(split: str) -> list[dict]:
             text = compact(unit["text"])
             items = [{k: v for k, v in item.items() if k != "page"} for item in sheet["items"]
                      if item["page"] == unit["page"] and compact(item["quote"]) in text]
-            examples.append({"id": f"{slug}:{unit['locator']}", "source_id": "GJ10", "file": sheet["file"],
+            examples.append({"id": f"{slug}:{unit['locator']}", "source_id": cfg["source_id"], "file": sheet["file"],
                              "sha256": sheet["sha256"], "locator": unit["locator"], "text": unit["text"],
                              "context": context, "items": items, "group": "indicator_sheet"})
     return examples
 
 
 def weather_examples(split: str) -> list[dict]:
-    heldout = set(SPLIT["indicator_sheets"]["heldout"])
+    source_id = config.state_profile()["source_roles"]["weather_api"]
     cfg = SPLIT["open_meteo"]
     year = cfg["heldout_year"] if split == "heldout" else cfg["train_year"]
+    if not source_id or not year:
+        return []
+    heldout = set(SPLIT["indicator_sheets"]["heldout"])
     per_file = cfg["heldout_days_per_file"] if split == "heldout" else cfg["train_days_per_file"]
     examples = []
-    for path in sorted((ROOT / "data" / "raw" / "GJ13").glob(f"open_meteo_*_{year}-06-01_{year}-09-30.json")):
+    for path in sorted((config.path("raw_data") / source_id).glob(f"open_meteo_*_{year}-06-01_{year}-09-30.json")):
         district = path.stem.replace("open_meteo_", "").split(f"_{year}-06-01")[0]
-        key = {"anand": "aanand"}.get(district, district)
-        if (key in heldout) != (split == "heldout"):
+        if (district in heldout) != (split == "heldout"):
             continue
         raw = path.read_bytes()
         name = district.replace("_", " ").title()
-        units, observations, _ = gj13_open_meteo.extract({"raw": raw, "media_type": "json", "uri": ""}, name)
+        units, observations, _ = open_meteo_daily.extract(
+            {"raw": raw, "media_type": "json", "uri": "", "source_id": source_id}, name)
         # Spread the sampled days over the season (rainy and dry days).
         picks = [units[i] for i in range(15, len(units), max(1, len(units) // per_file))][:per_file]
         for unit in picks:
             items = [_item(o) for o in observations if o.unit_locator == unit["locator"]]
-            examples.append({"id": f"{path.stem}:{unit['locator']}", "source_id": "GJ13",
-                             "file": path.relative_to(ROOT).as_posix(), "sha256": hashlib.sha256(raw).hexdigest(),
+            examples.append({"id": f"{path.stem}:{unit['locator']}", "source_id": source_id,
+                             "file": path.relative_to(ROOT).as_posix(), "sha256": sha(path),
                              "locator": unit["locator"], "text": unit["text"],
                              "context": f"file: {path.name} | Open-Meteo ERA5 daily weather for {name} district",
                              "items": items, "group": "weather_json"})
     return examples
 
 
-def variety_examples(split: str) -> list[dict]:
-    sources = SPLIT["variety_text"]["heldout" if split == "heldout" else "train"]
-    profiles = {"GJ06": (gj06_jau_varieties, ROOT / "data/raw/GJ06/jau_varieties_2004-05_to_2016-17.pdf"),
-                "GJ07": (gj07_nau_varieties, ROOT / "data/raw/GJ07/nau_varieties.html")}
-    examples = []
-    for sid in sources:
-        profile, path = profiles[sid]
-        raw = path.read_bytes()
-        units, observations, _ = profile.extract({"raw": raw, "media_type": media_type_of(path.name, raw), "uri": ""})
-        for unit in units:
-            items = [_item(o) for o in observations if o.unit_locator == unit["locator"]]
-            if sid == "GJ07" and not items:
-                continue  # only the curated NAU entries have verified labels
-            examples.append({"id": f"{sid}:{unit['locator']}", "source_id": sid,
-                             "file": path.relative_to(ROOT).as_posix(), "sha256": hashlib.sha256(raw).hexdigest(),
-                             "locator": unit["locator"], "text": unit["text"],
-                             "context": f"file: {path.name} | {config.sources()[sid]['name']}",
-                             "items": items, "group": "variety_text"})
-    return examples
-
-
 def build(split: str) -> list[dict]:
-    return indicator_examples(split) + weather_examples(split) + variety_examples(split)
+    return indicator_examples(split) + weather_examples(split)

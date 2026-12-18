@@ -7,10 +7,10 @@ Database: SQLite (`db/agriculture.sqlite`, built by `python run.py build` or res
 
 | Table | One row per | Key | Filled by |
 |---|---|---|---|
-| `sources` | inventory source (GJ01–GJ14) plus reference sources (LGD, EXT) | `source_id` | `configs/sources.yaml` |
+| `sources` | inventory source (MHxx) plus reference sources (LGD, EXT) | `source_id` | `data/sources/maharashtra_sources.yaml`, `configs/sources.yaml` |
 | `variables` | measured quantity (area, production, rainfall, …) | `variable` | `configs/variables.yaml` |
-| `locations` | state, district (LGD code) or town (GJ14) | `location_id` | LGD web service + `configs/districts.yaml` + GJ14 |
-| `location_aliases` | spelling of a place (English variants, Gujarati, towns) | `alias_key` | same as above |
+| `locations` | state, district (LGD code) or town (coordinate list) | `location_id` | LGD web service + `configs/districts.yaml` + coordinate list |
+| `location_aliases` | spelling of a place (English variants, Marathi, towns) | `alias_key` | same as above |
 | `documents` | downloaded file or API response | `document_id` = SHA-256 of the bytes | fetch tool |
 | `source_units` | page / sheet row / JSON day / HTML row kept for trace-back | (`document_id`, `locator`) | agents |
 | `runs` | one pipeline run (one input) or one question to the query agent | `run_id` (UUID) | supervisor |
@@ -28,11 +28,11 @@ Relationships: `observations.source_id → sources`, `observations.document_id �
 |---|---|---|
 | `obs_id` | row id | 28851 |
 | `fact_key` | SHA-1 of the natural key (source, variable, crop, variety, location, period start/end, measure); prevents duplicates across re-downloads and overlapping workbook editions | – |
-| `source_id` | inventory source | `GJ10` |
+| `source_id` | inventory source | `MH01` |
 | `document_id` | SHA-256 of the original file the value was read from | `675deb…` |
 | `run_id` | run that stored the fact | UUID |
 | `agent` | agent that extracted it | `document_agent` |
-| `method` | how: `profile:<name>` (fixed code), `llm:<model>` or `llm:<model>+adapter` (model), `llm-mapping:<model>` (model mapped columns, code read cells) | `profile:gj10_district_tables` |
+| `method` | how: `profile:<name>` (fixed code), `llm:<model>` or `llm:<model>+adapter` (model), `llm-mapping:<model>` (model mapped columns, code read cells) | `profile:open_meteo_daily` |
 | `crop`, `variety` | as stated, crop names normalised with `configs/crops.yaml`; `missing` if not applicable/stated | `Groundnut`, `GJG-31` |
 | `location_raw` | place text exactly as in the source | `Arvalli` |
 | `location_id` | resolved location (`GJ`, `D<LGD code>`, `T<n>`) | `D672` |
@@ -52,10 +52,8 @@ Relationships: `observations.source_id → sources`, `observations.document_id �
 ## Identifiers
 
 * **Districts**: official LGD district codes from the Local Government Directory web service
-  (`data/reference/lgd_gujarat_districts.json`, 34 districts incl. Vav-Tharad created in 2025).
-  `location_id = 'D' || lgd_code`.
-* **Towns**: the 283 places of the team's coordinate list (GJ14), linked to their district.
-  The Census codes in that file repeat and are not used as identifiers.
+  (`data/reference/lgd_maharashtra_districts.json`, TODO(data)). `location_id = 'D' || lgd_code`.
+* **Towns**: the places of the coordinate list (TODO(data)), linked to their district.
 * **Documents**: SHA-256 of the original bytes; every file is listed in `data/manifest.csv`.
 
 ## Units (canonical unit per dimension)
@@ -95,7 +93,7 @@ merged with facts from other documents.
 3. Value numeric and inside the variable's plausible range (`configs/variables.yaml`).
 4. Period parsable into dates with the conventions above.
 5. Grounding: the number appears in `quote`, and `quote` appears in the cited source unit.
-6. Location resolves to the Gujarat reference (LGD district, GJ14 town or the state);
-   places outside Gujarat (e.g. Daman, Diu) are rejected.
+6. Location resolves to the Maharashtra reference (LGD district, listed town or the state);
+   places outside the state are rejected.
 
 Rejected proposals are counted in `runs.records_rejected` and listed with reasons in the trace.

@@ -22,7 +22,7 @@ References are read directly from the source (cell address, JSON pointer, PDF li
 ## Normalisation (declared before scoring)
 
 * Crop and variety: case and spacing ignored; synonyms from `configs/crops.yaml`.
-* Location: resolved to the location reference (LGD district code, GJ14 town, or state) with
+* Location: resolved to the location reference (LGD district code, listed town, or state) with
   `configs/districts.yaml` aliases (e.g. Arvalli = Aravalli = LGD 672; a town counts as its district for spatial cases).
 * Period: compared as start and end dates after parsing (conventions in `db/dictionary.md`); `missing` matches only `missing`.
 * Units: values converted to the variable's canonical unit before comparison (`'00 Ha.` = 100 ha, `'000 MT.` = 1000 t, …).

@@ -79,7 +79,7 @@ def adapter_location() -> str:
     """Local adapter folder if present, otherwise the published Hugging Face repository."""
     settings = config.settings()["extractor"]
     local = config.ROOT / settings["adapter_path"]
-    return str(local) if (local / "adapter_config.json").exists() else settings["adapter_repo"]
+    return str(local) if (local / "adapter_config.json").exists() else settings["adapter_repo"] or ""
 
 
 def generate(messages: list[dict], backend: str | None = None, adapter: bool | None = None) -> tuple[str, str]:
@@ -92,7 +92,10 @@ def generate(messages: list[dict], backend: str | None = None, adapter: bool | N
         return response.content, f"llm:{client.model_name()}"
     if backend == "hf":
         import torch
-        use_adapter = True if adapter is None else adapter
+        use_adapter = bool(adapter_location()) if adapter is None else adapter
+        if use_adapter and not adapter_location():
+            raise ValueError("No LoRA adapter is configured (extractor.adapter_path / adapter_repo); "
+                             "TODO(data): train one, or run without the adapter")
         tokenizer, model = _hf_model(use_adapter)
         prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
         inputs = tokenizer(prompt, return_tensors="pt").to(model.device)

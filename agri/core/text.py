@@ -4,24 +4,22 @@ from __future__ import annotations
 import re
 import unicodedata
 
+from .indic import TO_ASCII_DIGITS as _DIGITS, normalize
+
 MISSING = "missing"
 MISSING_TOKENS = {"", "na", "n/a", "n.a.", "null", "none", "missing", "-", "--", "nil"}
 
 
-# Gujarati (૦-૯) and Devanagari (०-९) digits -> ASCII, so Gujarati tables parse and ground.
-_DIGITS = str.maketrans("૦૧૨૩૪૫૬૭૮૯०१२३४५६७८९", "01234567890123456789")
-
-
 def clean(value) -> str:
-    """Collapse whitespace; keep Unicode (Gujarati) letters, convert Indic digits to ASCII."""
-    text = unicodedata.normalize("NFC", str(value if value is not None else "")).translate(_DIGITS)
+    """Collapse whitespace; keep Unicode (Devanagari etc.) letters, convert Indic digits to ASCII."""
+    text = normalize(str(value if value is not None else "")).translate(_DIGITS)
     return re.sub(r"\s+", " ", text).strip()
 
 
 def compact(value) -> str:
     """Lower-case letters/digits only. 'Ahm edabad' and 'AHMEDABAD' -> 'ahmedabad'.
 
-    Combining marks are kept so Gujarati vowel signs (e.g. 'ા' in 'અમદાવાદ') survive.
+    Combining marks are kept so Devanagari vowel signs (e.g. 'ा' in 'पिकाखालील') survive.
     """
     return "".join(ch for ch in clean(value).casefold()
                    if ch.isalnum() or unicodedata.category(ch).startswith("M"))

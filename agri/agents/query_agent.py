@@ -17,49 +17,47 @@ from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from langchain_core.tools import tool
 
 from .. import config
+from ..core.text import clean
 from ..llm.client import chat_model
 from ..orchestrator.trace import Trace
 from ..storage import db
 from ..tools.location_resolver.core import LocationResolver, nearby_districts
 
-SYSTEM = """You answer questions about Gujarat agriculture using a SQLite database. Always use the tools; never invent numbers.
+SYSTEM = """You answer questions about {state} agriculture using a SQLite database. Always use the tools; never invent numbers.
 Main view `facts` (one row per observation): obs_id, source_id, source_name, crop, variety, location (district/state/town name),
-location_level ('state','district','town'), lgd_code, region (Saurashtra, Kutch, North/Central/South Gujarat), latitude, longitude,
+location_level ('state','district','town'), lgd_code, region{regions_hint}, latitude, longitude,
 period_raw, period_start, period_end (ISO dates), season (Kharif/Rabi/Summer or NULL), granularity, variable, value, unit,
 locator, page, quote, source_uri.
 Conventions:
 - value is in the canonical unit in `unit` (area ha, production t, yield kg/ha, rainfall mm, temperature °C).
-- Crop statistics by district: source_id='GJ01', location_level='district'. State totals: location_level='state'.
-- Daily weather (ERA5 reanalysis, model-derived): source_id='GJ13', granularity='day'. IMD observed rainfall: source_id='GJ09'.
-- District land use, rainfall 2018/2019, micro irrigation, cold storage, markets: source_id='GJ10'. micro_irrigation_area
-  has 2018-19 rows and cumulative 2005-2019 rows (granularity='range').
-- Crop varieties: source_id='GJ06' (JAU report) and 'GJ07' (NAU), variables pod_yield / kernel_yield / yield, column variety.
-- Always filter variable before SUM or AVG; a weather location has many variables per day.
+- District values: location_level='district'. State totals: location_level='state'.
+{source_hints}- Always filter variable before SUM or AVG; a weather location has many variables per day.
 - Filter time with period_start/period_end, e.g. period_start >= '2024-07-01' AND period_end <= '2024-07-31'.
-- Crop names are as in the source; check them with list_values before filtering. GJ01 totals over seasons and
-  irrigation types are named 'Total <crop>' (e.g. 'Total Wheat', 'Total Cotton (Lint)', 'Total Groundnut'); seasonal
-  rows use the plain name with season (crop='Groundnut', season='Kharif').
-- GJ01 period_raw is '2023-24' for a whole agricultural year and '2023-24 Kharif' / '2023-24 Rabi' / '2023-24 Summer'
-  for one season; filter GJ01 with period_raw.
+- Crop names are as in the source; check them with list_values before filtering.
 - region is NULL for state rows: for totals by region use location_level='district' and GROUP BY region.
 - Monthly totals of daily values: GROUP BY substr(period_start, 1, 7).
 - Distance in km: haversine_km(lat1, lon1, lat2, lon2) is available in SQL.
 - For provenance questions ('which source/page') call find_source_of_value and report source id, page or cell
   locator, the quote and the URL. Never invent an obs_id.
 Example queries (patterns, adapt names and years):
-- District values of one seasonal crop: SELECT location, value FROM facts WHERE source_id='GJ01' AND location_level='district'
-  AND crop='Bajra' AND period_raw='2022-23 Kharif' AND variable='area'
-- State total of a crop by year: SELECT period_raw, value FROM facts WHERE source_id='GJ01' AND location_level='state'
-  AND crop='Total Rice' AND variable='production' AND period_raw IN ('2019-20','2022-23')
-- Change between two years: SELECT a.location, b.value - a.value AS change FROM facts a JOIN facts b ON a.location_id=b.location_id
-  WHERE a.source_id='GJ01' AND b.source_id='GJ01' AND a.location_level='district' AND a.crop='Total Bajra' AND b.crop='Total Bajra'
-  AND a.variable='production' AND b.variable='production' AND a.period_raw='2018-19' AND b.period_raw='2021-22' ORDER BY change DESC
-- Districts near a place: call districts_near, then filter facts with location IN (the names it returned).
+{examples}- Districts near a place: call districts_near, then filter facts with location IN (the names it returned).
 - Ratio of two variables: join facts m and n on location_id with m.variable='...' and n.variable='...'.
-- Highest variety value: SELECT variety, value, page, quote FROM facts WHERE source_id='GJ06' AND variable='kernel_yield'
-  ORDER BY value DESC LIMIT 3
 If a query fails or returns no rows, correct it and run it again; never answer with numbers you did not receive.
+Questions may be in English or {local_language}: answer in the language of the question.
 Answer in 1-4 sentences with the numbers, units, period and the source ids used."""
+
+
+def system_prompt() -> str:
+    """SYSTEM filled with the state profile's wording and per-source conventions."""
+    profile = config.state_profile()
+    wording = profile["prompts"]
+    hint = wording.get("query_regions_hint")
+    bullets = lambda items: "".join(f"- {item}\n" for item in items or [])  # noqa: E731
+    return SYSTEM.format(state=profile["state"]["name"], regions_hint=f" ({hint})" if hint else "",
+                         source_hints=bullets(wording.get("query_source_hints")),
+                         examples=bullets(wording.get("query_examples")),
+                         local_language=wording["local_language_name"])
+
 
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 SCALES = (1, 1e2, 1e3, 1e5, 1e6, 1e7)     # as printed, hundreds, thousand, lakh, million, crore
@@ -83,6 +81,8 @@ def ungrounded_numbers(answer: str, evidence: list[str]) -> list[str]:
     A number is accepted if it equals (after the rounding it is printed with, or in lakh/thousand/... units)
     a number in a tool result or the question, or the difference / percentage change of two such numbers.
     Small integers (counts, ranks, days) and years are not checked."""
+    # clean() maps Devanagari digits to ASCII so a Marathi answer is checked like an English one.
+    answer, evidence = clean(answer), [clean(text) for text in evidence]
     values = sorted({v for text in evidence for v, _ in _numbers(text)})
     pairs = values[:400]
     missing = []
@@ -180,7 +180,7 @@ def build_tools(db_path, resolver_conn):
 
     @tool
     def find_location(name: str) -> str:
-        """Resolve a place name (any spelling, Gujarati, town) to its location row (district, LGD code, region, coordinates)."""
+        """Resolve a place name (any spelling, English or Marathi, town) to its location row (district, LGD code, region, coordinates)."""
         found = resolver.resolve(name)
         if not found["location_id"]:
             return json.dumps({"found": False, "name": name})
@@ -313,7 +313,7 @@ def ask(question: str, *, db_path=None, logs_dir=None, max_steps: int = 12, max_
     try:
         tools = {t.name: t for t in build_tools(db_path, conn)}
         model = chat_model(num_ctx=config.settings()["llm"].get("query_num_ctx")).bind_tools(list(tools.values()))
-        messages = [SystemMessage(SYSTEM), HumanMessage(question)]
+        messages = [SystemMessage(system_prompt()), HumanMessage(question)]
         trace.step("query_agent", "route", "start", decided_by="user", arguments={"question": question})
         evidence = [question]
         corrections = 0

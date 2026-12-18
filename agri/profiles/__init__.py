@@ -5,11 +5,10 @@ matches(document) -> bool and extract(document) -> (units, observations, rejecte
 Agents try matching profiles first; documents no profile matches go to the
 LLM extraction tool.
 """
-from . import (gj01_dag_apy, gj06_jau_varieties, gj08_icrisat_crop_map, gj07_nau_varieties, gj09_imd_rainfall,
-               gj10_district_profile, gj13_open_meteo)
+from . import open_meteo_daily
 
-PROFILES = [gj01_dag_apy, gj06_jau_varieties, gj08_icrisat_crop_map, gj07_nau_varieties, gj09_imd_rainfall,
-            gj10_district_profile, gj13_open_meteo]
+# TODO(data): add profiles for the Maharashtra sources here (docs/02_migration_map.md §3.5).
+PROFILES = [open_meteo_daily]
 
 
 def matching(document: dict, agent: str | None = None) -> list:

@@ -11,7 +11,7 @@ start -> identify source -> fetch -> route -> hand-off to an extraction agent
 
 | Step | Decided by | How |
 |---|---|---|
-| Identify source | rule (or user `--source-id`) | URL / corpus folder match against `configs/sources.yaml`; profile fingerprint; otherwise `EXT` |
+| Identify source | rule (or user `--source-id`) | URL / corpus folder match against the source manifest; profile fingerprint; otherwise `EXT` |
 | Fetch | rule | `agri/tools/fetcher` (rate limit, user agent, size cap, SHA-256, manifest) |
 | Route to agent | rule by default; **model** with `--router llm` | rules: matching profile, else media type. Model: Qwen2.5-7B calls one hand-off tool; if it fails the rule decides and the failure is logged |
 | Validate | rule | `agri/core/observation.validate` (grounding, units, ranges, periods) |

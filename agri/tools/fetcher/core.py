@@ -32,6 +32,8 @@ def is_url(target: str) -> bool:
 def media_type_of(name: str, raw: bytes) -> str:
     if raw.startswith(b"%PDF-"):
         return "pdf"
+    if raw.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff", b"II*\x00", b"MM\x00*")):
+        return "image"
     if raw.startswith(b"PK\x03\x04") and name.lower().endswith((".xlsx", ".xlsm")):
         return "xlsx"
     head = raw[:2048].lstrip().lower()
@@ -53,7 +55,7 @@ def http_get(url: str, **kwargs) -> requests.Response:
     wait = settings["min_seconds_between_requests"] - (time.monotonic() - _last_request.get(host, 0))
     if wait > 0:
         time.sleep(wait)
-    headers = {"User-Agent": settings["user_agent"], **kwargs.pop("headers", {})}
+    headers = {"User-Agent": config.state_profile()["identity"]["user_agent"], **kwargs.pop("headers", {})}
     try:
         response = requests.get(url, headers=headers, timeout=settings["timeout_seconds"], **kwargs)
     finally:

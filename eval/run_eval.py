@@ -47,7 +47,7 @@ SCRIPT = "eval/run_eval.py"
 # Reference trajectories (ordered subset match): the steps a correct run must contain, in order.
 REFERENCE_TRAJECTORY = {
     "tabular_agent": ["route:identify_source", "tool:fetch", "route:tabular_agent", "handoff:tabular_agent",
-                      "tool:match_profiles", "tool:profile:gj01_dag_apy_workbook", "handoff:spatial_agent",
+                      "tool:match_profiles", "PROFILE", "handoff:spatial_agent",
                       "tool:resolve_locations", "validate:validate_observations", "persist:store", "route:complete"],
     "web_api_agent": ["route:identify_source", "tool:fetch", "route:web_api_agent", "handoff:web_api_agent",
                       "tool:match_profiles", "PROFILE", "handoff:spatial_agent", "tool:resolve_locations",
@@ -57,8 +57,15 @@ REFERENCE_TRAJECTORY = {
                        "handoff:spatial_agent", "tool:resolve_locations", "validate:validate_observations",
                        "persist:store", "route:complete"],
 }
-EXPECTED_TOOL = {"GJ01": "tool:profile:gj01_dag_apy_workbook", "GJ13": "tool:profile:gj13_open_meteo_daily",
-                 "GJ09": "tool:profile:gj09_imd_specified_period_rainfall", "GJ10": "llm:llm_extract"}
+
+
+def expected_tool(case: dict) -> str:
+    """The extraction step a correct run uses. TODO(data): each case states it as `expected_tool`."""
+    if case.get("expected_tool"):
+        return case["expected_tool"]
+    if case["source_id"] == config.state_profile()["source_roles"]["weather_api"]:
+        return "tool:profile:open_meteo_daily"
+    return "llm:llm_extract"
 
 
 def load_cases() -> list[dict]:
@@ -178,30 +185,31 @@ def fault_injection(work: Path) -> list[dict]:
     db_path, logs = work / "faults.sqlite", work / "fault_logs"
     corrupt = work / "corrupt.pdf"
     corrupt.write_bytes(b"%PDF-1.4\n%%garbage that is not a PDF body")
-    image = work / "photo.png"
-    image.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00" * 64)
+    unsupported = work / "data.bin"
+    unsupported.write_bytes(b"\x00\x01\x02\x03" * 16)
+    table = work / "synthetic_table.csv"
+    table.write_text("District,Area (ha)\nSynthetic,10\n", encoding="utf-8")
     scenarios = [("missing file", str(work / "no_such_file.pdf"), {}),
                  ("corrupt PDF", str(corrupt), {"use_llm": False}),
-                 ("unsupported file type", str(image), {}),
-                 ("unknown source id", str(ROOT / "data/raw/GJ07/nau_varieties.html"), {"source_id": "GJ99"})]
+                 ("unsupported file type", str(unsupported), {}),
+                 ("unknown source id", str(table), {"source_id": "XX99"})]
     for name, target, kwargs in scenarios:
-        result = ingest(target, db_path=db_path, logs_dir=logs, **kwargs) if kwargs.get("source_id") != "GJ99" else None
+        result = ingest(target, db_path=db_path, logs_dir=logs, **kwargs) if kwargs.get("source_id") != "XX99" else None
         if result is None:
             try:
-                ingest(target, db_path=db_path, logs_dir=logs, source_id="GJ99")
+                ingest(target, db_path=db_path, logs_dir=logs, source_id="XX99")
                 handled, error = False, "accepted an unknown source id"
             except Exception as exc:  # the supervisor records unknown ids as a failed run
                 handled, error = True, str(exc)
         else:
             handled, error = result["status"] == "failed" and bool(result.get("error")), result.get("error")
         tests.append({"fault": name, "handled": handled, "error_logged": error})
-    # LLM service down: point the extractor at a closed port and feed a document that needs the LLM.
+    # LLM service down: point Ollama at a closed port and feed a table that needs LLM column mapping.
     old = os.environ.get("OLLAMA_BASE_URL")
     os.environ["OLLAMA_BASE_URL"] = "http://127.0.0.1:9"
     config.settings.cache_clear()
     try:
-        sheet = next((ROOT / "data/raw/GJ10").glob("district_indicators_2024-25_*.pdf"))
-        result = ingest(str(sheet), source_id="GJ10", db_path=db_path, logs_dir=logs)
+        result = ingest(str(table), db_path=db_path, logs_dir=logs)
         tests.append({"fault": "LLM service unavailable", "handled": result["status"] == "failed"
                       and "Ollama" in (result.get("error") or ""), "error_logged": result.get("error")})
     finally:
@@ -293,6 +301,10 @@ def main():
     production = config.ROOT / config.settings()["paths"]["database"]
 
     cases = [c for c in load_cases() if not (args.skip_llm and c["agent"] == "document_agent")]
+    if not cases:
+        print("TODO(data): no evaluation cases in eval/cases (they need real Maharashtra data).")
+        return None
+    state = config.state_profile()["state"]
     runs = {}
     for case in cases:
         if case["agent"] == "spatial_agent" or case["input"] in runs:
@@ -310,10 +322,10 @@ def main():
     for case in cases:
         if case["agent"] == "spatial_agent":
             got = resolver.resolve(case["input"])["location_id"]
-            got = district_of(conn, got) or got if got and got != "GJ" else got   # a town counts as its district
+            got = district_of(conn, got) or got if got and got != state["location_id"] else got   # a town counts as its district
             row = conn.execute("SELECT lgd_code, level FROM locations WHERE location_id=?", (got,)).fetchone() if got else None
             expected = case["references"][0]
-            ok = row is not None and row["lgd_code"] == (expected["lgd_code"] or 24) and (
+            ok = row is not None and row["lgd_code"] == (expected["lgd_code"] or state.get("lgd_state_code")) and (
                 row["level"] == expected["level"] or expected["level"] == "district")
             tp, fp, fn = int(ok), int(not ok and row is not None), int(not ok)
             if not ok:
@@ -336,11 +348,11 @@ def main():
                     errors.append({"case_id": case["case_id"], "kind": "wrong prediction (FP)",
                                    "category": error_category(pred, case["references"], resolve),
                                    "field": pred["variable"], "expected": None, "got": pred["value"]})
-            reference = [s if s != "PROFILE" else EXPECTED_TOOL[case["source_id"]] for s in REFERENCE_TRAJECTORY[case["agent"]]]
+            reference = [s if s != "PROFILE" else expected_tool(case) for s in REFERENCE_TRAJECTORY[case["agent"]]]
             actual = run["trajectory"]
             trajectory_rows.append({
                 "case_id": case["case_id"], "agent": case["agent"], "status": run["status"],
-                "tool_selected_ok": f"route:{case['agent']}" in actual and EXPECTED_TOOL[case["source_id"]] in actual,
+                "tool_selected_ok": f"route:{case['agent']}" in actual and expected_tool(case) in actual,
                 "tool_input_ok": run["source_id"] == case["source_id"] and "tool:fetch" in actual,
                 "trajectory_match": ordered_subset(reference, actual),
                 "calls": run["tool_calls"] + run["llm_calls"],
@@ -421,7 +433,7 @@ def main():
         AND (o.period_start IS NULL OR date(o.period_start) IS NOT NULL)
         AND (o.location_raw = 'missing' OR o.location_id IS NOT NULL)""").fetchone()[0]
     metric(metrics, "M15", "end_to_end", m15, total, total,
-           "rules: canonical unit of the variable, value in plausible range, parsable date, location linked to LGD/GJ14 reference")
+           "rules: canonical unit of the variable, value in plausible range, parsable date, location linked to LGD/coordinate-list reference")
     m16 = prod.execute("""SELECT COALESCE(SUM(n),0) FROM (SELECT COUNT(*) n FROM observations
         GROUP BY source_id, locator, crop, location_raw, period_raw, variable HAVING COUNT(*)>1)""").fetchone()[0]
     metric(metrics, "M16", "end_to_end", m16, total, total, "rows sharing the natural key (lower is better)")

@@ -23,7 +23,8 @@ from ..core.text import clean
 from ..llm import client
 from .base import AgentResult, ExtractionAgent
 
-MAPPING_PROMPT = """You map the columns of an agricultural table from Gujarat (India) to a fixed schema.
+MAPPING_PROMPT = """You map the columns of an agricultural table from {state_label} to a fixed schema.
+Headers may be in English or {local_language}.
 Allowed variables: {variables}
 Return JSON only:
 {{"header_row": <row number of the column names>,
@@ -76,7 +77,10 @@ class TabularAgent(ExtractionAgent):
             step["result"] = {"sheet": sheet, "rows": len(rows)}
         if not self.ctx.use_llm:
             raise ValueError("No verified profile matches this table and LLM column mapping is disabled (--no-llm)")
-        prompt = MAPPING_PROMPT.format(variables=", ".join(sorted(config.variables())))
+        wording = config.state_profile()["prompts"]
+        prompt = MAPPING_PROMPT.format(variables=", ".join(sorted(config.variables())),
+                                       state_label=wording["state_label"],
+                                       local_language=wording["local_language_name"])
         with self.ctx.trace.timed(self.name, "llm", "map_columns", decided_by="model",
                                   arguments={"sheet": sheet}) as step:
             response = client.chat_model(json_mode=True).invoke([("system", prompt), ("user", _preview(rows))])

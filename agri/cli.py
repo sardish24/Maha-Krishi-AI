@@ -14,6 +14,7 @@ from pathlib import Path
 import yaml
 
 from . import config
+from .i18n import t
 from .storage import db
 
 
@@ -26,7 +27,7 @@ def _summary_line(r: dict) -> str:
     line = (f"{r['status'].upper():8} {r.get('source_id') or '-':5} {r.get('agent') or '-':14} "
             f"proposed={r['proposed']} inserted={r['inserted']} duplicates={r['duplicates']} "
             f"rejected={r['rejected']} llm_calls={r.get('llm_calls', 0)} {r['elapsed_seconds']}s")
-    return line + (f"\n         error: {r['error']}" if r.get("error") else "")
+    return line + ("\n" + t("error_line", error=r["error"]) if r.get("error") else "")
 
 
 # ------------------------------------------------------------------ commands
@@ -39,17 +40,28 @@ def cmd_ingest(args):
                    manual_note=args.note or "", max_llm_units=args.max_units)
         results.append(r)
         print(f"{Path(str(target)).name[:60]:60} {_summary_line(r)}")
-        print(f"         trace: {r['trace_file']}")
+        print(t("trace_line", path=r["trace_file"]))
         if args.verbose:
             for item in r["rejections"][:10]:
-                print(f"         rejected {item['locator']}: {item['reason']}")
+                print(t("rejected_line", **item))
     _print(results, args.json)
     return 0 if all(r["status"] == "complete" for r in results) else 1
+
+
+def _role(role: str) -> str | None:
+    """Source id assigned to a role in the state profile; prints what is missing if unassigned."""
+    source_id = config.state_profile()["source_roles"][role]
+    if not source_id:
+        print(t("role_unset", role=role))
+    return source_id
 
 
 def cmd_weather(args):
     from .orchestrator.supervisor import ingest
     from .tools.open_meteo.core import fetch
+    source_id = _role("weather_api")
+    if not source_id:
+        return 1
     conn = db.connect(args.db)
     db.init_db(conn)
     if args.location.lower() == "all":
@@ -59,7 +71,7 @@ def cmd_weather(args):
         from .tools.location_resolver.core import LocationResolver
         found = LocationResolver(conn).resolve(args.location)
         if not found["location_id"]:
-            print(f"Unknown location: {args.location}")
+            print(t("unknown_location", location=args.location))
             return 1
         rows = conn.execute("SELECT name, latitude, longitude FROM locations WHERE location_id=?",
                             (found["location_id"],)).fetchall()
@@ -69,10 +81,10 @@ def cmd_weather(args):
         try:
             saved = fetch(dict(row), args.start, args.end)
         except Exception as exc:
-            print(f"{row['name']:20} FETCH FAILED {type(exc).__name__}: {exc}")
+            print(t("fetch_failed", name=row["name"], kind=type(exc).__name__, error=exc))
             failures += 1
             continue
-        r = ingest(saved["local_path"], source_id="GJ13", db_path=args.db, use_llm=False,
+        r = ingest(saved["local_path"], source_id=source_id, db_path=args.db, use_llm=False,
                    context={"location": row["name"]})
         print(f"{row['name']:20} {_summary_line(r)}")
         failures += r["status"] != "complete"
@@ -82,9 +94,15 @@ def cmd_weather(args):
 def cmd_imd(args):
     from .orchestrator.supervisor import ingest
     from .tools.fetcher.core import acquire
-    url = config.sources()["GJ09"]["data_url"]
-    saved = acquire(url, "GJ09", filename=f"imd_daily_rainfall_{datetime.now():%Y-%m-%d}.pdf")
-    r = ingest(saved["local_path"], source_id="GJ09", db_path=args.db, use_llm=False)
+    source_id = _role("daily_rainfall")
+    if not source_id:
+        return 1
+    url = config.sources().get(source_id, {}).get("data_url")
+    if not url:
+        print(t("no_data_url", source=source_id))
+        return 1
+    saved = acquire(url, source_id, filename=f"imd_daily_rainfall_{datetime.now():%Y-%m-%d}.pdf")
+    r = ingest(saved["local_path"], source_id=source_id, db_path=args.db, use_llm=False)
     print(_summary_line(r))
     return 0 if r["status"] == "complete" else 1
 
@@ -96,14 +114,14 @@ def cmd_build(args):
     target = Path(args.db) if args.db else config.path("database")
     if target.exists():
         if not args.force:
-            print(f"{target} exists. Use --force to rebuild it (a backup is made first).")
+            print(t("db_exists_rebuild", path=target))
             return 1
         backup = _backup(target)
-        print(f"Backup: {backup}")
+        print(t("backup", path=backup))
         target.unlink()
     rows = [r for r in read_manifest() if r["role"] == "corpus"]
-    order = {"GJ14": 0, "GJ01": 1, "GJ10": 2, "GJ09": 3, "GJ13": 4, "GJ06": 5, "GJ07": 6}
-    rows.sort(key=lambda r: (order.get(r["source_id"], 9), r["local_path"]))
+    order = {sid: i for i, sid in enumerate(config.state_profile()["source_roles"]["build_order"])}
+    rows.sort(key=lambda r: (order.get(r["source_id"], len(order)), r["local_path"]))
     failed = skipped = 0
     for row in rows:
         r = ingest(row["local_path"], source_id=row["source_id"], db_path=target, use_llm=not args.no_llm,
@@ -111,11 +129,11 @@ def cmd_build(args):
         needs_llm = args.no_llm and "LLM extraction is disabled" in (r.get("error") or "")
         if needs_llm:
             skipped += 1
-            print(f"{Path(row['local_path']).name[:48]:48} SKIPPED  needs the LLM extractor (run without --no-llm)")
+            print(t("build_skipped", name=Path(row["local_path"]).name[:48]))
             continue
         print(f"{Path(row['local_path']).name[:48]:48} {_summary_line(r)}")
         failed += r["status"] != "complete"
-    print(f"Built {target}: {len(rows)} inputs, {failed} failed, {skipped} skipped (need the LLM)")
+    print(t("build_done", path=target, inputs=len(rows), failed=failed, skipped=skipped))
     return 1 if failed else 0
 
 
@@ -125,21 +143,24 @@ def cmd_ask(args):
     if args.json:
         _print(r, True)
     else:
-        print(r["answer"] if r["status"] == "complete" else f"FAILED: {r.get('error')}")
+        print(r["answer"] if r["status"] == "complete" else t("failed", error=r.get("error")))
         for sql in r["sql"]:
             print(f"\nSQL: {sql}")
-        print(f"\ntrace: {r['trace_file']}  ({r['elapsed_seconds']}s)")
+        print(t("ask_trace", path=r["trace_file"], seconds=r["elapsed_seconds"]))
     return 0 if r["status"] == "complete" else 1
 
 
 def load_sample_queries() -> list[dict]:
     with (config.ROOT / "db" / "sample_queries.yaml").open(encoding="utf-8") as handle:
-        return yaml.safe_load(handle)["queries"]
+        return yaml.safe_load(handle)["queries"] or []
 
 
 def cmd_query(args):
-    """Run the fixed SQL of the 10 sample queries (no LLM needed)."""
+    """Run the fixed SQL of the sample queries (no LLM needed)."""
     queries = load_sample_queries()
+    if not queries:
+        print(t("no_queries"))
+        return 0
     if args.id and args.id.lower() != "all":
         queries = [q for q in queries if q["id"].lower() == args.id.lower()]
     conn = db.connect(args.db, read_only=True)
@@ -149,7 +170,7 @@ def cmd_query(args):
         for row in rows[: args.limit]:
             print("   ", json.dumps(row, ensure_ascii=False, default=str))
         if len(rows) > args.limit:
-            print(f"    ... {len(rows)} rows")
+            print(t("more_rows", count=len(rows)))
     return 0
 
 
@@ -182,19 +203,39 @@ def cmd_sources(args):
                 if r["source_id"] in inventory:
                     writer.writerow([r["source_id"], r["name"], r["url"], r["modality"], r["agent"], r["status"],
                                      r["language"], r["license_status"], r["observations"], notes[r["source_id"]]])
-        print(f"Exported {path}")
+        print(t("exported", path=path))
+    waiting = [s["id"] for s in config.inventory_sources() if not s.get("approved")]
+    if waiting:
+        print(t("sources_pending", ids=", ".join(waiting)))
     return 0
 
 
 def cmd_status(args):
     conn = db.connect(args.db, read_only=True)
-    print("observations by source:")
+    print(t("status_observations"))
     for r in conn.execute("SELECT source_id, agent, COUNT(*) n, MIN(period_start) first, MAX(period_end) last "
                           "FROM observations GROUP BY 1,2 ORDER BY 1"):
         print(f"  {r['source_id']:5} {r['agent']:14} {r['n']:>7}  {r['first']} .. {r['last']}")
-    print("runs:", dict(conn.execute("SELECT COUNT(*) total, SUM(status='complete') complete, "
-                                     "SUM(status='failed') failed FROM runs WHERE input NOT LIKE 'ask:%'").fetchone()))
+    print(t("status_runs", runs=dict(conn.execute(
+        "SELECT COUNT(*) total, SUM(status='complete') complete, "
+        "SUM(status='failed') failed FROM runs WHERE input NOT LIKE 'ask:%'").fetchone())))
+    _print_setup()
     return 0
+
+
+def _print_setup() -> None:
+    """OCR installation and unfilled state-profile values, so gaps are never silent."""
+    from .tools.pdf_extractor import ocr
+    languages = config.state_profile()["language"]["ocr_languages"]
+    try:
+        ocr.require_languages(languages)
+        state = t("status_ocr_ok")
+    except Exception as exc:
+        state = str(exc)
+    print(t("status_ocr", languages=languages, tessdata=ocr.tessdata_dir() or "default", state=state))
+    gaps = config.profile_gaps()
+    if gaps:
+        print(t("status_gaps", keys=", ".join(gaps)))
 
 
 def _backup(path: Path) -> Path:
@@ -211,7 +252,7 @@ def _backup(path: Path) -> Path:
 
 
 def cmd_backup(args):
-    print(f"Backup written: {_backup(Path(args.db) if args.db else config.path('database'))}")
+    print(t("backup_written", path=_backup(Path(args.db) if args.db else config.path("database"))))
     return 0
 
 
@@ -230,17 +271,17 @@ def cmd_export(args):
     restored.executescript(gzip.decompress(target.read_bytes()).decode("utf-8"))
     assert restored.execute("SELECT COUNT(*) FROM observations").fetchone()[0] == count
     assert restored.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
-    print(f"Exported {count} observations to {target} ({target.stat().st_size / 1e6:.1f} MB), restore verified")
+    print(t("export_done", count=count, path=target, size=target.stat().st_size / 1e6))
     return 0
 
 
 def cmd_restore(args):
     target = Path(args.db) if args.db else config.path("database")
     if target.exists() and not args.force:
-        print(f"{target} exists. Use --force to replace it (a backup is made first).")
+        print(t("db_exists_replace", path=target))
         return 1
     if target.exists():
-        print(f"Backup: {_backup(target)}")
+        print(t("backup", path=_backup(target)))
         target.unlink()
     source = Path(args.dump) if args.dump else config.ROOT / "db" / "dump" / "agriculture.sql.gz"
     script = gzip.decompress(source.read_bytes()).decode("utf-8") if source.suffix == ".gz" else source.read_text("utf-8")
@@ -250,7 +291,7 @@ def cmd_restore(args):
     count = conn.execute("SELECT COUNT(*) FROM observations").fetchone()[0]
     ok = conn.execute("PRAGMA integrity_check").fetchone()[0]
     conn.close()
-    print(f"Restored {count} observations into {target} (integrity: {ok})")
+    print(t("restored", count=count, path=target, ok=ok))
     return 0 if ok == "ok" else 1
 
 
@@ -267,76 +308,76 @@ def cmd_check_licenses(args):
             continue
         ignored = subprocess.run(["git", "check-ignore", "-q", row["local_path"]], cwd=config.ROOT).returncode == 0
         if ignored:
-            print(f"OK: {row['local_path']} (restricted) is kept locally and ignored by Git")
+            print(t("restricted_ok", path=row["local_path"]))
         else:
-            print(f"WARNING: {row['local_path']} is from a restricted source but is not ignored by Git")
+            print(t("restricted_warning", path=row["local_path"]))
             problems += 1
-    print("OK: no restricted files in the corpus" if not problems else f"{problems} restricted file(s)")
+    print(t("restricted_none") if not problems else t("restricted_count", count=problems))
     return 1 if problems else 0
 
 
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(prog="run.py", description="Gujarat agriculture multi-agent information system")
-    parser.add_argument("--db", help="SQLite database path (default from configs/settings.yaml)")
+    parser = argparse.ArgumentParser(prog="run.py", description=config.state_profile()["identity"]["package_description"])
+    parser.add_argument("--db", help=t("help_db"))
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p = sub.add_parser("ingest", help="Process files or URLs through the multi-agent pipeline")
-    p.add_argument("targets", nargs="+", help="Local file(s) or URL(s)")
-    p.add_argument("--source-id", help="Inventory source id (e.g. GJ10); detected automatically if omitted")
-    p.add_argument("--no-llm", action="store_true", help="Profiles only; never call the LLM")
-    p.add_argument("--router", choices=["rule", "llm"], default="rule", help="Who picks the agent")
-    p.add_argument("--extractor", choices=["ollama", "hf"], help="LLM extraction backend")
-    p.add_argument("--no-adapter", action="store_true", help="With --extractor hf: use the base model only")
-    p.add_argument("--max-units", type=int, default=12, help="Max pages/blocks sent to the LLM per document")
-    p.add_argument("--note", help="Record a manual intervention for this run")
+    p = sub.add_parser("ingest", help=t("help_ingest"))
+    p.add_argument("targets", nargs="+", help=t("help_targets"))
+    p.add_argument("--source-id", help=t("help_source_id"))
+    p.add_argument("--no-llm", action="store_true", help=t("help_no_llm"))
+    p.add_argument("--router", choices=["rule", "llm"], default="rule", help=t("help_router"))
+    p.add_argument("--extractor", choices=["ollama", "hf"], help=t("help_extractor"))
+    p.add_argument("--no-adapter", action="store_true", help=t("help_no_adapter"))
+    p.add_argument("--max-units", type=int, default=12, help=t("help_max_units"))
+    p.add_argument("--note", help=t("help_note"))
     p.add_argument("--json", action="store_true")
     p.add_argument("-v", "--verbose", action="store_true")
     p.set_defaults(func=cmd_ingest)
 
-    p = sub.add_parser("weather", help="Download and ingest Open-Meteo daily weather (GJ13)")
-    p.add_argument("--location", required=True, help="District/town name or 'all' (all district HQs)")
+    p = sub.add_parser("weather", help=t("help_weather"))
+    p.add_argument("--location", required=True, help=t("help_location"))
     p.add_argument("--start", required=True)
     p.add_argument("--end", required=True)
     p.set_defaults(func=cmd_weather)
 
-    p = sub.add_parser("imd", help="Download and ingest today's IMD daily district rainfall report (GJ09)")
+    p = sub.add_parser("imd", help=t("help_imd"))
     p.set_defaults(func=cmd_imd)
 
-    p = sub.add_parser("build", help="Rebuild the database from all corpus files in data/manifest.csv")
+    p = sub.add_parser("build", help=t("help_build"))
     p.add_argument("--force", action="store_true")
-    p.add_argument("--no-llm", action="store_true", help="skip documents that need the LLM extractor")
-    p.add_argument("--extractor", choices=["ollama", "hf"], help="LLM extraction backend")
+    p.add_argument("--no-llm", action="store_true", help=t("help_build_no_llm"))
+    p.add_argument("--extractor", choices=["ollama", "hf"], help=t("help_extractor"))
     p.add_argument("--max-units", type=int, default=12)
     p.set_defaults(func=cmd_build)
 
-    p = sub.add_parser("ask", help="Ask a question in plain English (query agent, needs Ollama)")
+    p = sub.add_parser("ask", help=t("help_ask"))
     p.add_argument("question")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_ask)
 
-    p = sub.add_parser("query", help="Run the 10 sample queries (fixed SQL, no LLM)")
+    p = sub.add_parser("query", help=t("help_query"))
     p.add_argument("id", nargs="?", default="all")
     p.add_argument("--limit", type=int, default=10)
     p.set_defaults(func=cmd_query)
 
-    p = sub.add_parser("trace", help="Show where one stored value came from")
+    p = sub.add_parser("trace", help=t("help_trace"))
     p.add_argument("obs_id", type=int)
     p.set_defaults(func=cmd_trace)
 
-    p = sub.add_parser("sources", help="List sources; --export writes docs/source_agent_map.csv")
+    p = sub.add_parser("sources", help=t("help_sources"))
     p.add_argument("--export", action="store_true")
     p.set_defaults(func=cmd_sources)
 
-    sub.add_parser("status", help="Database summary").set_defaults(func=cmd_status)
-    sub.add_parser("backup", help="Copy the database to backups/").set_defaults(func=cmd_backup)
-    sub.add_parser("export", help="Write and verify db/dump/agriculture.sql.gz").set_defaults(func=cmd_export)
-    p = sub.add_parser("restore", help="Create the database from the SQL dump")
+    sub.add_parser("status", help=t("help_status")).set_defaults(func=cmd_status)
+    sub.add_parser("backup", help=t("help_backup")).set_defaults(func=cmd_backup)
+    sub.add_parser("export", help=t("help_export")).set_defaults(func=cmd_export)
+    p = sub.add_parser("restore", help=t("help_restore"))
     p.add_argument("--dump")
     p.add_argument("--force", action="store_true")
     p.set_defaults(func=cmd_restore)
-    sub.add_parser("check-licenses", help="Licence status of every source").set_defaults(func=cmd_check_licenses)
+    sub.add_parser("check-licenses", help=t("help_licenses")).set_defaults(func=cmd_check_licenses)
 
     args = parser.parse_args(argv)
     return args.func(args)

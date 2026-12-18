@@ -1,4 +1,4 @@
-"""Resolve a place name from any source to a location_id (state, LGD district or GJ14 town).
+"""Resolve a place name from any source to a location_id (state, LGD district or listed town).
 
 Order: exact alias -> alias after removing words like 'district' -> close
 spelling match (difflib ratio >= 0.88, for OCR/typing variants). Every

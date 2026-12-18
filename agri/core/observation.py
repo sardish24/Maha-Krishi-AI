@@ -19,7 +19,7 @@ from functools import lru_cache
 
 import yaml
 
-from ..config import CONFIG_DIR, variables
+from ..config import reference_path, variables
 from .periods import Period, parse_period
 from .text import MISSING, clean, compact, normalise_number_token, number_tokens, or_missing, parse_number
 from .units import to_canonical
@@ -32,8 +32,8 @@ class ValidationError(ValueError):
 @lru_cache(maxsize=1)
 def crop_synonyms() -> dict[str, str]:
     """compact(spelling) -> canonical crop name, from configs/crops.yaml."""
-    with (CONFIG_DIR / "crops.yaml").open(encoding="utf-8") as handle:
-        data = yaml.safe_load(handle)
+    with reference_path("crops").open(encoding="utf-8") as handle:
+        data = yaml.safe_load(handle) or {}
     mapping = {}
     for canonical, others in data.items():
         for name in [canonical, *others]:

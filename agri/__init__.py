@@ -1,1 +1,1 @@
-"""Gujarat agricultural acquisition and evidence-preserving ingestion."""
+"""Maharashtra agricultural acquisition and evidence-preserving ingestion."""

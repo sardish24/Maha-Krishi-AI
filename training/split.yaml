@@ -1,21 +1,12 @@
-# Train / held-out split for the LoRA extraction adapter.
-# Split is by FILE: a held-out file is never used for training (checked by SHA-256
-# in training/build_dataset.py and eval/adapter_eval.py).
-#
-# District indicator sheets (GJ10 family, 2024-25): 20 training, 13 held-out,
-# held-out districts chosen to cover every region of Gujarat.
-indicator_sheets:
-  heldout: [ahmedabad, aanand, banaskantha, bhavnagar, dahod, junagadh, kachchh, morbi, narmada, navsari,
-            patan, rajkot, surat]
-
-# Open-Meteo (GJ13): training uses 2024 files of training districts; held-out uses 2023 files of held-out districts.
-open_meteo:
-  train_year: 2024
-  heldout_year: 2023
+# Train / held-out split for the LoRA extraction adapter. Split is by FILE: a held-out file is never used
+# for training (checked by SHA-256 in training/train_lora.py and eval/adapter_eval.py).
+# TODO(data): fill once Maharashtra documents and gold labels exist.
+indicator_sheets:          # district statistical sheets; labels in eval/gold/district_indicators.json
+  source_id: null
+  file_prefix: district_indicators_
+  heldout: []
+open_meteo:                # weather JSON of the source in source_roles.weather_api
+  train_year: null
+  heldout_year: null
   train_days_per_file: 3
   heldout_days_per_file: 2
-
-# Free-text variety descriptions: NAU curated entries train; the JAU report is held out entirely.
-variety_text:
-  train: [GJ07]
-  heldout: [GJ06]

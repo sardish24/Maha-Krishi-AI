@@ -5,7 +5,9 @@ from different sources comparable (e.g. DAG '00 ha' vs DES 'ha').
 """
 from __future__ import annotations
 
-from ..config import variables
+from functools import lru_cache
+
+from ..config import state_profile, variables
 from .text import clean
 
 # canonical unit label -> (dimension, factor to the dimension's canonical unit)
@@ -64,6 +66,13 @@ ALIASES = {
     "હેક્ટર": "ha", "હેકટર": "ha", "ટન": "t", "મેટ્રિક ટન": "t", "કિ.ગ્રા./હેક્ટર": "kg/ha", "મિ.મી.": "mm",
 }
 
+@lru_cache(maxsize=1)
+def _aliases() -> dict[str, str]:
+    """Built-in aliases plus the state profile's local-language unit words."""
+    local = {clean(word).casefold(): unit for word, unit in state_profile()["language"]["unit_aliases"].items()}
+    return {**ALIASES, **local}
+
+
 DIMENSION_CANONICAL = {"area": "ha", "mass": "t", "yield": "kg/ha", "depth": "mm", "percent": "%",
                        "temperature": "°C", "speed": "km/h", "energy_density": "MJ/m²", "count": "count",
                        "volume": "MCM"}
@@ -83,8 +92,8 @@ def normalise_unit(raw) -> str | None:
     key = text.casefold().replace("’", "'").replace("‘", "'")
     trimmed = key.rstrip(".").strip()
     for candidate in (key, trimmed, key.replace(" ", ""), key.strip("()"), trimmed.replace(" ", "")):
-        if candidate in ALIASES:
-            return ALIASES[candidate]
+        if candidate in _aliases():
+            return _aliases()[candidate]
         for unit in UNITS:
             if unit.casefold() == candidate:
                 return unit

@@ -7,17 +7,38 @@ Conventions (documented in db/dictionary.md):
   Summer  'YYYY-YY Summer'    : 1 Apr YYYY+1 - 30 Jun YYYY+1
   fiscal year (kind='fiscal') : 1 Apr YYYY   - 31 Mar YYYY+1
 A period that the source does not state stays 'missing' with no dates.
+
+Season windows, season words and the agricultural-year start come from the state profile
+(`seasons:`); the values above are the national convention and the profile default.
 """
 from __future__ import annotations
 
 import calendar
 import re
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
+from functools import lru_cache
 
+from ..config import state_profile
 from .text import MISSING, clean, is_missing
 
-SEASONS = {"kharif": "Kharif", "rabi": "Rabi", "summer": "Summer", "zaid": "Summer"}
+
+@lru_cache(maxsize=1)
+def _season_words() -> dict[str, str]:
+    """casefolded season word (English or local) -> canonical season name."""
+    return {clean(word).casefold(): name for word, name in state_profile()["seasons"]["aliases"].items()}
+
+
+def _season_window(season: str, first: int, second: int) -> tuple[str, str]:
+    window = state_profile()["seasons"][season.casefold()]
+    start_year, end_year = {"first": (first, first), "span": (first, second), "second": (second, second)}[window["year"]]
+    return f"{start_year}-{window['start']}", f"{end_year}-{window['end']}"
+
+
+def _agricultural_year(first: int, second: int) -> tuple[str, str]:
+    start = state_profile()["seasons"]["agricultural_year_start"]
+    end = date.fromisoformat(f"{second}-{start}") - timedelta(days=1)
+    return f"{first}-{start}", end.isoformat()
 
 
 @dataclass(frozen=True)
@@ -70,22 +91,19 @@ def parse_period(raw, kind: str = "agricultural") -> Period:
 
     season = None
     body = text
-    match = re.fullmatch(r"(.+?)\s+(kharif|rabi|summer|zaid)", text, re.I)
+    words = _season_words()
+    match = re.fullmatch(r"(.+?)\s+(" + "|".join(map(re.escape, words)) + ")", text, re.I)
     if match:
-        body, season = match[1], SEASONS[match[2].casefold()]
+        body, season = match[1], words[match[2].casefold()]
     pair = _year_pair(body)
     if pair:
         first, second = pair
         label = f"{first}-{str(second)[2:]}" + (f" {season}" if season else "")
-        if season == "Kharif":
-            return Period(label, f"{first}-07-01", f"{first}-10-31", season, "season")
-        if season == "Rabi":
-            return Period(label, f"{first}-11-01", f"{second}-03-31", season, "season")
-        if season == "Summer":
-            return Period(label, f"{second}-04-01", f"{second}-06-30", season, "season")
+        if season:
+            return Period(label, *_season_window(season, first, second), season, "season")
         if kind == "fiscal":
             return Period(label, f"{first}-04-01", f"{second}-03-31", None, "fiscal_year")
-        return Period(label, f"{first}-07-01", f"{second}-06-30", None, "agricultural_year")
+        return Period(label, *_agricultural_year(first, second), None, "agricultural_year")
 
     if re.fullmatch(r"\d{4}", body):
         year = int(body)

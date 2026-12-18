@@ -1,0 +1,24 @@
+# Maharashtra source manifest. One entry per source. Fill only what has been supplied; everything else
+# stays TODO(data). Nothing is downloaded until `approved: true` (which needs `robots_checked: true`
+# and a known licence). Schema: docs/02_migration_map.md §5.
+#
+# Entry template:
+#   - id: MH01                       # numbered in the order of the user's source list
+#     name: TODO(data)
+#     publisher: TODO(data)
+#     url: TODO(data)
+#     data_url: null
+#     language: en                   # en | mr | mixed
+#     format: pdf                    # pdf | scan | image | csv | xlsx | html | json
+#     access: download               # api | download | scan
+#     license: TODO(data)
+#     license_status: gov_unstated   # open | gov_unstated | restricted | team_created
+#     robots_checked: false
+#     approved: false
+#     ingest_adapter: {agent: document_agent, profile: null}
+#     ocr_profile: prose             # prose | table | sparse
+#     schema: []
+#     status: TODO(data)             # done | partial | pending | superseded | TODO(data)
+#     notes: ""
+
+sources: []   # TODO(data): waiting for the source list

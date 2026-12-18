@@ -1,0 +1,74 @@
+# Maharashtra state profile: every state-specific value that the reference hard-coded in Python/SQL.
+# Loader: agri.config.state_profile(). Override the file with AGRI_STATE_PROFILE (tests do).
+# null or "TODO(data)" = not yet sourced; `python run.py status` lists these gaps.
+# VERIFY(official): fill only from official government material. VERIFY(language): confirm with a Marathi reader.
+
+state:
+  location_id: MH
+  name: Maharashtra
+  name_local: महाराष्ट्र
+  local_language: mr
+  lgd_state_code: null            # VERIFY(official)
+  aliases: [Maharashtra, Maharashtra State, MAHARASHTRA STATE, महाराष्ट्र, महाराष्ट्र राज्य]
+  bbox: null                      # VERIFY(official): {lat_min, lat_max, lon_min, lon_max}; null = only global range
+  state_total_names: [maharashtrastate, maharashtra, महाराष्ट्र, महाराष्ट्रराज्य]
+
+reference_files:                   # paths relative to the repository root
+  districts: configs/districts.yaml                             # TODO(data): empty until official list
+  crops: configs/crops.yaml
+  table_specs: configs/table_specs.yaml                          # TODO(data)
+  sources_manifest: data/sources/maharashtra_sources.yaml        # TODO(data)
+  lgd_districts: data/reference/lgd_maharashtra_districts.json   # TODO(data): file not supplied
+  coordinates: input/Maharashtra_Location_Coordinates.csv        # TODO(data): file not supplied
+  boundaries: data/reference/boundaries/maharashtra.json         # TODO(data): file not supplied
+  coordinates_columns: {name: Location Name, district: Parent District, kind: Classification Type,
+                        lat: Latitude, lon: Longitude, hq_marker: HQ}
+
+regions:                           # compact() key -> label. A place naming one of these maps to the state.
+  maharashtra: Maharashtra         # VERIFY(official): add divisions / regions from official material only
+  महाराष्ट्र: महाराष्ट्र
+
+source_roles:                      # source ids (MHxx) are assigned from the user's source list
+  weather_api: null                # TODO(data)
+  daily_rainfall: null             # TODO(data)
+  coordinates: null                # TODO(data)
+  build_order: []                  # TODO(data): source ids, in the order `run.py build` ingests them
+
+seasons:                           # reference (national) conventions; VERIFY(official) for Maharashtra sources
+  kharif: {start: "07-01", end: "10-31", year: first}
+  rabi: {start: "11-01", end: "03-31", year: span}
+  summer: {start: "04-01", end: "06-30", year: second}
+  agricultural_year_start: "07-01"
+  aliases: {kharif: Kharif, rabi: Rabi, summer: Summer, zaid: Summer,
+            खरीप: Kharif, रब्बी: Rabi, उन्हाळी: Summer}   # Marathi words: VERIFY(language)
+
+language:
+  ocr_languages: mar+eng
+  ocr_fallback_languages: hin+eng  # only when language ID says Hindi and `hin` is installed
+  keywords:                        # VERIFY(language): page-ranking words, added to the English list
+    [उत्पादन, क्षेत्र, उत्पादकता, हेक्टर, टन, पाऊस, पर्जन्य, पीक, पिक, जिल्ह, तालुक, खरीप, रब्बी, क्विंटल, किलो]
+  unit_aliases:                    # VERIFY(language)
+    हेक्टर: ha
+    टन: t
+    मेट्रिक टन: t
+    लाख टन: lakh t
+    लाख मेट्रिक टन: lakh t
+    हजार टन: 1000 t
+    लाख हेक्टर: lakh ha
+    हजार हेक्टर: 1000 ha
+    क्विंटल: quintal
+    "कि.ग्रॅ./हेक्टर": kg/ha
+    "किलो/हेक्टर": kg/ha
+    "मि.मी.": mm
+    "मिमी": mm
+
+prompts:
+  state_label: Maharashtra (India)
+  local_language_name: Marathi
+  query_regions_hint: ""           # TODO(data): written once divisions/zones are verified
+  query_source_hints: []           # TODO(data): per-source SQL conventions
+  query_examples: []               # TODO(data): example SQL with real crops/sources
+
+identity:
+  package_description: Maharashtra agriculture multi-agent information system
+  user_agent: "AgriAgent-Maharashtra/1.0 (academic research)"   # TODO(data): final contact/affiliation text

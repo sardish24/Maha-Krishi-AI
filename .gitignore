@@ -42,5 +42,4 @@ adapters/
 *.bin
 *.gguf
 
-# Copyrighted source (GJ12, journal article): kept locally, only link + SHA-256 in data/manifest.csv
-data/raw/GJ12/
+# Restricted (copyrighted) sources: add their data/raw/<id>/ folder here; only link + SHA-256 go in data/manifest.csv

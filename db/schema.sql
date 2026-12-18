@@ -1,4 +1,4 @@
--- Gujarat agriculture information system: SQLite schema (v2).
+-- Maharashtra agriculture information system: SQLite schema (v2).
 -- Data dictionary: db/dictionary.md
 
 PRAGMA foreign_keys = ON;
@@ -26,18 +26,18 @@ CREATE TABLE IF NOT EXISTS variables (
     description TEXT
 );
 
--- Reference: state, districts (LGD codes) and towns (GJ14)
+-- Reference: state, districts (LGD codes) and towns (coordinate list)
 CREATE TABLE IF NOT EXISTS locations (
-    location_id     TEXT PRIMARY KEY,           -- 'GJ', 'D438' (LGD district code), 'T0001'
+    location_id     TEXT PRIMARY KEY,           -- 'MH', 'D<code>' (LGD district code), 'T0001'
     name            TEXT NOT NULL,
     level           TEXT NOT NULL CHECK (level IN ('state','district','town')),
     parent_id       TEXT REFERENCES locations(location_id),
     lgd_code        INTEGER UNIQUE,
-    name_gu         TEXT,
+    name_mr         TEXT,
     region          TEXT,
     imd_subdivision TEXT,
-    latitude        REAL CHECK (latitude IS NULL OR latitude BETWEEN 20 AND 25),
-    longitude       REAL CHECK (longitude IS NULL OR longitude BETWEEN 68 AND 75)
+    latitude        REAL CHECK (latitude IS NULL OR latitude BETWEEN @LAT_MIN@ AND @LAT_MAX@),
+    longitude       REAL CHECK (longitude IS NULL OR longitude BETWEEN @LON_MIN@ AND @LON_MAX@)
 );
 
 CREATE TABLE IF NOT EXISTS location_aliases (

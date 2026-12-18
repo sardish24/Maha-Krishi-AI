@@ -26,7 +26,7 @@ from .trace import Trace, write_automation_row
 
 AGENTS = {"document_agent": DocumentAgent, "tabular_agent": TabularAgent, "web_api_agent": WebApiAgent}
 MEDIA_ROUTES = {"json": "web_api_agent", "xlsx": "tabular_agent", "csv": "tabular_agent",
-                "pdf": "document_agent", "html": "document_agent"}
+                "pdf": "document_agent", "html": "document_agent", "image": "document_agent"}
 UNKNOWN_SOURCE = "EXT"
 
 
@@ -42,8 +42,9 @@ def identify_source(target: str, source_id: str | None) -> tuple[str | None, str
             for url in (entry.get("data_url"), entry.get("url")):
                 if url and target.split("?")[0].rstrip("/") == url.split("?")[0].strip().rstrip("/"):
                     return sid, "url_match"
-        if "open-meteo.com" in target:
-            return "GJ13", "url_host"
+        weather = config.state_profile()["source_roles"]["weather_api"]
+        if "open-meteo.com" in target and weather:
+            return weather, "url_host"
         return None, "unknown_url"
     path = Path(target).resolve()
     raw_dir = config.path("raw_data").resolve()
@@ -68,10 +69,13 @@ def route_model(document: dict, source_id: str, trace: Trace) -> tuple[str, str]
 
     from ..llm.client import chat_model
 
-    @tool
     def handoff_to_document_agent(reason: str) -> str:
-        """PDF reports, scanned pages, Gujarati documents and HTML pages with text or tables."""
         return "document_agent"
+
+    local_language = config.state_profile()["prompts"]["local_language_name"]
+    handoff_to_document_agent.__doc__ = (f"PDF reports, scanned pages and images, {local_language} documents "
+                                         "and HTML pages with text or tables.")
+    handoff_to_document_agent = tool(handoff_to_document_agent)
 
     @tool
     def handoff_to_tabular_agent(reason: str) -> str:

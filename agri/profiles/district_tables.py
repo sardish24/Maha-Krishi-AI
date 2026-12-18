@@ -6,7 +6,7 @@
     columns in printed order (`columns_in_order`),
   * layout A rows: 'SN District v3 v4 ...'; continuation pages (layout B):
     'v7 v8 ... SN' - joined to the district through the serial number.
-Used by the GJ10 (DES district profile) and GJ08 (ICRISAT crop mapping) profiles.
+No profile uses it yet: TODO(data) add table_specs entries for a Maharashtra statistical PDF.
 """
 from __future__ import annotations
 
@@ -23,8 +23,8 @@ VALUE = re.compile(r"^-?\d[\d,]*(?:\.\d+)?$")
 
 
 def specs(source_id: str) -> dict:
-    with (config.CONFIG_DIR / "table_specs.yaml").open(encoding="utf-8") as handle:
-        return yaml.safe_load(handle)[source_id]
+    with config.reference_path("table_specs").open(encoding="utf-8") as handle:
+        return (yaml.safe_load(handle) or {})[source_id]
 
 
 def matches(document: dict, source_id: str) -> bool:
@@ -118,7 +118,7 @@ def extract(document: dict, source_id: str, profile_name: str):
                     head, values = tokens[:split], tokens[split:]
                     serial = int(head[0]) if head[0].isdigit() else None
                     name = clean(" ".join(head[1:] if serial is not None else head))
-                    if not name or not re.search(r"[A-Za-z]", name):
+                    if not name or not any(ch.isalpha() for ch in name):   # any script, not only Latin
                         continue
                     if serial is not None:
                         names[serial] = name
@@ -129,8 +129,10 @@ def extract(document: dict, source_id: str, profile_name: str):
                     rejected.append({"locator": f"page:{page}/table:{table['number']}/row:{text[:40]}",
                                      "reason": f"{len(values)} values for {len(columns)} numbered columns"})
                     continue
-                is_total = compact(name) in {"total", "gujaratstate", "state", "gujarat", "statetotal"}
-                location = "Gujarat" if is_total else name
+                state = config.state_profile()["state"]
+                is_total = compact(name) in {"total", "state", "statetotal",
+                                             *map(compact, state["state_total_names"])}
+                location = state["name"] if is_total else name
                 for column, value in zip(columns, values):
                     spec = _column_spec(table, column)
                     if spec is None:

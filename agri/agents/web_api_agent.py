@@ -1,6 +1,6 @@
-"""Web/API agent: Open-Meteo JSON, IMD daily rainfall reports and web pages.
+"""Web/API agent: Open-Meteo JSON, daily rainfall reports and web pages.
 
-API responses and IMD reports use verified profiles. A plain web page has no
+API responses and recognised report layouts use verified profiles. A plain web page has no
 profile: it is handed off to the document agent (logged as a hand-off).
 """
 from __future__ import annotations
@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 from urllib.parse import urlsplit
 
-from ..profiles import gj13_open_meteo
+from ..profiles import open_meteo_daily
 from .base import AgentResult, ExtractionAgent
 
 
@@ -16,18 +16,18 @@ class WebApiAgent(ExtractionAgent):
     name = "web_api_agent"
 
     def run_profile(self, profile, document):
-        if profile is gj13_open_meteo:
+        if profile is open_meteo_daily:
             location = self.locate_request(document)
             return profile.extract(document, location_name=location)
         return profile.extract(document)
 
     def locate_request(self, document: dict) -> str:
-        """The API response has no place name: use the GJ14/LGD location at the requested coordinates."""
+        """The API response has no place name: use the listed/LGD location at the requested coordinates."""
         context = document.get("context", {})
         if context.get("location"):
             return context["location"]
-        coords = gj13_open_meteo.requested_coordinates(document.get("uri", ""))
-        if coords is not None:   # requested point = a GJ14/LGD location (within 2 km)
+        coords = open_meteo_daily.requested_coordinates(document.get("uri", ""))
+        if coords is not None:   # requested point = a listed/LGD location (within 2 km)
             lat, lon = coords
             row = self.ctx.conn.execute(
                 """SELECT name, haversine_km(?,?,latitude,longitude) AS km FROM locations WHERE latitude IS NOT NULL

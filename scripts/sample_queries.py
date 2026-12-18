@@ -1,4 +1,4 @@
-"""Run the 10 sample queries (db/sample_queries.yaml) and write or check their expected results.
+"""Run the sample queries (db/sample_queries.yaml) and write or check their expected results.
 
   python scripts/sample_queries.py --write   # regenerate db/sample_query_results.json
   python scripts/sample_queries.py --check   # compare current database with the saved results
@@ -35,6 +35,9 @@ def main() -> int:
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    if not load_sample_queries():
+        print("TODO(data): db/sample_queries.yaml has no queries yet.")
+        return 0
     results = run_all(args.db)
     if args.write:
         RESULTS.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

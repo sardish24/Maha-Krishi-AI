@@ -9,7 +9,8 @@ import json
 
 from .. import config
 
-EXTRACTION_SYSTEM = """You extract agricultural statistics for Gujarat (India) from one piece of a source document.
+EXTRACTION_SYSTEM = """You extract agricultural statistics for {state_label} from one piece of a source document.
+The text may be in English or {local_language} (Devanagari). Copy quotes exactly as written; never translate or transliterate them.
 Return JSON: {{"observations": [ ... ]}}. Each observation has keys:
   crop, variety, location, period, variable, value, unit, quote
 Rules:
@@ -34,7 +35,10 @@ Text:
 
 def extraction_messages(source: str, locator: str, text: str, context: str = "") -> list[dict]:
     names = ", ".join(sorted(config.variables()))
-    return [{"role": "system", "content": EXTRACTION_SYSTEM.format(variables=names)},
+    wording = config.state_profile()["prompts"]
+    system = EXTRACTION_SYSTEM.format(variables=names, state_label=wording["state_label"],
+                                      local_language=wording["local_language_name"])
+    return [{"role": "system", "content": system},
             {"role": "user", "content": EXTRACTION_USER.format(source=source, context=context or "none",
                                                               locator=locator, text=text)}]
 

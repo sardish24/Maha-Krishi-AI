@@ -1,4 +1,4 @@
-# Core runtime (ingestion, database, agents, tests). Python 3.12.
+# Core runtime (ingestion, database, agents, OCR, tests). Verified on Python 3.13.
 requests==2.32.3
 beautifulsoup4==4.12.3
 pypdf==5.1.0
@@ -8,3 +8,9 @@ PyYAML==6.0.3
 langchain-core==0.3.29
 langchain-ollama==0.2.2
 pytest==8.3.4
+# OCR, image preprocessing, language identification
+pytesseract==0.3.13
+pillow==13.0.0
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+lingua-language-detector==2.2.0
