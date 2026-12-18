@@ -1,0 +1,22 @@
+agri/agents/tabular_agent.py
+  s_8a85d10f3f58e9::t_d781ea23b88e83 46-49,71-72,74-76
+tests/test_refinement.py
+  s_8a85d10f3f58e9::t_d781ea23b88e83 310-329
+  s_8a85d10f3f58e9::t_956de7081aae85 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7f21fcc0e1af1fabdc8b93283eceef45df751da0",
+  "prompts": {},
+  "sessions": {
+    "s_8a85d10f3f58e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03a064c2-21e5-4cb1-8a22-93b087a9cfee",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Kaizer-sardish <f20240563@pilani.bits-pilani.ac.in>"
+    }
+  }
+}
