@@ -52,14 +52,15 @@ def raiser(exc):
     return run
 
 
-def test_tessdata_dir_and_config_string(monkeypatch):
+def test_tessdata_dir_and_config_string(monkeypatch, tmp_path):
     monkeypatch.setenv("TESSDATA_PREFIX", "C:/x y/tessdata")
     assert ocr.tessdata_dir() == "C:/x y/tessdata"
     # Phase 5 (L65): the folder goes to Tesseract as TESSDATA_PREFIX, not as a quoted --tessdata-dir option.
     assert ocr._config(6) == "--psm 6" and ocr._config() == ""
-    monkeypatch.setitem(config.settings()["ocr"], "tessdata_dir", "D:/t")
+    folder = str(tmp_path / "t")     # absolute on every OS; "D:/t" is a relative path on Linux
+    monkeypatch.setitem(config.settings()["ocr"], "tessdata_dir", folder)
     ocr._pytesseract()
-    assert ocr.tessdata_dir() == "D:/t" and os.environ["TESSDATA_PREFIX"] == "D:/t"
+    assert ocr.tessdata_dir() == folder and os.environ["TESSDATA_PREFIX"] == folder
 
 
 def test_tesseract_cmd_comes_from_environment(monkeypatch):
