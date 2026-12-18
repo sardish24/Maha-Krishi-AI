@@ -1,0 +1,5 @@
+# Pinned so lint counts are comparable across runs and ruff versions.
+line-length = 120
+
+[lint]
+select = ["E", "F", "W", "B", "I"]

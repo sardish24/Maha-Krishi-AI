@@ -43,3 +43,8 @@ adapters/
 *.gguf
 
 # Restricted (copyrighted) sources: add their data/raw/<id>/ folder here; only link + SHA-256 go in data/manifest.csv
+
+# Tool caches and coverage data
+.mypy_cache/
+.ruff_cache/
+.coverage
