@@ -73,6 +73,12 @@ class Observation:
         return row
 
 
+@lru_cache(maxsize=4)
+def _folded(text: str) -> str:
+    """clean() + casefold() of a whole document, computed once per document rather than once per proposal."""
+    return clean(text).casefold()
+
+
 def _unit_written(unit: str, text: str) -> bool:
     """True if the unit is written in the text as its own token (e.g. 't' must not match inside 'Statistic')."""
     unit = clean(unit).casefold().rstrip(".")
@@ -80,7 +86,7 @@ def _unit_written(unit: str, text: str) -> bool:
         return False
     # Vowel signs and virama are not \w, so a preceding one must be excluded explicitly (danda and digits may precede).
     # Suffixes after the unit stay allowed: Marathi attaches case endings ('टनांचे').
-    return re.search(rf"(?<![\w\u0900-\u0963\u0971-\u097f]){re.escape(unit)}(?![\w])", clean(text).casefold()) is not None
+    return re.search(rf"(?<![\w\u0900-\u0963\u0971-\u097f]){re.escape(unit)}(?![\w])", _folded(text)) is not None
 
 
 def validate(obs: Observation, unit_text: str | None, document_text: str | None = None) -> Observation:

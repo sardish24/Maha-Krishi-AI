@@ -510,3 +510,18 @@ def test_footnote_marker_on_a_serial_number(monkeypatch, lines):
     _, found, _ = district_tables.extract({"media_type": "pdf", "raw": doc.tobytes()}, "SY03", "p")
     assert ("Beta", "30") in [(o.location_raw, o.value_raw) for o in found]
     assert district_tables._numbering(["1", "2", "3\u00b2"]) is None
+
+
+def test_unit_check_is_fast_for_many_proposals_on_a_long_document():
+    import time
+
+    from agri.core.observation import Observation, validate
+    page = "Net area sown 2023-24 was 45,678 ha in the district. जिल्ह्यातील क्षेत्र १२,३४५ हेक्टर.\n" * 30
+    document = page * 300
+    proposals = [Observation(source_id="SY01", variable="area", value_raw="45,678", unit_raw="ha", locator=f"page:1/llm:{i}",
+                             quote="Net area sown 2023-24 was 45,678 ha", period_raw="2023-24", method="llm:x")
+                 for i in range(200)]
+    started = time.perf_counter()
+    for obs in proposals:
+        validate(obs, page, document)
+    assert time.perf_counter() - started < 5      # was about 27 s: the whole text was normalised per proposal
