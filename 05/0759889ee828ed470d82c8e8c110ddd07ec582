@@ -1,0 +1,23 @@
+agri/agents/tabular_agent.py
+  s_8a85d10f3f58e9::t_c7295639023bd3 40-45,58-72,107
+tests/characterization/test_agents_and_cli.py
+  s_8a85d10f3f58e9::t_f0b4fc5e68b9e5 147,157
+tests/test_refinement.py
+  s_8a85d10f3f58e9::t_18369ad98221b1 120-134
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "050759889ee828ed470d82c8e8c110ddd07ec582",
+  "prompts": {},
+  "sessions": {
+    "s_8a85d10f3f58e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03a064c2-21e5-4cb1-8a22-93b087a9cfee",
+        "model": "unknown"
+      },
+      "human_author": "Kaizer-sardish <f20240563@pilani.bits-pilani.ac.in>"
+    }
+  }
+}
