@@ -1,0 +1,23 @@
+agri/agents/web_api_agent.py
+  s_8a85d10f3f58e9::t_2a456f0acf9bef 42-43
+agri/profiles/open_meteo_daily.py
+  s_8a85d10f3f58e9::t_5279919602125a 57-59
+tests/test_refinement.py
+  s_8a85d10f3f58e9::t_fad33f490ab0f6 330-349
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d3d8c84d58fff345c9d88d9cbba9a7c77132bc90",
+  "prompts": {},
+  "sessions": {
+    "s_8a85d10f3f58e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03a064c2-21e5-4cb1-8a22-93b087a9cfee",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Kaizer-sardish <f20240563@pilani.bits-pilani.ac.in>"
+    }
+  }
+}
