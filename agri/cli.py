@@ -307,14 +307,22 @@ def cmd_export(args):
     count = conn.execute("SELECT COUNT(*) FROM observations").fetchone()[0]
     conn.close()
     target = _dump_path()
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(target, "wt", encoding="utf-8", compresslevel=9) as handle:
-        handle.write(dump)
-    restored = sqlite3.connect(":memory:")
-    restored.executescript(gzip.decompress(target.read_bytes()).decode("utf-8"))
-    assert restored.execute("SELECT COUNT(*) FROM observations").fetchone()[0] == count
-    assert restored.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
-    restored.close()
+    staged = target.with_name(target.name + ".writing")    # the previous dump is replaced only after verification
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with gzip.open(staged, "wt", encoding="utf-8", compresslevel=9) as handle:
+            handle.write(dump)
+        with closing(sqlite3.connect(":memory:")) as restored:
+            restored.executescript(gzip.decompress(staged.read_bytes()).decode("utf-8"))
+            assert restored.execute("SELECT COUNT(*) FROM observations").fetchone()[0] == count
+            assert restored.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+        staged.replace(target)
+    except OSError as exc:
+        print(t("export_failed", path=target, error=f"{type(exc).__name__}: {exc}"))
+        return 1
+    finally:
+        if staged.is_file():
+            staged.unlink()
     print(t("export_done", count=count, path=target, size=target.stat().st_size / 1e6))
     return 0
 

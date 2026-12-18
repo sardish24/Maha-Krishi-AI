@@ -378,3 +378,20 @@ def test_ask_with_an_unwritable_log_folder_is_a_failed_result(built_db, tmp_path
     conn = sqlite3.connect(target)
     assert conn.execute("SELECT COUNT(*) FROM runs WHERE status='running'").fetchone()[0] == 0
     conn.close()
+
+
+def test_failed_export_keeps_the_previous_dump(built_db, tmp_path, capsys, monkeypatch):
+    from agri import cli
+    monkeypatch.setenv("AGRI_SANDBOX", str(tmp_path))
+    assert cli.main(["--db", str(built_db["db"]), "export"]) == 0
+    dump = cli._dump_path()
+    before = dump.read_bytes()
+
+    def disk_full(path, *args, **kwargs):
+        dump.__class__(path).write_bytes(b"partial")
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(cli.gzip, "open", disk_full)
+    assert cli.main(["--db", str(built_db["db"]), "export"]) == 1
+    assert dump.read_bytes() == before and list(dump.parent.iterdir()) == [dump]
+    assert "not exported" in capsys.readouterr().out

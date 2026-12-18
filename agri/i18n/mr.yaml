@@ -19,6 +19,7 @@ db_missing: "डेटाबेस सापडला नाही: {path}. आ�
 restore_failed: "डेटाबेस पुनर्संचयित झाला नाही, {path} जसाच्या तसा आहे: {error}"   # VERIFY(language)
 nothing_to_build: "डेटा manifest मध्ये कोणतीही फाइल नाही, त्यामुळे तयार करण्यासाठी काही नाही. डेटाबेसमध्ये बदल केलेला नाही."   # VERIFY(language)
 no_coordinates: "{location} साठी अक्षांश-रेखांश नाहीत: state profile मधील coordinates यादीत नोंद नाही."   # VERIFY(language)
+export_failed: "डेटाबेस निर्यात झाला नाही, {path} जसाच्या तसा आहे: {error}"   # VERIFY(language)
 no_queries: "TODO(data): db/sample_queries.yaml मध्ये अजून प्रश्न नाहीत (महाराष्ट्राचा डेटा आवश्यक)."
 exported: "निर्यात केले: {path}"
 status_observations: "स्रोतानुसार नोंदी:"
