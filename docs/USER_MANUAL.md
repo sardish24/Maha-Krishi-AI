@@ -48,11 +48,12 @@ Scanned PDFs and PNG/JPEG/TIFF images are OCRed. Settings are under `ocr:` in `c
 
 ### Adding a source
 1. Add an entry to `data/sources/maharashtra_sources.yaml`. Set `approved: true` only after checking robots.txt
-   and the licence.
+   and the licence. The program does not block unapproved downloads: check this yourself before passing a URL.
 2. Ingest it: `run.py ingest <url-or-file> --source-id <id>`. The fetcher records SHA-256 and URL in
    `data/manifest.csv`.
 3. Unknown layouts use the LLM. For a frequent layout add a profile in `agri/profiles/` (`matches()`,
-   `extract()`) and register it; for a district table in a statistical PDF add a `configs/table_specs.yaml` entry.
+   `extract()`) and register it; a district table in a statistical PDF needs a `configs/table_specs.yaml` entry and a
+   small profile module (example in [03_pending_data_work.md](03_pending_data_work.md), step 4).
 4. New variables go in `configs/variables.yaml`, new crop spellings in `configs/crops.yaml`, district spellings
    in `configs/districts.yaml`.
 
@@ -61,7 +62,7 @@ Put the LGD district list and the coordinate list at the paths in `reference_fil
 `configs/state_profile/maharashtra.yaml`, fill `configs/districts.yaml`, then set `state.bbox`. The database
 checks coordinates against the box it was created with: rebuild (`run.py build --force`) after changing it.
 
-### Scheduling (daily rainfall report; needs source_roles.daily_rainfall)
+### Scheduling (daily rainfall report; needs source_roles.daily_rainfall and a parser, which is not written yet)
 ```powershell
 schtasks /Create /SC DAILY /ST 11:00 /TN "MaharashtraAgri IMD" /TR "`"$PWD\.venv\Scripts\python.exe`" `"$PWD\run.py`" imd"
 schtasks /Query /TN "MaharashtraAgri IMD"      # check
@@ -94,4 +95,6 @@ schtasks /Delete /TN "MaharashtraAgri IMD" /F  # remove
 | `PermissionError: HTTP 403 ...` | download in a browser (if the licence allows) and ingest the file |
 | `ValueError: Unknown source id ...` | use an id from `run.py sources` |
 | `ValueError: No verified profile matches ... (--no-llm)` | run without `--no-llm` |
+| `CSV is not UTF-8 or UTF-16 ...` | in Excel save as "CSV UTF-8" and ingest again |
+| `No text could be read from any of the ... page(s)` | the reason follows; usually Tesseract or a language pack is missing |
 | `UnicodeEncodeError` in your own scripts | `$env:PYTHONIOENCODING="utf-8"` |

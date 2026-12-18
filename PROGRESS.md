@@ -1,7 +1,7 @@
 # Progress
 
 ## Current phase
-Phase 5 (Refinement loop): complete after 7 iterations (5a: 1-3, 5b: 4-7), waiting at the gate.
+Phase 6 (Final report and handoff): complete. Tag `v1-refined`. All phases done.
 
 ## Done
 - Phase 0: reference cloned to `../reference/AI-Agriculture-Gujarat/` (commit `fdde3e7`, still clean); repo initialized.
@@ -24,6 +24,8 @@ Phase 5 (Refinement loop): complete after 7 iterations (5a: 1-3, 5b: 4-7), waiti
 - Iteration 6: no new Critical/High/Medium (5 Low; design item D-6 added).
 - Iteration 7: no new Critical/High/Medium (2 Low fixed: dev tool pins, relative tessdata path; 3 Low logged).
   Stopping rule met. Final: 248 passed, 2 skipped, 98% branch coverage; ruff and mypy clean. Decisions 37-40.
+- Phase 6: `docs/04_final_report.md`, `docs/03_pending_data_work.md` (ordered checklist). Found: download approval
+  is not enforced (L82, D-7). Decision 41.
 
 ## Not verified
 - Real OCR recognition (Marathi or English): Tesseract is not installed.
@@ -32,12 +34,12 @@ Phase 5 (Refinement loop): complete after 7 iterations (5a: 1-3, 5b: 4-7), waiti
 - Marathi UI strings (`agri/i18n/mr.yaml`) are marked VERIFY(language).
 
 ## Next
-Phase 6: Final report and handoff.
+Supply data: `docs/03_pending_data_work.md`, starting with decision D-7, installation and official reference files.
 
 ## Open questions (for the user)
-- Approval to download Tesseract 5 + `mar`, `eng`, `hin`, `osd`, Noto Sans Devanagari and `qwen2.5:7b` (not given yet).
-- Decisions D-1 to D-6 in `docs/03_pending_data_work.md`.
+- D-7 (block unapproved downloads?), D-1 (answer checking), D-6 (revised figures), D-5; D-2 to D-4 need real files.
+- Approval to download Tesseract 5 + language data, Noto Sans Devanagari and `qwen2.5:7b` (not given).
 - No Maharashtra sources yet. The user reads Marathi and will check the Marathi strings when sources arrive.
 
 ## Current git commit
-See `git log -1` (end of Phase 5); Phase 4 is tag `baseline`.
+See `git log -1` (tag `v1-refined`); Phase 4 is tag `baseline`.

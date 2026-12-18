@@ -13,6 +13,7 @@ It is a replica of the [Gujarat Agriculture Information System](https://github.c
 No Maharashtra data is in this repository. The source list, district reference, coordinates, crop synonyms and
 sample questions are marked `TODO(data)` or `VERIFY`. `python run.py status` lists the unfilled profile values.
 The tests run on generated `synthetic_*` fixtures only, so **no accuracy figure for Maharashtra exists yet**.
+See the [final report](docs/04_final_report.md) and the [data checklist](docs/03_pending_data_work.md).
 
 ## Architecture
 

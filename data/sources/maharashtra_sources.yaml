@@ -1,6 +1,6 @@
 # Maharashtra source manifest. One entry per source. Fill only what has been supplied; everything else
-# stays TODO(data). Nothing is downloaded until `approved: true` (which needs `robots_checked: true`
-# and a known licence). Schema: docs/02_migration_map.md §5.
+# stays TODO(data). `approved: true` needs `robots_checked: true` and a known licence. NOT ENFORCED at download:
+# the code only reports unapproved sources (docs/03_pending_data_work.md, D-7). Schema: docs/02_migration_map.md §5.
 #
 # Entry template:
 #   - id: MH01                       # numbered in the order of the user's source list

@@ -86,6 +86,7 @@ Severity is the reviewer's judgement, not a tool's label.
 | L79 | 7 | agri (74 functions) | maintainability | Low | 74 public functions have no docstring (mostly cmd_* handlers and one-line helpers) | - | open |
 | L80 | 7 | agri/cli.py:cmd_weather | robustness | Low | An invalid date range is reported once per district for `--location all` | - | open |
 | L81 | 7 | agri/agents/tabular_agent.py:read_table | data | Low | Formula cells saved without cached values (non-Excel tools) read as empty; such rows are skipped | - | open |
+| L82 | 8 (Phase 6) | agri/tools/fetcher/core.py:acquire | security | Medium | Download approval (`approved`, `robots_checked`) is recorded and reported but not enforced: any URL given to ingest or imd is downloaded | - | pending (D-7) |
 
 ## Summary
 
@@ -93,7 +94,7 @@ Severity is the reviewer's judgement, not a tool's label.
 |---|---|---|---|
 | Critical | 0 | 0 | 0 |
 | High | 5 | 5 | 0 |
-| Medium | 39 | 34 | 5 |
+| Medium | 40 | 34 | 6 |
 | Low | 37 | 4 | 33 |
 
 ## Iterations
@@ -124,6 +125,8 @@ reproducible setup and docstrings, configuration paths. No new Critical/High/Med
 
 Phase 5 stopped after iteration 7 (cap 8): iterations 6 and 7 found no new Critical, High or Medium finding;
 tests, ruff and mypy are green; every Tier A module was read in iteration 4 and by lens in iterations 5-7.
+
+L82 was found afterwards, while writing the Phase 6 documents; it is not an eighth review iteration.
 
 ## Notes
 
