@@ -150,3 +150,9 @@ def test_unit_inside_a_word_after_a_vowel_sign_does_not_count():
     from agri.core.observation import _unit_written
     assert not _unit_written("टन", "कीटनाशक १२५")
     assert _unit_written("टन", "१२५ टन") and _unit_written("टन", "उत्पादन।टन") and _unit_written("टन", "१२ टनांचे")
+
+
+def test_acronym_with_marathi_suffix_is_good_text():
+    from agri.core.indic import text_layer_quality
+    assert text_layer_quality("DNAचे GISवर (NDVIच्या) विश्लेषण केले", "mr") == 1.0
+    assert text_layer_quality("हेüटर Zेŕ महाराęŐातील", "mr") < 0.75
