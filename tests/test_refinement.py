@@ -225,3 +225,16 @@ def test_grounding_is_fast_for_many_ungrounded_numbers():
     started = time.perf_counter()
     assert len(ungrounded_numbers(answer, evidence)) == 60
     assert time.perf_counter() - started < 3
+
+
+@pytest.mark.parametrize("locator", ["xlsx:Synthetic!2C", "csv:row:x", "page:", "xlsx:Nope!A1", "json:/daily/zz/0"])
+def test_malformed_locator_is_not_traceable(built_db, locator):
+    from agri.storage import db
+    from eval.run_eval import trace_back
+    conn = db.connect(built_db["db"], read_only=True)
+    source = {"xlsx": "EXT", "csv": "EXT", "page": "SY03", "json": "SY01"}[locator.split(":")[0]]
+    suffix = {"xlsx": "%xlsx", "csv": "%csv", "page": "%pdf", "json": "%json"}[locator.split(":")[0]]
+    row = conn.execute("""SELECT o.*, d.local_path FROM observations o JOIN documents d USING(document_id)
+                          WHERE o.source_id=? AND d.local_path LIKE ?""", (source, suffix)).fetchone()
+    conn.close()
+    assert trace_back(dict(row, locator=locator)) is False

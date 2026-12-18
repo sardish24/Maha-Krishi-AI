@@ -129,6 +129,13 @@ def error_category(item: dict, others: list[dict], resolve) -> str:
 # ------------------------------------------------------------------ provenance (M4 / M17)
 def trace_back(row: sqlite3.Row) -> bool:
     """Re-open the ORIGINAL file and check the stored value is really at the stored locator."""
+    try:
+        return _value_at_locator(row)
+    except (AttributeError, KeyError, IndexError, ValueError, TypeError):   # locator does not point into the file
+        return False
+
+
+def _value_at_locator(row: sqlite3.Row) -> bool:
     path = ROOT / row["local_path"]
     if not path.exists():
         return False
