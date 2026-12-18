@@ -43,7 +43,10 @@ def read_table(document: dict) -> tuple[str, list[list]]:
             text = raw.decode(encoding)
         except UnicodeDecodeError as exc:    # guessing a legacy code page could silently corrupt Marathi text
             raise ValueError("CSV is not UTF-8 or UTF-16; save it as 'CSV UTF-8' and ingest it again") from exc
-        return "csv", [row for row in csv.reader(io.StringIO(text))]
+        records = list(csv.reader(io.StringIO(text)))
+        if not any(cell.strip() for row in records for cell in row):
+            raise ValueError("CSV file has no data")
+        return "csv", records
     book = load_workbook(io.BytesIO(document["raw"]), read_only=True, data_only=True)
     try:
         for sheet in book.worksheets:
@@ -65,8 +68,12 @@ def parse_mapping(content: str) -> dict:
     if not isinstance(mapping, dict):
         raise ValueError("Column mapping model did not return a JSON object")
     values = mapping.get("values", [])
-    if not isinstance(values, list) or not all(isinstance(v, dict) for v in values):
+    if not isinstance(values, list) or not all(
+            isinstance(v, dict) and isinstance(v.get("variable"), str | None) for v in values):
         raise ValueError("Column mapping 'values' is not a list of column descriptions")
+    header = str(mapping.get("header_row") or 1).strip()
+    if not header.isdecimal():
+        raise ValueError(f"Column mapping header_row is not a row number: {header}")
     return mapping
 
 

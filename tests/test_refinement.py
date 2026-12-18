@@ -1,4 +1,5 @@
 """Regression tests from the Phase 5 refinement loop (docs/refinement_ledger.md). All inputs are synthetic."""
+import json
 import shutil
 import sqlite3
 
@@ -306,3 +307,23 @@ def test_weather_with_no_coordinates_says_so(tmp_path, capsys, monkeypatch):
     code = cli.main(["--db", str(tmp_path / "w.sqlite"), "weather", "--location", "all",
                      "--start", "2024-07-01", "--end", "2024-07-02"])
     assert code == 1 and "coordinates" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("mapping", [{"header_row": "row two"}, {"header_row": -1}])
+def test_unusable_table_header_row(mapping):
+    from agri.agents.tabular_agent import parse_mapping
+    with pytest.raises(ValueError, match="header_row"):
+        parse_mapping(json.dumps(mapping))
+
+
+def test_unusable_table_variable_type():
+    from agri.agents.tabular_agent import parse_mapping
+    with pytest.raises(ValueError, match="values"):
+        parse_mapping(json.dumps({"values": [{"column": "B", "variable": ["area"]}]}))
+
+
+@pytest.mark.parametrize("raw", [b"", b"\n\n", b",,,\n,,\n"])
+def test_unusable_table_empty_csv(raw):
+    from agri.agents.tabular_agent import read_table
+    with pytest.raises(ValueError, match="no data"):
+        read_table({"media_type": "csv", "raw": raw})
