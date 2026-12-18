@@ -1,0 +1,12 @@
+# Lint, type, dead-code, dependency, security, complexity and coverage tools (Phase 4 baseline, Phase 5 sweep).
+-r requirements.txt
+ruff
+mypy
+vulture
+deptry
+bandit
+radon
+pytest-cov
+types-requests
+types-PyYAML
+types-openpyxl
