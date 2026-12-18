@@ -366,3 +366,15 @@ def test_huge_pdf_page_is_rendered_at_a_lower_resolution(monkeypatch):
 def test_safe_download_name(url):
     from agri.tools.fetcher.core import _safe_name
     assert _safe_name(url).strip("._")
+
+
+def test_ask_with_an_unwritable_log_folder_is_a_failed_result(built_db, tmp_path):
+    from agri.agents.query_agent import ask
+    target, blocker = tmp_path / "live.sqlite", tmp_path / "not_a_folder"
+    shutil.copy(built_db["db"], target)
+    blocker.write_text("x")
+    result = ask("synthetic question", db_path=target, logs_dir=blocker / "logs")
+    assert result["status"] == "failed" and "Error" in result["error"]
+    conn = sqlite3.connect(target)
+    assert conn.execute("SELECT COUNT(*) FROM runs WHERE status='running'").fetchone()[0] == 0
+    conn.close()

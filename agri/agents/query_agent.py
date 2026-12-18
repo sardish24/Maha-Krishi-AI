@@ -337,7 +337,14 @@ def ask(question: str, *, db_path=None, logs_dir=None, max_steps: int = 12, max_
     db.init_db(conn)
     run_id = str(uuid.uuid4())
     db.start_run(conn, run_id, f"ask: {question}")
-    trace = Trace(conn, run_id, logs_dir)
+    try:
+        trace = Trace(conn, run_id, logs_dir)
+    except OSError as exc:      # the log folder cannot be created: nothing can be traced, so nothing is asked
+        error = f"{type(exc).__name__}: {exc}"
+        db.finish_run(conn, run_id, status="failed", agent="query_agent", error=error)
+        conn.close()
+        return {"run_id": run_id, "question": question, "answer": None, "sql": [], "status": "failed", "error": error,
+                "trace_file": "", "trajectory": [], "elapsed_seconds": round(time.perf_counter() - started, 2)}
     result: dict[str, Any] = {"run_id": run_id, "question": question, "answer": None, "sql": [], "status": "failed",
               "trace_file": str(trace.file)}
     try:
