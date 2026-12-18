@@ -68,14 +68,19 @@ Severity is the reviewer's judgement, not a tool's label.
 | L61 | 4 | configs/settings.yaml | maintainability | Low | llm.provider and paths.reference are defined but never read (inherited) | - | open |
 | L62 | 4 | agri/core/periods.py:93 | robustness | Low | An empty seasons.aliases map makes every 'YYYY x' period raise KeyError | - | open |
 | L63 | 4 | agri/profiles/open_meteo_daily.py:57 | robustness | Low | A daily variable that is not a list raises TypeError instead of a clear message | - | open |
-| L64 | 5 | agri/tools/pdf_extractor/preprocess.py:118 | performance | Medium | Sauvola thresholding kept ~6 float64 copies of the page: +1.7 GB on a 35-megapixel scan (A4 page peak 516 MB) | d2373dc | fixed (+872 MB, A4 peak 307 MB; output bit-identical) |
+| L64 | 5 | agri/tools/pdf_extractor/preprocess.py:119 | performance | Medium | Sauvola thresholding kept ~6 float64 copies of the page: +1.7 GB on a 35-megapixel scan (A4 page peak 516 MB) | d2373dc | fixed (+872 MB, A4 peak 307 MB; output bit-identical) |
 | L65 | 5 | agri/tools/pdf_extractor/ocr.py:20 | bug | High | On Windows pytesseract splits the recognition config without removing quotes: a tessdata folder with a space (C:\Program Files\..., this project folder) reached Tesseract as 'C:/...' and every page would fail OCR while the language check passed | cfc7dfc | fixed (folder passed as TESSDATA_PREFIX; verified by capturing the launch arguments, not with a real Tesseract) |
 | L66 | 5 | agri/profiles/district_tables.py:46 | bug | Medium | isdigit() accepts footnote markers ('3²') that int() rejects: one footnoted serial number aborted the whole table | bd753b5 | fixed |
-| L67 | 5 | agri/core/observation.py:73 | performance | Medium | The unit check for model proposals re-normalised the whole document per proposal: 200 proposals on a 300-page text took 26.6 s | a546b41 | fixed (0.2 s) |
-| L68 | 5 | agri/tools/pdf_extractor/ocr.py:53 | robustness | Low | `tesseract --list-langs` (pytesseract.get_languages) runs without a timeout | - | open |
-| L69 | 5 | agri/orchestrator/supervisor.py:116 | robustness | Low | init_db / start_run run before the error handling in ingest and ask: a locked or non-database file gives a traceback | - | open |
+| L67 | 5 | agri/core/observation.py:77 | performance | Medium | The unit check for model proposals re-normalised the whole document per proposal: 200 proposals on a 300-page text took 26.6 s | a546b41 | fixed (0.2 s) |
+| L68 | 5 | agri/tools/pdf_extractor/ocr.py:47 | robustness | Low | `tesseract --list-langs` (pytesseract.get_languages) runs without a timeout | - | open |
+| L69 | 5 | agri/orchestrator/supervisor.py:117 | robustness | Low | init_db / start_run run before the error handling in ingest and ask: a locked or non-database file gives a traceback | - | open |
 | L70 | 5 | agri/orchestrator/supervisor.py:route_rule | robustness | Low | An empty file is reported as "No agent handles media type 'unknown'" rather than as empty | - | open |
 | L71 | 5 | docs/02_migration_map.md:254 | maintainability | Low | Planning doc still says the tessdata folder is passed as --tessdata-dir (superseded by L65) | - | open (historical doc) |
+| L72 | 6 | agri/core/observation.py:86 | maintainability | Low | Comment claimed digits may precede a unit; \w excludes them (behaviour as in the reference) | 4ecfe5a | fixed |
+| L73 | 6 | agri/core/text.py:46 | robustness | Low | Unicode minus ('−3.2') and a trailing point ('12.') are not read as numbers | - | open |
+| L74 | 6 | agri/cli.py:_backup | robustness | Low | An unwritable backups folder gives a traceback in backup / build --force (nothing is lost) | - | open |
+| L75 | 6 | configs/state_profile/maharashtra.yaml:51 | data | Low | Marathi unit abbreviations 'हे.' and 'मे. टन' are not in unit_aliases | - | pending (language review) |
+| L76 | 6 | agri/storage/db.py:insert_observations | design | Low | A later edition that revises a value has the same natural key: the first stored value is kept and the revision is only counted as a duplicate | - | pending (D-6) |
 
 ## Iterations
 
@@ -86,6 +91,7 @@ Severity is the reviewer's judgement, not a tool's label.
 | 3 | 0 | 0 | 3 |
 | 4 | 0 | 0 | 3 |
 | 5 | 0 | 1 | 3 |
+| 6 | 0 | 0 | 0 |
 
 Stage 5a stopped after iteration 3: it found no new Critical or High finding.
 
@@ -95,6 +101,9 @@ checked type detection; the full Open-Meteo path was probed and works. All 22 un
 reported by the test run are opened by test code, not by application paths.
 Iteration 5 lenses: Windows/locale behaviour, external calls, memory and time profiling on large inputs,
 16 malformed files through the real ingest path (all fail with a readable reason).
+Iteration 6 lenses: message catalogue consistency (59 keys, every placeholder, both languages), value-level checks
+of Marathi/English/digit inputs (periods, seasons, units, numbers, language ID, validation), a regression read of
+the whole Phase 5 diff, unwritable output folders. No new Critical/High/Medium.
 
 ## Notes
 
