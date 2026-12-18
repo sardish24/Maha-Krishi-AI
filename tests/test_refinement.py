@@ -169,3 +169,13 @@ def test_byte_order_mark_in_json_html_and_env(tmp_path, monkeypatch):
     config._load_dotenv(env)
     import os
     assert os.environ.pop("AGRI_T_BOM", None) == "1"
+
+
+def test_aes_pdf_with_empty_password_is_read():
+    import pymupdf
+
+    from agri.tools.pdf_extractor.core import read_pages
+    doc = pymupdf.open()
+    doc.new_page().insert_text((50, 60), "Net area sown was 125 ha in 2023-24")
+    raw = doc.tobytes(encryption=pymupdf.PDF_ENCRYPT_AES_256, user_pw="", owner_pw="o")
+    assert "125 ha" in read_pages(raw, ocr="never")[0]["text"]

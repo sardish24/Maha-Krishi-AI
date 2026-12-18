@@ -163,19 +163,6 @@ def test_read_pages_rejects_non_pdf_and_passwords():
         core.read_pages(encrypted(pymupdf.PDF_ENCRYPT_RC4_128, "secret"))
 
 
-def test_aes_encrypted_pdf_fails_without_cryptography():
-    """Known: ledger candidate. `cryptography` is not a dependency, so even an empty user password fails."""
-    pytest.importorskip("pypdf")
-    try:
-        import cryptography  # noqa: F401
-        pytest.skip("cryptography installed")
-    except ImportError:
-        pass
-    from pypdf.errors import DependencyError
-    with pytest.raises(DependencyError):
-        core.read_pages(encrypted(pymupdf.PDF_ENCRYPT_AES_256, ""))
-
-
 def test_page_rows_groups_words_top_to_bottom():
     doc = pymupdf.open()
     page = doc.new_page()
