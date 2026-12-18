@@ -31,6 +31,15 @@ def _summary_line(r: dict) -> str:
     return line + ("\n" + t("error_line", error=r["error"]) if r.get("error") else "")
 
 
+def _missing_database(args) -> bool:
+    """Print a message for read commands run before anything was ingested."""
+    path = Path(args.db) if args.db else config.path("database")
+    if path.is_file():
+        return False
+    print(t("db_missing", path=path))
+    return True
+
+
 # ------------------------------------------------------------------ commands
 def cmd_ingest(args):
     from .orchestrator.supervisor import ingest
@@ -165,6 +174,8 @@ def cmd_query(args):
         return 0
     if args.id and args.id.lower() != "all":
         queries = [q for q in queries if q["id"].lower() == args.id.lower()]
+    if _missing_database(args):
+        return 1
     conn = db.connect(args.db, read_only=True)
     for q in queries:
         rows = [dict(r) for r in conn.execute(q["sql"])]
@@ -178,6 +189,8 @@ def cmd_query(args):
 
 
 def cmd_trace(args):
+    if _missing_database(args):
+        return 1
     from .agents.query_agent import provenance
     info = provenance(args.db or config.path("database"), args.obs_id)
     for key, value in info.items():
@@ -215,6 +228,8 @@ def cmd_sources(args):
 
 
 def cmd_status(args):
+    if _missing_database(args):
+        return 1
     with closing(db.connect(args.db, read_only=True)) as conn:
         _print_status(conn)
     _print_setup()

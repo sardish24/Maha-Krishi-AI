@@ -13,6 +13,7 @@ import sqlite3
 import time
 import uuid
 from contextlib import closing
+from pathlib import Path
 
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from langchain_core.tools import tool
@@ -309,7 +310,12 @@ def provenance(db_path, obs_id: int) -> dict:
 def ask(question: str, *, db_path=None, logs_dir=None, max_steps: int = 12, max_corrections: int = 3) -> dict:
     db_path = db_path or config.path("database")
     started = time.perf_counter()
+    if not Path(db_path).is_file():
+        return {"run_id": None, "question": question, "answer": None, "sql": [], "status": "failed",
+                "trace_file": "", "trajectory": [], "elapsed_seconds": 0.0,
+                "error": f"Database not found: {db_path}. Run ingest or build first."}
     conn = db.connect(db_path)
+    db.init_db(conn)
     run_id = str(uuid.uuid4())
     db.start_run(conn, run_id, f"ask: {question}")
     trace = Trace(conn, run_id, logs_dir)

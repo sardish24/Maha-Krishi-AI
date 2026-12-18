@@ -14,6 +14,7 @@ build_done: "Built {path}: {inputs} inputs, {failed} failed, {skipped} skipped (
 failed: "FAILED: {error}"
 ask_trace: "\ntrace: {path}  ({seconds}s)"
 more_rows: "    ... {count} rows"
+db_missing: "Database not found: {path}. Run ingest or build first."
 no_queries: "TODO(data): db/sample_queries.yaml has no queries yet (needs Maharashtra data)."
 exported: "Exported {path}"
 status_observations: "observations by source:"

@@ -82,3 +82,19 @@ def test_cli_releases_the_database(built_db, tmp_path, capsys, monkeypatch):
     for conn in opened:
         with pytest.raises(sqlite3.ProgrammingError):
             conn.execute("SELECT 1")
+
+
+def test_ask_on_a_missing_database_reports_it_and_creates_nothing(tmp_path):
+    from agri.agents import query_agent
+    path = tmp_path / "missing.sqlite"
+    result = query_agent.ask("q", db_path=path, logs_dir=tmp_path / "l")
+    assert result["status"] == "failed" and "not found" in result["error"] and not path.exists()
+
+
+@pytest.mark.parametrize("argv", [["status"], ["trace", "1"], ["query"]])
+def test_cli_missing_database_is_a_message(argv, tmp_path, capsys, monkeypatch):
+    from agri import cli
+    monkeypatch.setattr(cli, "load_sample_queries", lambda: [{"id": "Q", "type": "t", "question": "?", "sql": "SELECT 1"}])
+    assert cli.main(["--db", str(tmp_path / "missing_database.sqlite"), *argv]) == 1
+    assert "missing_database.sqlite" in capsys.readouterr().out
+    assert not list(tmp_path.glob("*.sqlite"))
