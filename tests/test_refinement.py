@@ -418,3 +418,14 @@ def test_long_digit_run_in_a_quote_is_handled():
     obs = Observation(source_id="SY01", variable="area", value_raw="12", unit_raw="ha", locator="page:1",
                       quote=f"{garbage} area 12 ha", period_raw="2023-24")
     assert validate(obs, None).value == 12
+
+
+def test_manifest_with_a_byte_order_mark_is_read(tmp_path, monkeypatch):
+    from agri import config
+    from agri.tools.fetcher.core import MANIFEST_FIELDS, read_manifest
+    monkeypatch.setenv("AGRI_SANDBOX", str(tmp_path))
+    manifest = config.path("manifest")
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    row = "SY01,data/raw/SY01/x.csv,,,abc,1,csv,,,corpus"
+    manifest.write_bytes(b"\xef\xbb\xbf" + (",".join(MANIFEST_FIELDS) + "\r\n" + row + "\r\n").encode())
+    assert read_manifest()[0]["source_id"] == "SY01"

@@ -115,7 +115,7 @@ def read_manifest() -> list[dict]:
     path = config.path("manifest")
     if not path.exists():
         return []
-    with path.open(encoding="utf-8", newline="") as handle:
+    with path.open(encoding="utf-8-sig", newline="") as handle:     # Excel saves 'CSV UTF-8' with a BOM
         return list(csv.DictReader(handle))
 
 
