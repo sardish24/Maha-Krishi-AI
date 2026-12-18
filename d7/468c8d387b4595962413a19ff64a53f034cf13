@@ -1,0 +1,27 @@
+.gitignore
+  s_8a85d10f3f58e9::t_219dc5f3403f39 1-4
+CLAUDE.md
+  s_8a85d10f3f58e9::t_3ff14a5e0e6c99 1-46
+docs/00_brief.md
+  s_8a85d10f3f58e9::t_24d759992da09a 1-104
+docs/decisions.md
+  s_8a85d10f3f58e9::t_49b16dd6158e4e 1-6
+PROGRESS.md
+  s_8a85d10f3f58e9::t_5d8577ef35382c 1-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d7468c8d387b4595962413a19ff64a53f034cf13",
+  "prompts": {},
+  "sessions": {
+    "s_8a85d10f3f58e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03a064c2-21e5-4cb1-8a22-93b087a9cfee",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Kaizer-sardish <f20240563@pilani.bits-pilani.ac.in>"
+    }
+  }
+}
