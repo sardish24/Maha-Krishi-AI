@@ -1,0 +1,21 @@
+agri/cli.py
+  s_8a85d10f3f58e9::t_ddb5749997936f 317-320,322
+tests/test_refinement.py
+  s_8a85d10f3f58e9::t_c6f1439c085636 432-439
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9ff6a1c12a535ac1380d7b54787c63b6edaaa8c3",
+  "prompts": {},
+  "sessions": {
+    "s_8a85d10f3f58e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03a064c2-21e5-4cb1-8a22-93b087a9cfee",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kaizer-sardish <f20240563@pilani.bits-pilani.ac.in>"
+    }
+  }
+}
