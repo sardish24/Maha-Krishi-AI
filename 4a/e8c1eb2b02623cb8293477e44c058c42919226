@@ -1,0 +1,25 @@
+CLAUDE.md
+  s_8a85d10f3f58e9::t_ebaba3b49369a8 59-70
+PROGRESS.md
+  s_8a85d10f3f58e9::t_290d23b974e7a3 4,15-17,20,25-26,29-30,35
+docs/baseline.md
+  s_8a85d10f3f58e9::t_959069a4d9c475 1-100
+docs/decisions.md
+  s_8a85d10f3f58e9::t_2c5cda2d15c518 30-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4ae8c1eb2b02623cb8293477e44c058c42919226",
+  "prompts": {},
+  "sessions": {
+    "s_8a85d10f3f58e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03a064c2-21e5-4cb1-8a22-93b087a9cfee",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Kaizer-sardish <f20240563@pilani.bits-pilani.ac.in>"
+    }
+  }
+}
