@@ -1,0 +1,24 @@
+PROGRESS.md
+  s_8a85d10f3f58e9::t_6de3e2b2c99013 4,8-11,14,16-20,23
+docs/02_migration_map.md
+  s_8a85d10f3f58e9::t_7df273774295b9 1-435,437-451
+  s_8a85d10f3f58e9::t_6d1491f7c2a841 436
+docs/decisions.md
+  s_8a85d10f3f58e9::t_4d7d6716dee6f4 12-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "74b8af0bcd62a0aa07e0fb72cb12c519ce43d3a5",
+  "prompts": {},
+  "sessions": {
+    "s_8a85d10f3f58e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03a064c2-21e5-4cb1-8a22-93b087a9cfee",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kaizer-sardish <f20240563@pilani.bits-pilani.ac.in>"
+    }
+  }
+}
