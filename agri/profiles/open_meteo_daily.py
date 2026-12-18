@@ -54,6 +54,9 @@ def extract(document: dict, location_name: str | None = None):
     times = daily.get("time") or []
     if not times:
         raise ValueError("Open-Meteo response has no daily data")
+    short = [name for name in VARIABLES if name in daily and len(daily[name] or []) != len(times)]
+    if short:
+        raise ValueError(f"Open-Meteo response is incomplete: {', '.join(short)} does not have one value per day")
     location = location_name or document.get("context", {}).get("location") or "missing"
     units, observations = [], []
     rejected: list[dict] = []

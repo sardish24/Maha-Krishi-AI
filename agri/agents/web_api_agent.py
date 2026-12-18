@@ -39,7 +39,8 @@ class WebApiAgent(ExtractionAgent):
             lat, lon = payload.get("latitude"), payload.get("longitude")
             rows = self.ctx.conn.execute(
                 """SELECT name, haversine_km(?,?,latitude,longitude) AS km FROM locations
-                   WHERE level='district' AND latitude IS NOT NULL ORDER BY km LIMIT 2""", (lat, lon)).fetchall()
+                   WHERE level='district' AND latitude IS NOT NULL ORDER BY km LIMIT 2""", (lat, lon)).fetchall() \
+                if isinstance(lat, int | float) and isinstance(lon, int | float) else []
             # The grid point is within ~15 km of the request; accept only an unambiguous nearest district.
             unambiguous = len(rows) == 2 and rows[0]["km"] <= 20 and rows[1]["km"] >= 1.5 * rows[0]["km"]
             name = rows[0]["name"] if unambiguous else "missing"

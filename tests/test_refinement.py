@@ -327,3 +327,23 @@ def test_unusable_table_empty_csv(raw):
     from agri.agents.tabular_agent import read_table
     with pytest.raises(ValueError, match="no data"):
         read_table({"media_type": "csv", "raw": raw})
+
+
+def test_weather_response_with_a_short_array_is_a_clear_error():
+    from agri.profiles import open_meteo_daily
+    raw = b'{"latitude": 1, "daily_units": {}, "daily": {"time": ["2024-07-01", "2024-07-02"], "precipitation_sum": [1]}}'
+    with pytest.raises(ValueError, match="precipitation_sum"):
+        open_meteo_daily.extract({"raw": raw, "source_id": "EXT"})
+
+
+def test_weather_response_without_coordinates_has_a_missing_location(built_db):
+    from agri.agents.web_api_agent import WebApiAgent
+    from agri.storage import db
+    from types import SimpleNamespace
+    conn = db.connect(built_db["db"], read_only=True)
+    ctx = SimpleNamespace(conn=conn, trace=SimpleNamespace(step=lambda *a, **k: None))
+    agent = WebApiAgent.__new__(WebApiAgent)
+    agent.ctx = ctx
+    name = agent.locate_request({"uri": "", "raw": b'{"latitude": null, "longitude": null}'})
+    conn.close()
+    assert name == "missing"
