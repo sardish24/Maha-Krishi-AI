@@ -1,7 +1,7 @@
 # Progress
 
 ## Current phase
-Phase 4 (Parity and baseline): complete, waiting at the gate. Tag `baseline`.
+Phase 5 (Refinement loop), stage 5a: complete, waiting at the gate. 3 iterations.
 
 ## Done
 - Phase 0: reference cloned to `../reference/AI-Agriculture-Gujarat/` (commit `fdde3e7`, still clean); repo initialized.
@@ -15,6 +15,9 @@ Phase 4 (Parity and baseline): complete, waiting at the gate. Tag `baseline`.
 - Phase 4: clean venv; every CLI command exercised (no parity fixes needed); characterization tests
   (`tests/characterization/`): 178 passed, 2 skipped, 97% branch coverage; `docs/baseline.md`. Decisions 26-29.
 
+- Phase 5 stage 5a: 32 findings fixed (4 High, 28 Medium, 0 Critical); iteration 3 found no new Critical/High.
+  `docs/refinement_ledger.md`, `docs/03_pending_data_work.md`. Decisions 30-36.
+
 ## Not verified
 - Real OCR recognition (Marathi or English): Tesseract is not installed.
 - The local LLM path: Ollama runs but has no model pulled; tests use a fake model.
@@ -22,14 +25,12 @@ Phase 4 (Parity and baseline): complete, waiting at the gate. Tag `baseline`.
 - Marathi UI strings (`agri/i18n/mr.yaml`) are marked VERIFY(language).
 
 ## Next
-Phase 5: Refinement loop, stage 5a (Tier A only). Seed the ledger from `docs/baseline.md`
-leads and audit findings F4-F26.
+Phase 5 stage 5b: independent verification.
 
 ## Open questions (for the user)
-- Approval to download: Tesseract 5 for Windows + tessdata_best `mar`, `eng`, `hin`, `osd`; Noto Sans Devanagari;
-  and the Ollama model `qwen2.5:7b`.
-- The Maharashtra source list (D1) and official material for V1-V9, V11-V12.
-- Should someone who reads Marathi review `agri/i18n/mr.yaml`?
+- Approval to download Tesseract 5 + `mar`, `eng`, `hin`, `osd`, Noto Sans Devanagari and `qwen2.5:7b` (not given yet).
+- Decisions D-1 to D-5 in `docs/03_pending_data_work.md`.
+- No Maharashtra sources yet. The user reads Marathi and will check the Marathi strings when sources arrive.
 
 ## Current git commit
-See `git log -1` / tag `baseline`.
+See `git log -1` (stage 5a); Phase 4 is tag `baseline`.

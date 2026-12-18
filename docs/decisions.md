@@ -31,3 +31,10 @@
 | 27 | 4 | Did not fix the inherited bugs found in Phase 4. | Phase 4 allows parity fixes only; they are Phase 5 ledger entries. |
 | 28 | 4 | Pinned lint and type settings in `ruff.toml` and `mypy.ini`; dev tools in `requirements-dev.txt`. | Ruff's default rules change between versions, which would make counts incomparable. |
 | 29 | 4 | Did not download Tesseract, language data, fonts or an Ollama model. | No explicit approval; OCR and LLM accuracy stay unmeasured. |
+| 30 | 5 | ruff ignores line length (E501), two test-only rules, and the Tier B/C files. | Line length is style only; Tier B/C is report-only in Phase 5. |
+| 31 | 5 | A CSV that is not UTF-8 or UTF-16 is rejected, not guessed. | A wrong code page would silently corrupt Marathi text. |
+| 32 | 5 | A document with no readable page fails the run. | 'Complete' with no facts hides an OCR problem. |
+| 33 | 5 | Image DPI of 96 or less is ignored; PDF pages are rendered at most 89 million pixels. | Cameras write placeholder DPI; unbounded pages exhaust memory. |
+| 34 | 5 | Model-written SQL is interrupted after 10 seconds. | An endless recursive query is otherwise unstoppable. |
+| 35 | 5 | restore and export build a temporary file and replace the old one only after verification. | A failure must not destroy the only good copy. |
+| 36 | 5 | Added `cryptography` to requirements. | pypdf needs it for AES-encrypted government PDFs. |
