@@ -59,21 +59,15 @@ def fake_generate(messages, backend=None, adapter=None):
 
 
 @pytest.fixture(scope="session")
-def fake_llm():
-    patch = pytest.MonkeyPatch()
-    patch.setattr(client, "chat_model", lambda **kwargs: FakeMapper())
-    patch.setattr(extractor, "generate", fake_generate)
-    yield
-    patch.undo()
-
-
-@pytest.fixture(scope="session")
-def built_db(tmp_path_factory, inputs, fake_llm):
+def built_db(tmp_path_factory, inputs):
     """A database built from the synthetic inputs through every agent."""
     folder = tmp_path_factory.mktemp("built")
     db_path, logs = folder / "test.sqlite", folder / "logs"
     plan = {"weather": "SY01", "xlsx": "EXT", "csv": "EXT", "english_pdf": "SY03"}
-    results = {key: ingest(str(inputs[key]), source_id=sid, db_path=db_path, logs_dir=logs,
-                           context={"location": "Synthetic Alpha"} if key == "weather" else None)
-               for key, sid in plan.items()}
+    with pytest.MonkeyPatch.context() as patch:      # fakes are active only while building
+        patch.setattr(client, "chat_model", lambda **kwargs: FakeMapper())
+        patch.setattr(extractor, "generate", fake_generate)
+        results = {key: ingest(str(inputs[key]), source_id=sid, db_path=db_path, logs_dir=logs,
+                               context={"location": "Synthetic Alpha"} if key == "weather" else None)
+                   for key, sid in plan.items()}
     return {"db": db_path, "logs": logs, "results": results, "inputs": inputs}

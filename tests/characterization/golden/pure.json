@@ -1,0 +1,1103 @@
+{
+ "best_vars": [
+  [
+   "micro_irrigation_area"
+  ],
+  [
+   "area"
+  ],
+  []
+ ],
+ "canonical": [
+  [
+   100.0,
+   "ha"
+  ],
+  [
+   1000.0,
+   "kg/ha"
+  ],
+  [
+   3630000.0,
+   "t"
+  ],
+  {
+   "message": "Unit 'kg' (mass) is incompatible with net_area_sown (area)",
+   "raises": "UnitError"
+  },
+  {
+   "message": "Unknown unit 'xx' for yield",
+   "raises": "UnitError"
+  },
+  {
+   "message": "Unknown variable: nope",
+   "raises": "UnitError"
+  }
+ ],
+ "canonical_value": [
+  5.0,
+  null,
+  "invalid",
+  "invalid"
+ ],
+ "category": [
+  "wrong or unresolved location",
+  "not extracted / extra value",
+  "wrong crop",
+  "unit not recognised",
+  "wrong period",
+  "wrong unit",
+  "wrong value"
+ ],
+ "chunks": [
+  [
+   "page:1/part:1",
+   783
+  ],
+  [
+   "page:1/part:2",
+   789
+  ],
+  [
+   "page:1/part:3",
+   395
+  ],
+  [
+   "page:2/part:1",
+   2000
+  ],
+  [
+   "s",
+   0
+  ]
+ ],
+ "context": [
+  "file: f.pdf | T | a | b",
+  ""
+ ],
+ "html": [
+  [
+   {
+    "locator": "html:tr:1",
+    "method": "html",
+    "text": "Alpha district area 12 ha"
+   }
+  ],
+  [
+   {
+    "locator": "html:block:1",
+    "method": "html",
+    "text": "one\ntwo"
+   }
+  ],
+  [
+   {
+    "locator": "html:block:1",
+    "method": "html",
+    "text": "w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w"
+   },
+   {
+    "locator": "html:block:2",
+    "method": "html",
+    "text": "z"
+   }
+  ],
+  []
+ ],
+ "js_shell": [
+  true,
+  false,
+  true,
+  false
+ ],
+ "km": [
+  111.1950802335329,
+  0.0,
+  null
+ ],
+ "language": {
+  "": [
+   {
+    "confidence": 0.0,
+    "lang": "unknown",
+    "script_share": {
+     "devanagari": 0.0,
+     "latin": 0.0,
+     "other": 0.0
+    }
+   },
+   "",
+   "",
+   {
+    "en": 0.0,
+    "mr": 0.0
+   }
+  ],
+  "12345 67890 !!!": [
+   {
+    "confidence": 0.0,
+    "lang": "unknown",
+    "script_share": {
+     "devanagari": 0.0,
+     "latin": 0.0,
+     "other": 0.0
+    }
+   },
+   "12345 67890 !!!",
+   "12345 67890 !!!",
+   {
+    "en": 1.0,
+    "mr": 1.0
+   }
+  ],
+  "Rice उत्पादन आणि क्षेत्र in the district वाढले आहे": [
+   {
+    "confidence": 1.0,
+    "devanagari_lang": "mr",
+    "lang": "mixed",
+    "script_share": {
+     "devanagari": 0.595,
+     "latin": 0.405,
+     "other": 0.0
+    }
+   },
+   "Rice उत्पादन आणि क्षेत्र in the district वाढले आहे",
+   "Rice उत्पादन आणि क्षेत्र in the district वाढले आहे",
+   {
+    "en": 1.0,
+    "mr": 1.0
+   }
+  ],
+  "The area under rice increased this year": [
+   {
+    "confidence": 1.0,
+    "lang": "en",
+    "script_share": {
+     "devanagari": 0.0,
+     "latin": 1.0,
+     "other": 0.0
+    }
+   },
+   "The area under rice increased this year",
+   "The area under rice increased this year",
+   {
+    "en": 1.0,
+    "mr": 1.0
+   }
+  ],
+  "area | 5": [
+   {
+    "confidence": 0.0,
+    "lang": "unknown",
+    "script_share": {
+     "devanagari": 0.0,
+     "latin": 1.0,
+     "other": 0.0
+    }
+   },
+   "area | 5",
+   "area | 5",
+   {
+    "en": 1.0,
+    "mr": 1.0
+   }
+  ],
+  "egkjk\"Vªkrhy {ks= gsDVj vkgs �": [
+   {
+    "confidence": 0.954545,
+    "lang": "en",
+    "script_share": {
+     "devanagari": 0.0,
+     "latin": 0.955,
+     "other": 0.045
+    }
+   },
+   "egkjk\"Vªkrhy {ks= gsDVj vkgs �",
+   "egkjk\"Vªkrhy {ks= gsDVj vkgs �",
+   {
+    "en": 0.8077,
+    "mr": 0.0
+   }
+  ],
+  "इस वर्ष गेहूं का उत्पादन बहुत अच्छा रहा है": [
+   {
+    "confidence": 1.0,
+    "lang": "hi",
+    "script_share": {
+     "devanagari": 1.0,
+     "latin": 0.0,
+     "other": 0.0
+    }
+   },
+   "इस वर्ष गेहूं का उत्पादन बहुत अच्छा रहा है",
+   "इस वर्ष गेहूं का उत्पादन बहुत अच्छा रहा है",
+   {
+    "en": 1.0,
+    "mr": 1.0
+   }
+  ],
+  "क्षेत्र उत्पादन पावसाचे हेक्टर": [
+   {
+    "confidence": 0.5,
+    "lang": "mr",
+    "script_share": {
+     "devanagari": 1.0,
+     "latin": 0.0,
+     "other": 0.0
+    }
+   },
+   "क्षेत्र उत्पादन पावसाचे हेक्टर",
+   "क्षेत्र उत्पादन पावसाचे हेक्टर",
+   {
+    "en": 1.0,
+    "mr": 1.0
+   }
+  ],
+  "टन": [
+   {
+    "confidence": 0.0,
+    "lang": "unknown",
+    "script_share": {
+     "devanagari": 1.0,
+     "latin": 0.0,
+     "other": 0.0
+    }
+   },
+   "टन",
+   "टन",
+   {
+    "en": 1.0,
+    "mr": 1.0
+   }
+  ],
+  "महाराęŐातील Zेŕ हेüटर": [
+   {
+    "confidence": 1.0,
+    "devanagari_lang": "mr",
+    "lang": "mixed",
+    "script_share": {
+     "devanagari": 0.737,
+     "latin": 0.263,
+     "other": 0.0
+    }
+   },
+   "महाराęŐातील Zेŕ हेüटर",
+   "महाराęŐातील Zेŕ हेüटर",
+   {
+    "en": 0.0,
+    "mr": 0.0
+   }
+  ],
+  "महाराष्ट्रातील शेतकऱ्यांसाठी पावसाचे प्रमाण वाढले आहे": [
+   {
+    "confidence": 1.0,
+    "lang": "mr",
+    "script_share": {
+     "devanagari": 1.0,
+     "latin": 0.0,
+     "other": 0.0
+    }
+   },
+   "महाराष्ट्रातील शेतकऱ्यांसाठी पावसाचे प्रमाण वाढले आहे",
+   "महाराष्ट्रातील शेतकऱ्यांसाठी पावसाचे प्रमाण वाढले आहे",
+   {
+    "en": 1.0,
+    "mr": 1.0
+   }
+  ],
+  "वाढले आहे| पुढे I समाप्त।।": [
+   {
+    "confidence": 0.854522,
+    "lang": "mr",
+    "script_share": {
+     "devanagari": 0.947,
+     "latin": 0.053,
+     "other": 0.0
+    }
+   },
+   "वाढले आहे। पुढे। समाप्त॥",
+   "वाढले आहे| पुढे I समाप्त।।",
+   {
+    "en": 1.0,
+    "mr": 1.0
+   }
+  ],
+  "ा क ाे": [
+   {
+    "confidence": 0.0,
+    "lang": "unknown",
+    "script_share": {
+     "devanagari": 1.0,
+     "latin": 0.0,
+     "other": 0.0
+    }
+   },
+   "ा क ाे",
+   "ा क ाे",
+   {
+    "en": 0.0,
+    "mr": 0.0
+   }
+  ]
+ },
+ "letters": [
+  0,
+  25,
+  26,
+  1,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "media": {
+  "a.PNG:b'  {\"a\":1}'": "json",
+  "a.PNG:b'%PDF-1.7'": "pdf",
+  "a.PNG:b''": "unknown",
+  "a.PNG:b'<!DOCTYPE html>'": "html",
+  "a.PNG:b'MM\\x00*'": "image",
+  "a.PNG:b'PK\\x03\\x04'": "unknown",
+  "a.PNG:b'[1]'": "json",
+  "a.PNG:b'\\x89PNG\\r\\n\\x1a\\n'": "image",
+  "a.PNG:b'\\xff\\xd8\\xff'": "image",
+  "a.PNG:b'a,b\\n1,2'": "unknown",
+  "a.PNG:b'x <TABLE> y'": "html",
+  "a.csv:b'  {\"a\":1}'": "json",
+  "a.csv:b'%PDF-1.7'": "pdf",
+  "a.csv:b''": "csv",
+  "a.csv:b'<!DOCTYPE html>'": "html",
+  "a.csv:b'MM\\x00*'": "image",
+  "a.csv:b'PK\\x03\\x04'": "csv",
+  "a.csv:b'[1]'": "json",
+  "a.csv:b'\\x89PNG\\r\\n\\x1a\\n'": "image",
+  "a.csv:b'\\xff\\xd8\\xff'": "image",
+  "a.csv:b'a,b\\n1,2'": "csv",
+  "a.csv:b'x <TABLE> y'": "html",
+  "a.html:b'  {\"a\":1}'": "json",
+  "a.html:b'%PDF-1.7'": "pdf",
+  "a.html:b''": "unknown",
+  "a.html:b'<!DOCTYPE html>'": "html",
+  "a.html:b'MM\\x00*'": "image",
+  "a.html:b'PK\\x03\\x04'": "unknown",
+  "a.html:b'[1]'": "json",
+  "a.html:b'\\x89PNG\\r\\n\\x1a\\n'": "image",
+  "a.html:b'\\xff\\xd8\\xff'": "image",
+  "a.html:b'a,b\\n1,2'": "unknown",
+  "a.html:b'x <TABLE> y'": "html",
+  "a.json:b'  {\"a\":1}'": "json",
+  "a.json:b'%PDF-1.7'": "pdf",
+  "a.json:b''": "unknown",
+  "a.json:b'<!DOCTYPE html>'": "html",
+  "a.json:b'MM\\x00*'": "image",
+  "a.json:b'PK\\x03\\x04'": "unknown",
+  "a.json:b'[1]'": "json",
+  "a.json:b'\\x89PNG\\r\\n\\x1a\\n'": "image",
+  "a.json:b'\\xff\\xd8\\xff'": "image",
+  "a.json:b'a,b\\n1,2'": "unknown",
+  "a.json:b'x <TABLE> y'": "html",
+  "a.pdf:b'  {\"a\":1}'": "json",
+  "a.pdf:b'%PDF-1.7'": "pdf",
+  "a.pdf:b''": "unknown",
+  "a.pdf:b'<!DOCTYPE html>'": "html",
+  "a.pdf:b'MM\\x00*'": "image",
+  "a.pdf:b'PK\\x03\\x04'": "unknown",
+  "a.pdf:b'[1]'": "json",
+  "a.pdf:b'\\x89PNG\\r\\n\\x1a\\n'": "image",
+  "a.pdf:b'\\xff\\xd8\\xff'": "image",
+  "a.pdf:b'a,b\\n1,2'": "unknown",
+  "a.pdf:b'x <TABLE> y'": "html",
+  "a.xlsx:b'  {\"a\":1}'": "json",
+  "a.xlsx:b'%PDF-1.7'": "pdf",
+  "a.xlsx:b''": "xlsx",
+  "a.xlsx:b'<!DOCTYPE html>'": "html",
+  "a.xlsx:b'MM\\x00*'": "image",
+  "a.xlsx:b'PK\\x03\\x04'": "xlsx",
+  "a.xlsx:b'[1]'": "json",
+  "a.xlsx:b'\\x89PNG\\r\\n\\x1a\\n'": "image",
+  "a.xlsx:b'\\xff\\xd8\\xff'": "image",
+  "a.xlsx:b'a,b\\n1,2'": "xlsx",
+  "a.xlsx:b'x <TABLE> y'": "html",
+  "noext:b'  {\"a\":1}'": "json",
+  "noext:b'%PDF-1.7'": "pdf",
+  "noext:b''": "unknown",
+  "noext:b'<!DOCTYPE html>'": "html",
+  "noext:b'MM\\x00*'": "image",
+  "noext:b'PK\\x03\\x04'": "unknown",
+  "noext:b'[1]'": "json",
+  "noext:b'\\x89PNG\\r\\n\\x1a\\n'": "image",
+  "noext:b'\\xff\\xd8\\xff'": "image",
+  "noext:b'a,b\\n1,2'": "unknown",
+  "noext:b'x <TABLE> y'": "html"
+ },
+ "numbers": [
+  [
+   1234.5,
+   2
+  ],
+  [
+   7.0,
+   0
+  ],
+  [
+   2023.0,
+   0
+  ],
+  [
+   24.0,
+   0
+  ]
+ ],
+ "parse_llm": [
+  [
+   {
+    "a": 1
+   }
+  ],
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
+ ],
+ "pdf_clean": [
+  "a b\n\n c",
+  ""
+ ],
+ "periods": {
+  "''/agricultural": {
+   "end": null,
+   "granularity": "missing",
+   "raw": "missing",
+   "season": null,
+   "start": null
+  },
+  "''/fiscal": {
+   "end": null,
+   "granularity": "missing",
+   "raw": "missing",
+   "season": null,
+   "start": null
+  },
+  "'1999-00'/agricultural": {
+   "end": "2000-06-30",
+   "granularity": "agricultural_year",
+   "raw": "1999-00",
+   "season": null,
+   "start": "1999-07-01"
+  },
+  "'1999-00'/fiscal": {
+   "end": "2000-03-31",
+   "granularity": "fiscal_year",
+   "raw": "1999-00",
+   "season": null,
+   "start": "1999-04-01"
+  },
+  "'2011-12'/agricultural": {
+   "end": "2012-06-30",
+   "granularity": "agricultural_year",
+   "raw": "2011-12",
+   "season": null,
+   "start": "2011-07-01"
+  },
+  "'2011-12'/fiscal": {
+   "end": "2012-03-31",
+   "granularity": "fiscal_year",
+   "raw": "2011-12",
+   "season": null,
+   "start": "2011-04-01"
+  },
+  "'2018-07'/agricultural": {
+   "end": "2018-07-31",
+   "granularity": "month",
+   "raw": "2018-07",
+   "season": null,
+   "start": "2018-07-01"
+  },
+  "'2018-07'/fiscal": {
+   "end": "2018-07-31",
+   "granularity": "month",
+   "raw": "2018-07",
+   "season": null,
+   "start": "2018-07-01"
+  },
+  "'2018-13'/agricultural": {
+   "message": "Year range must span one year: '2018-13'",
+   "raises": "ValueError"
+  },
+  "'2018-13'/fiscal": {
+   "message": "Year range must span one year: '2018-13'",
+   "raises": "ValueError"
+  },
+  "'2018-19 Kharif'/agricultural": {
+   "end": "2018-10-31",
+   "granularity": "season",
+   "raw": "2018-19 Kharif",
+   "season": "Kharif",
+   "start": "2018-07-01"
+  },
+  "'2018-19 Kharif'/fiscal": {
+   "end": "2018-10-31",
+   "granularity": "season",
+   "raw": "2018-19 Kharif",
+   "season": "Kharif",
+   "start": "2018-07-01"
+  },
+  "'2018-20'/agricultural": {
+   "message": "Year range must span one year: '2018-20'",
+   "raises": "ValueError"
+  },
+  "'2018-20'/fiscal": {
+   "message": "Year range must span one year: '2018-20'",
+   "raises": "ValueError"
+  },
+  "'2019 Kharif'/agricultural": {
+   "message": "Season needs an agricultural year like 2020-21: '2019 Kharif'",
+   "raises": "ValueError"
+  },
+  "'2019 Kharif'/fiscal": {
+   "message": "Season needs an agricultural year like 2020-21: '2019 Kharif'",
+   "raises": "ValueError"
+  },
+  "'2019'/agricultural": {
+   "end": "2019-12-31",
+   "granularity": "year",
+   "raw": "2019",
+   "season": null,
+   "start": "2019-01-01"
+  },
+  "'2019'/fiscal": {
+   "end": "2019-12-31",
+   "granularity": "year",
+   "raw": "2019",
+   "season": null,
+   "start": "2019-01-01"
+  },
+  "'2020-21'/agricultural": {
+   "end": "2021-06-30",
+   "granularity": "agricultural_year",
+   "raw": "2020-21",
+   "season": null,
+   "start": "2020-07-01"
+  },
+  "'2020-21'/fiscal": {
+   "end": "2021-03-31",
+   "granularity": "fiscal_year",
+   "raw": "2020-21",
+   "season": null,
+   "start": "2020-04-01"
+  },
+  "'2023-02-29'/agricultural": {
+   "message": "day is out of range for month",
+   "raises": "ValueError"
+  },
+  "'2023-02-29'/fiscal": {
+   "message": "day is out of range for month",
+   "raises": "ValueError"
+  },
+  "'2023-24 rabi'/agricultural": {
+   "end": "2024-03-31",
+   "granularity": "season",
+   "raw": "2023-24 Rabi",
+   "season": "Rabi",
+   "start": "2023-11-01"
+  },
+  "'2023-24 rabi'/fiscal": {
+   "end": "2024-03-31",
+   "granularity": "season",
+   "raw": "2023-24 Rabi",
+   "season": "Rabi",
+   "start": "2023-11-01"
+  },
+  "'2023-24 summer'/agricultural": {
+   "end": "2024-06-30",
+   "granularity": "season",
+   "raw": "2023-24 Summer",
+   "season": "Summer",
+   "start": "2024-04-01"
+  },
+  "'2023-24 summer'/fiscal": {
+   "end": "2024-06-30",
+   "granularity": "season",
+   "raw": "2023-24 Summer",
+   "season": "Summer",
+   "start": "2024-04-01"
+  },
+  "'2023-24 zaid'/agricultural": {
+   "end": "2024-06-30",
+   "granularity": "season",
+   "raw": "2023-24 Summer",
+   "season": "Summer",
+   "start": "2024-04-01"
+  },
+  "'2023-24 zaid'/fiscal": {
+   "end": "2024-06-30",
+   "granularity": "season",
+   "raw": "2023-24 Summer",
+   "season": "Summer",
+   "start": "2024-04-01"
+  },
+  "'2023-24 खरीप'/agricultural": {
+   "end": "2023-10-31",
+   "granularity": "season",
+   "raw": "2023-24 Kharif",
+   "season": "Kharif",
+   "start": "2023-07-01"
+  },
+  "'2023-24 खरीप'/fiscal": {
+   "end": "2023-10-31",
+   "granularity": "season",
+   "raw": "2023-24 Kharif",
+   "season": "Kharif",
+   "start": "2023-07-01"
+  },
+  "'2023/2024'/agricultural": {
+   "end": "2024-06-30",
+   "granularity": "agricultural_year",
+   "raw": "2023-24",
+   "season": null,
+   "start": "2023-07-01"
+  },
+  "'2023/2024'/fiscal": {
+   "end": "2024-03-31",
+   "granularity": "fiscal_year",
+   "raw": "2023-24",
+   "season": null,
+   "start": "2023-04-01"
+  },
+  "'2024-01-01 to 2024-02-01'/agricultural": {
+   "end": "2024-02-01",
+   "granularity": "range",
+   "raw": "2024-01-01 to 2024-02-01",
+   "season": null,
+   "start": "2024-01-01"
+  },
+  "'2024-01-01 to 2024-02-01'/fiscal": {
+   "end": "2024-02-01",
+   "granularity": "range",
+   "raw": "2024-01-01 to 2024-02-01",
+   "season": null,
+   "start": "2024-01-01"
+  },
+  "'2024-02-29'/agricultural": {
+   "end": "2024-02-29",
+   "granularity": "day",
+   "raw": "2024-02-29",
+   "season": null,
+   "start": "2024-02-29"
+  },
+  "'2024-02-29'/fiscal": {
+   "end": "2024-02-29",
+   "granularity": "day",
+   "raw": "2024-02-29",
+   "season": null,
+   "start": "2024-02-29"
+  },
+  "'2024-03-01/2024-02-01'/agricultural": {
+   "message": "Period ends before it starts: '2024-03-01/2024-02-01'",
+   "raises": "ValueError"
+  },
+  "'2024-03-01/2024-02-01'/fiscal": {
+   "message": "Period ends before it starts: '2024-03-01/2024-02-01'",
+   "raises": "ValueError"
+  },
+  "'2099-00'/agricultural": {
+   "end": "2100-06-30",
+   "granularity": "agricultural_year",
+   "raw": "2099-00",
+   "season": null,
+   "start": "2099-07-01"
+  },
+  "'2099-00'/fiscal": {
+   "end": "2100-03-31",
+   "granularity": "fiscal_year",
+   "raw": "2099-00",
+   "season": null,
+   "start": "2099-04-01"
+  },
+  "'last year'/agricultural": {
+   "message": "Unsupported period format: 'last year'",
+   "raises": "ValueError"
+  },
+  "'last year'/fiscal": {
+   "message": "Unsupported period format: 'last year'",
+   "raises": "ValueError"
+  },
+  "'missing'/agricultural": {
+   "end": null,
+   "granularity": "missing",
+   "raw": "missing",
+   "season": null,
+   "start": null
+  },
+  "'missing'/fiscal": {
+   "end": null,
+   "granularity": "missing",
+   "raw": "missing",
+   "season": null,
+   "start": null
+  },
+  "'२०२३-२४'/agricultural": {
+   "end": "2024-06-30",
+   "granularity": "agricultural_year",
+   "raw": "2023-24",
+   "season": null,
+   "start": "2023-07-01"
+  },
+  "'२०२३-२४'/fiscal": {
+   "end": "2024-03-31",
+   "granularity": "fiscal_year",
+   "raw": "2023-24",
+   "season": null,
+   "start": "2023-04-01"
+  },
+  "None/agricultural": {
+   "end": null,
+   "granularity": "missing",
+   "raw": "missing",
+   "season": null,
+   "start": null
+  },
+  "None/fiscal": {
+   "end": null,
+   "granularity": "missing",
+   "raw": "missing",
+   "season": null,
+   "start": null
+  }
+ },
+ "preview": "row 1: A=District | B=क्षेत्र (हेक्टर)\nrow 3: A=A | B=5",
+ "prf": [
+  {
+   "f1": null,
+   "precision": null,
+   "recall": null
+  },
+  {
+   "f1": 0.75,
+   "precision": 0.75,
+   "recall": 0.75
+  },
+  {
+   "f1": 0.0,
+   "precision": 0.0,
+   "recall": null
+  }
+ ],
+ "scores": [
+  0.0,
+  6.2,
+  4.2,
+  40.0
+ ],
+ "split": [
+  {
+   "unit": "lakh metric tons",
+   "value": "62.30"
+  },
+  {
+   "value": "12"
+  },
+  {
+   "unit": "",
+   "value": "about 5"
+  },
+  {
+   "unit": "cm",
+   "value": "5"
+  },
+  {
+   "value": "--"
+  },
+  {}
+ ],
+ "stated": [
+  true,
+  false,
+  true,
+  true,
+  false
+ ],
+ "subset": [
+  true,
+  false,
+  true
+ ],
+ "text": {
+  "'  a \\n b '": [
+   "a b",
+   "ab",
+   false,
+   {
+    "message": "Not a number: '  a \\n b '",
+    "raises": "ValueError"
+   }
+  ],
+  "''": [
+   "",
+   "",
+   true,
+   null
+  ],
+  "'+4'": [
+   "+4",
+   "4",
+   false,
+   {
+    "message": "Not a number: '+4'",
+    "raises": "ValueError"
+   }
+  ],
+  "'-'": [
+   "-",
+   "",
+   true,
+   null
+  ],
+  "'--'": [
+   "--",
+   "",
+   true,
+   null
+  ],
+  "'-3.2'": [
+   "-3.2",
+   "32",
+   false,
+   -3.2
+  ],
+  "'.5'": [
+   ".5",
+   "5",
+   false,
+   {
+    "message": "Not a number: '.5'",
+    "raises": "ValueError"
+   }
+  ],
+  "'1,2'": [
+   "1,2",
+   "12",
+   false,
+   {
+    "message": "Not a number: '1,2'",
+    "raises": "ValueError"
+   }
+  ],
+  "'1,23,456.5'": [
+   "1,23,456.5",
+   "1234565",
+   false,
+   123456.5
+  ],
+  "'12 kg'": [
+   "12 kg",
+   "12kg",
+   false,
+   {
+    "message": "Not a number: '12 kg'",
+    "raises": "ValueError"
+   }
+  ],
+  "'12,345'": [
+   "12,345",
+   "12345",
+   false,
+   12345.0
+  ],
+  "'5.'": [
+   "5.",
+   "5",
+   false,
+   {
+    "message": "Not a number: '5.'",
+    "raises": "ValueError"
+   }
+  ],
+  "'Ahm edabad'": [
+   "Ahm edabad",
+   "ahmedabad",
+   false,
+   {
+    "message": "Not a number: 'Ahm edabad'",
+    "raises": "ValueError"
+   }
+  ],
+  "'NA'": [
+   "NA",
+   "na",
+   true,
+   null
+  ],
+  "'a\\u200db\\u200b'": [
+   "ab",
+   "ab",
+   false,
+   {
+    "message": "Not a number: 'a\\u200db\\u200b'",
+    "raises": "ValueError"
+   }
+  ],
+  "'n.a.'": [
+   "n.a.",
+   "na",
+   true,
+   null
+  ],
+  "'nil'": [
+   "nil",
+   "nil",
+   true,
+   null
+  ],
+  "'क्\\u200dष'": [
+   "क्‍ष",
+   "क्ष",
+   false,
+   {
+    "message": "Not a number: 'क्\\u200dष'",
+    "raises": "ValueError"
+   }
+  ],
+  "'पिकाखालील क्षेत्र'": [
+   "पिकाखालील क्षेत्र",
+   "पिकाखालीलक्षेत्र",
+   false,
+   {
+    "message": "Not a number: 'पिकाखालील क्षेत्र'",
+    "raises": "ValueError"
+   }
+  ],
+  "'१२,३४५'": [
+   "12,345",
+   "12345",
+   false,
+   12345.0
+  ],
+  "'૧૨૩'": [
+   "123",
+   "123",
+   false,
+   123.0
+  ],
+  "0": [
+   "0",
+   "0",
+   false,
+   0.0
+  ],
+  "2.5": [
+   "2.5",
+   "25",
+   false,
+   2.5
+  ],
+  "None": [
+   "",
+   "",
+   true,
+   null
+  ],
+  "True": [
+   "True",
+   "true",
+   false,
+   {
+    "message": "Boolean is not a measurement: True",
+    "raises": "ValueError"
+   }
+  ]
+ },
+ "token_norm": [
+  "1000",
+  "7",
+  "abc",
+  "2.5"
+ ],
+ "tokens": [
+  [
+   "-3",
+   "1234.5",
+   "25"
+  ],
+  [
+   "-10",
+   "5"
+  ],
+  []
+ ],
+ "ungrounded": [
+  [],
+  [],
+  [],
+  [
+   "150"
+  ],
+  [
+   "123,456"
+  ]
+ ],
+ "unit_written": [
+  false,
+  true,
+  false,
+  true,
+  true,
+  true
+ ],
+ "units": {
+  "\"'00 Ha.\"": "100 ha",
+  "\"'000 MT.\"": "1000 t",
+  "'%'": "%",
+  "''": null,
+  "'(mm)'": "mm",
+  "'00 ha'": "100 ha",
+  "'HA.'": "ha",
+  "'Hectares'": "ha",
+  "'Km/hr'": "km/h",
+  "'MJ/m2'": "MJ/m²",
+  "'bushel'": null,
+  "'c'": "°C",
+  "'ha'": "ha",
+  "'kg / ha'": "kg/ha",
+  "'lakh ha'": "lakh ha",
+  "'lakh tonnes'": "lakh t",
+  "'mcm'": "MCM",
+  "'nos.'": "count",
+  "'per cent'": "%",
+  "'qtl/ha'": "q/ha",
+  "'°C'": "°C",
+  "'टन'": "t",
+  "'मि.मी.'": "mm",
+  "'हेक्टर'": "ha",
+  "'’00 ha'": "100 ha",
+  "None": null
+ },
+ "urls": {
+  "C:\\a.pdf": [
+   false,
+   "a.pdf"
+  ],
+  "HTTPS://x.test/": [
+   true,
+   "download"
+  ],
+  "file.pdf": [
+   false,
+   "file.pdf"
+  ],
+  "ftp://x.test/a": [
+   false,
+   "a"
+  ],
+  "http://x.test/a%20b(1).pdf?q=1": [
+   true,
+   "a_b_1_.pdf"
+  ],
+  "http://x.test/nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn": [
+   true,
+   "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+  ]
+ }
+}
