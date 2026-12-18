@@ -184,6 +184,7 @@ def provenance_sample(db_path, per_source: int, seed: int = 7) -> dict:
                 ok += 1
             else:
                 failures.append({"obs_id": obs_id, "source": source, "locator": row["locator"]})
+    conn.close()
     return {"checked": checked, "ok": ok, "failures": failures}
 
 

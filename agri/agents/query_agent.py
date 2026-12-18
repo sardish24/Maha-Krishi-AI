@@ -12,6 +12,7 @@ import re
 import sqlite3
 import time
 import uuid
+from contextlib import closing
 
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from langchain_core.tools import tool
@@ -138,8 +139,9 @@ def diagnose_empty(db_path, sql: str) -> str | None:
     return None
 
 
-def _read_only(conn_path) -> sqlite3.Connection:
-    return db.connect(conn_path, read_only=True)
+def _read_only(conn_path):
+    """Context manager: a read-only connection closed on exit (`with conn` alone does not close it)."""
+    return closing(db.connect(conn_path, read_only=True))
 
 
 def build_tools(db_path, resolver_conn):

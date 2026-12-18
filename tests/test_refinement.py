@@ -1,4 +1,8 @@
 """Regression tests from the Phase 5 refinement loop (docs/refinement_ledger.md). All inputs are synthetic."""
+import shutil
+import sqlite3
+
+import pytest
 
 
 def test_cell_locator_is_column_then_row_and_traces_back(built_db):
@@ -54,3 +58,27 @@ def test_runaway_sql_is_interrupted(built_db, monkeypatch):
     out = tools["run_sql"].invoke({"sql": sql})
     conn.close()
     assert out.startswith("SQL error") and "interrupted" in out
+
+
+def test_query_connections_are_closed(built_db, tmp_path):
+    from agri.agents import query_agent
+    path = tmp_path / "c.sqlite"
+    shutil.copy(built_db["db"], path)
+    with query_agent._read_only(path) as conn:
+        conn.execute("SELECT 1")
+    with pytest.raises(sqlite3.ProgrammingError):
+        conn.execute("SELECT 1")
+
+
+def test_cli_releases_the_database(built_db, tmp_path, capsys, monkeypatch):
+    from agri import cli
+    from agri.storage import db
+    path = tmp_path / "s.sqlite"
+    shutil.copy(built_db["db"], path)
+    opened, real = [], db.connect
+    monkeypatch.setattr(db, "connect", lambda *a, **k: opened.append(real(*a, **k)) or opened[-1])
+    assert cli.main(["--db", str(path), "status"]) == 0 and cli.main(["--db", str(path), "sources"]) == 0
+    assert opened
+    for conn in opened:
+        with pytest.raises(sqlite3.ProgrammingError):
+            conn.execute("SELECT 1")

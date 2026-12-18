@@ -8,6 +8,7 @@ import json
 import shutil
 import sqlite3
 import sys
+from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 
@@ -72,6 +73,7 @@ def cmd_weather(args):
         found = LocationResolver(conn).resolve(args.location)
         if not found["location_id"]:
             print(t("unknown_location", location=args.location))
+            conn.close()
             return 1
         rows = conn.execute("SELECT name, latitude, longitude FROM locations WHERE location_id=?",
                             (found["location_id"],)).fetchall()
@@ -171,6 +173,7 @@ def cmd_query(args):
             print("   ", json.dumps(row, ensure_ascii=False, default=str))
         if len(rows) > args.limit:
             print(t("more_rows", count=len(rows)))
+    conn.close()
     return 0
 
 
@@ -189,6 +192,7 @@ def cmd_sources(args):
                            s.license_status, COUNT(o.obs_id) AS observations
                            FROM sources s LEFT JOIN observations o USING(source_id)
                            GROUP BY s.source_id ORDER BY s.source_id""").fetchall()
+    conn.close()
     for r in rows:
         print(f"{r['source_id']:5} {r['status']:10} {r['agent']:14} {r['observations']:>7}  {r['license_status']:12} {r['name'][:60]}")
     if args.export:
@@ -211,7 +215,13 @@ def cmd_sources(args):
 
 
 def cmd_status(args):
-    conn = db.connect(args.db, read_only=True)
+    with closing(db.connect(args.db, read_only=True)) as conn:
+        _print_status(conn)
+    _print_setup()
+    return 0
+
+
+def _print_status(conn) -> None:
     print(t("status_observations"))
     for r in conn.execute("SELECT source_id, agent, COUNT(*) n, MIN(period_start) first, MAX(period_end) last "
                           "FROM observations GROUP BY 1,2 ORDER BY 1"):
@@ -219,8 +229,6 @@ def cmd_status(args):
     print(t("status_runs", runs=dict(conn.execute(
         "SELECT COUNT(*) total, SUM(status='complete') complete, "
         "SUM(status='failed') failed FROM runs WHERE input NOT LIKE 'ask:%'").fetchone())))
-    _print_setup()
-    return 0
 
 
 def _print_setup() -> None:
