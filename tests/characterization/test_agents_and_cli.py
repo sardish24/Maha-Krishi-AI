@@ -364,17 +364,6 @@ def test_provenance_sample_traces_every_locator_kind(built_db):
     assert run_eval.trace_back(next(r for r in rows("EXT") if r["locator"].startswith("csv:"))) is False
 
 
-def test_spreadsheet_cell_locator_is_reversed(built_db):
-    """Known bug inherited from the reference: the tabular agent writes 'sheet!2C', not 'sheet!C2',
-    so trace-back raises on it. Ledger candidate (High)."""
-    conn = db.connect(built_db["db"], read_only=True)
-    row = conn.execute("""SELECT o.*, d.local_path FROM observations o JOIN documents d USING(document_id)
-                          WHERE o.locator LIKE 'xlsx:%' ORDER BY obs_id LIMIT 1""").fetchone()
-    assert row["locator"] == "xlsx:Synthetic!2C"
-    with pytest.raises(AttributeError):
-        run_eval.trace_back(row)
-
-
 def test_fault_injection(tmp_path, monkeypatch):
     results = {r["fault"]: r for r in run_eval.fault_injection(tmp_path)}
     assert {name for name, r in results.items() if r["handled"]} == {"missing file", "corrupt PDF",

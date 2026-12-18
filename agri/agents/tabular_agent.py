@@ -118,7 +118,7 @@ class TabularAgent(ExtractionAgent):
                     or mapping.get("period") or "missing"
                 observations.append(Observation(
                     source_id=self.ctx.source_id, variable=spec["variable"], value_raw=str(value),
-                    unit_raw=str(spec["unit"]), locator=f"{locator_row.replace('!row:', '!')}{get_column_letter(index + 1)}"
+                    unit_raw=str(spec["unit"]), locator=f"xlsx:{sheet}!{get_column_letter(index + 1)}{number}"
                     if sheet != "csv" else f"csv:row:{number}/column:{get_column_letter(index + 1)}",
                     unit_locator=locator_row, quote=text,
                     crop=clean(cell(crop_col)) if crop_col is not None else "missing",
