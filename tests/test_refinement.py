@@ -525,3 +525,16 @@ def test_unit_check_is_fast_for_many_proposals_on_a_long_document():
     for obs in proposals:
         validate(obs, page, document)
     assert time.perf_counter() - started < 5      # was about 27 s: the whole text was normalised per proposal
+
+
+def test_relative_tessdata_dir_is_resolved_against_the_project(monkeypatch, tmp_path):
+    from pathlib import Path
+
+    from agri import config
+    from agri.tools.pdf_extractor import ocr
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setitem(config.settings()["ocr"], "tessdata_dir", "tessdata_best")
+    assert Path(ocr.tessdata_dir()) == config.ROOT / "tessdata_best"
+    monkeypatch.setitem(config.settings()["ocr"], "tessdata_dir", "")
+    monkeypatch.setenv("TESSDATA_PREFIX", "relative/as/given")
+    assert ocr.tessdata_dir() == "relative/as/given"

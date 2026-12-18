@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 from functools import lru_cache
+from pathlib import Path
 
 from ... import config
 
@@ -32,7 +33,11 @@ def _pytesseract():
 
 
 def tessdata_dir() -> str:
-    return config.settings()["ocr"].get("tessdata_dir") or os.environ.get("TESSDATA_PREFIX", "")
+    """ocr.tessdata_dir (relative to the project folder, like every path in settings.yaml), else TESSDATA_PREFIX."""
+    configured = config.settings()["ocr"].get("tessdata_dir")
+    if configured:
+        return configured if Path(configured).is_absolute() else str(config.ROOT / configured)
+    return os.environ.get("TESSDATA_PREFIX", "")
 
 
 def _config(psm: int | None = None) -> str:
