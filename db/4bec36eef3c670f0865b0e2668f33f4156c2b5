@@ -1,0 +1,21 @@
+agri/orchestrator/supervisor.py
+  s_8a85d10f3f58e9::t_2f86ddce63466a 12,32,114,121-130,216-223
+tests/test_refinement.py
+  s_8a85d10f3f58e9::t_2add693606c0f3 101-119
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "db4bec36eef3c670f0865b0e2668f33f4156c2b5",
+  "prompts": {},
+  "sessions": {
+    "s_8a85d10f3f58e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03a064c2-21e5-4cb1-8a22-93b087a9cfee",
+        "model": "unknown"
+      },
+      "human_author": "Kaizer-sardish <f20240563@pilani.bits-pilani.ac.in>"
+    }
+  }
+}
