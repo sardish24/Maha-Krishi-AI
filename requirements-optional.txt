@@ -1,0 +1,5 @@
+# Optional: OCR for scanned / Gujarati PDFs and browser scraping of JavaScript pages.
+# Tesseract itself (with the 'guj' language data) is a separate install - see docs/USER_MANUAL.md.
+pytesseract==0.3.13
+pillow==11.0.0
+playwright==1.49.1

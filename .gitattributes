@@ -1,0 +1,5 @@
+# Source files are kept byte-for-byte so their SHA-256 hashes in data/manifest.csv stay valid.
+data/** -text
+db/dump/** binary
+*.pdf binary
+*.xlsx binary

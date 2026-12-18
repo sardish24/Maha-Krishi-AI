@@ -1,0 +1,184 @@
+# Source registry: every source from the Phase 1 inventory (14 rows) plus
+# supporting reference data. docs/source_agent_map.csv is generated from this
+# file by `python run.py sources --export`.
+#
+# status: done | partial | pending | superseded
+# license_status:
+#   open          explicit open licence (redistribution allowed with attribution)
+#   gov_unstated  government website without an explicit licence; used for
+#                 academic research with attribution, raw files kept for provenance
+#   restricted    copyrighted; we keep link + hash only, the file is not committed
+#   team_created  dataset compiled by the team
+
+inventory:
+  - id: GJ01
+    name: Directorate of Agriculture Gujarat, Area/Production/Yield
+    url: https://dag.gujarat.gov.in/Home/AreaProductionAndYield
+    modality: Excel (inventory lists CSV)
+    agent: tabular_agent
+    status: done
+    language: English
+    license_status: gov_unstated
+    license_note: Directorate of Agriculture, Government of Gujarat; no licence stated on the portal.
+    notes: State crop-wise area, production and yield workbooks (SUMMARY sheet), all crops and seasons.
+
+  - id: GJ02
+    name: OGD India, Area/Production/Yield of major grain crops, Gujarat
+    url: https://www.data.gov.in/resource/third-advance-estimates-area-production-and-yield-food-grain-crops-gujarat-state-year-2023
+    modality: CSV
+    agent: tabular_agent
+    status: pending
+    language: English
+    license_status: open
+    license_note: Government Open Data License - India (GODL).
+    notes: Direct CSV download returns HTTP 403; needs a data.gov.in API key (DATA_GOV_IN_API_KEY).
+
+  - id: GJ03
+    name: OGD India, Area/Production/Yield of major cash crops, Gujarat
+    url: https://www.data.gov.in/resource/third-advance-estimates-area-production-and-yield-oil-seeds-crops-gujarat-state-year-2023
+    modality: CSV
+    agent: tabular_agent
+    status: pending
+    language: English
+    license_status: open
+    license_note: Government Open Data License - India (GODL).
+    notes: Same access route as GJ02.
+
+  - id: GJ04
+    name: Agmarknet, daily price and arrival report
+    url: https://agmarknet.gov.in/daily-price-and-arrival-report
+    modality: Web
+    agent: web_api_agent
+    status: pending
+    language: English
+    license_status: gov_unstated
+    license_note: Ministry of Agriculture portal; no licence stated.
+    notes: JavaScript portal; no stable machine-readable endpoint confirmed.
+
+  - id: GJ05
+    name: CEDA Agri Market Data (Ashoka Univ.)
+    url: https://agmarknet.ceda.ashoka.edu.in/
+    modality: Web
+    agent: web_api_agent
+    status: superseded
+    language: English
+    license_status: gov_unstated
+    license_note: Third-party mirror of Agmarknet; terms to be confirmed with CEDA.
+    notes: Redundant with GJ04 (same underlying Agmarknet data); not implemented.
+
+  - id: GJ06
+    name: JAU, varieties released over 13 years
+    url: http://old.jau.in/attachments/proceedings/Variety-13-years.pdf
+    modality: PDF
+    agent: document_agent
+    status: partial
+    language: English
+    license_status: gov_unstated
+    license_note: Junagadh Agricultural University publication; no licence stated.
+    notes: Variety yield statements extracted from the variety table.
+
+  - id: GJ07
+    name: NAU, varieties
+    url: https://nau.in/nauvariety
+    modality: Web/PDF
+    agent: document_agent
+    status: partial
+    language: English
+    license_status: gov_unstated
+    license_note: Navsari Agricultural University website; no licence stated.
+    notes: Variety table on an HTML page; yields stated in free-text details.
+
+  - id: GJ08
+    name: ICRISAT, Gujarat crop type mapping, Rabi 2019-20
+    url: https://oar.icrisat.org/11663/1/Gujarat%20Report_rabi2019-20_revised_V5.pdf
+    modality: PDF
+    agent: document_agent
+    status: partial
+    language: English
+    license_status: gov_unstated
+    license_note: ICRISAT open access repository; item licence to be confirmed.
+    notes: Tables 3-4 (district irrigated/rainfed and crop-wise rabi area, Sentinel-2 classification). Crop maps are images (not extracted). Server returns HTTP 403 to scripts; downloaded manually in a browser (logged).
+
+  - id: GJ09
+    name: IMD (India Meteorological Department) District-wise Daily Weather Logs
+    url: https://mausam.imd.gov.in/ahmedabad/
+    data_url: https://mausam.imd.gov.in/ahmedabad/mcdata/daily_rain_stats.pdf
+    modality: Web (daily PDF)
+    agent: web_api_agent
+    status: done
+    language: English/Hindi
+    license_status: gov_unstated
+    license_note: India Meteorological Department website; reproduction with attribution.
+    notes: Daily district rainfall (actual, normal, departure) for all Gujarat districts.
+
+  - id: GJ10
+    name: Districtwise profile of Gujarat State 2019
+    url: https://gujecostat.gujarat.gov.in/uploads/publicationsecmanagment/DISTRICTPROFILE201929_03_20_08_55_06.pdf
+    modality: PDF
+    agent: document_agent
+    status: done
+    language: English
+    license_status: gov_unstated
+    license_note: Directorate of Economics and Statistics, Government of Gujarat; no licence stated.
+    notes: District tables for land use, rainfall, micro irrigation, cold storage and markets.
+
+  - id: GJ11
+    name: Gujarat Coordinates List
+    url: https://www.scribd.com/doc/297896744/2
+    modality: Web/PDF
+    agent: spatial_agent
+    status: superseded
+    language: English
+    license_status: restricted
+    license_note: User-uploaded Scribd document; copyright unclear, not downloaded.
+    notes: Replaced by the team-compiled coordinate list GJ14.
+
+  - id: GJ12
+    name: ગુજરાતમાં ખાદ્ય અને બિન ખાદ્ય પાકોનો અભ્યાસ
+    url: https://www.gapbhasha.org/res/articles/(1-6)%20%E0%AA%97%E0%AB%81%E0%AA%9C%E0%AA%B0%E0%AA%BE%E0%AA%A4%E0%AA%AE%E0%AA%BE%E0%AA%82%20%E0%AA%96%E0%AA%BE%E0%AA%A6%E0%AB%8D%E0%AA%AF%20%E0%AA%85%E0%AA%A8%E0%AB%87%20%E0%AA%AC%E0%AA%BF%E0%AA%A8%20%E0%AA%96%E0%AA%BE%E0%AA%A6%E0%AB%8D%E0%AA%AF%20%E0%AA%AA%E0%AA%BE%E0%AA%95%E0%AB%8B%E0%AA%A8%E0%AB%8B%20%E0%AA%85%E0%AA%AD%E0%AB%8D%E0%AA%AF%E0%AA%BE%E0%AA%B8.pdf
+    modality: PDF (Gujarati)
+    agent: document_agent
+    status: pending
+    language: Gujarati
+    license_status: restricted
+    license_note: Journal article; copyright with the authors/journal. Link and hash only.
+    notes: Server returns HTTP 406 to scripts; requires a manual browser download.
+
+  - id: GJ13
+    name: Open-Meteo Weather APIs (Historical Archive + 16-Day Forecast)
+    url: https://open-meteo.com/en/docs/geocoding-api?name=#api_response  archive-api.open-meteo.com/v1/archive
+    modality: REST API / JSON
+    agent: web_api_agent
+    status: done
+    language: English
+    license_status: open
+    license_note: CC BY 4.0, attribution to Open-Meteo; free API for non-commercial use.
+    notes: ERA5 reanalysis daily weather for all district headquarters (model-derived, not station data).
+
+  - id: GJ14
+    name: Gujarat Coordinates List - Revised
+    url: https://docs.google.com/spreadsheets/d/1OIsL9hVcjZo_bQl2WSLHICXkfdGdp5pXg0g_ZPqB7JY/edit?usp=sharing
+    modality: CSV
+    agent: spatial_agent
+    status: done
+    language: English
+    license_status: team_created
+    license_note: Compiled by the team from Census of India and latlong.net.
+    notes: 283 towns and district headquarters with coordinates; local copy in input/.
+
+reference:
+  - id: LGD
+    name: Local Government Directory - Gujarat districts
+    url: https://lgdirectory.gov.in/webservices/lgdws/districtList?stateCode=24
+    agent: spatial_agent
+    license_status: open
+    license_note: Government of India public web service (NIC).
+    notes: Official LGD district codes, used to validate and identify locations.
+
+  - id: EXT
+    name: Unregistered document (surprise or user-supplied input)
+    url: local
+    agent: document_agent
+    license_status: gov_unstated
+    license_note: Licence must be checked by the user before the data is shared.
+    notes: Used when an input matches no registered source.

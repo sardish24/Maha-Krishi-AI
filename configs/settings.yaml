@@ -1,0 +1,56 @@
+# Project-wide settings. Paths are relative to the repository root.
+# Secrets and machine-specific values belong in .env (see .env.example).
+
+paths:
+  database: db/agriculture.sqlite
+  dump: db/dump/agriculture.sql
+  raw_data: data/raw
+  reference: data/reference
+  manifest: data/manifest.csv
+  logs: logs
+  backups: backups
+
+llm:
+  # Agent "brain": routing decisions, tool calling and question -> SQL.
+  provider: ollama
+  model: qwen2.5:7b
+  base_url: http://localhost:11434
+  temperature: 0
+  num_ctx: 4096          # context window; 4096 keeps the 7B model fully on a 6 GB GPU
+  query_num_ctx: 12288   # query agent: instructions + 7 tool schemas + several tool results must all fit
+                         # (Ollama silently drops the start of a longer conversation, including the question)
+  timeout_seconds: 180
+
+extractor:
+  # Model used by the LLM extraction tool when no deterministic profile matches.
+  # backend: ollama  -> uses llm.model above
+  # backend: hf      -> Hugging Face base model, optionally with a LoRA adapter
+  backend: hf          # deployed: Qwen2.5-1.5B + LoRA adapter (held-out F1 0.976 vs 0.000 base)
+  hf_base_model: Qwen/Qwen2.5-1.5B-Instruct
+  adapter_path: adapters/qwen2.5-1.5b-agri-lora      # local copy (not in Git)
+  adapter_repo: varprabh/qwen2.5-1.5b-gujarat-agri-lora  # Hugging Face copy, used if the local one is missing
+  max_new_tokens: 1024
+  max_page_chars: 6000
+
+ocr:
+  mode: auto            # auto | never | always
+  languages: guj+eng
+
+http:
+  user_agent: "Team9-Gujarat-AgriAgent/1.0 (academic research; BITS Pilani CS F407)"
+  timeout_seconds: 60
+  min_seconds_between_requests: 1.0
+  max_download_mb: 30
+
+open_meteo:
+  endpoint: https://archive-api.open-meteo.com/v1/archive
+  model: era5
+  timezone: Asia/Kolkata
+  daily_variables:
+    - precipitation_sum
+    - temperature_2m_max
+    - temperature_2m_min
+    - wind_speed_10m_max
+    - shortwave_radiation_sum
+    - et0_fao_evapotranspiration
+  max_days_per_request: 366

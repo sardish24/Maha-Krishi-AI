@@ -1,0 +1,56 @@
+# Controlled vocabulary of measured variables.
+# dimension decides which units are compatible (see agri/core/units.py).
+# min/max are plausibility bounds in the canonical unit (validation rule M15).
+
+# --- Crop statistics -------------------------------------------------------
+area:              {dimension: area,  unit: ha,    min: 0, max: 20000000, description: Area under a crop}
+production:        {dimension: mass,  unit: t,     min: 0, max: 100000000, description: Crop production}
+yield:             {dimension: yield, unit: kg/ha, min: 0, max: 150000, description: Crop yield (productivity)}
+pod_yield:         {dimension: yield, unit: kg/ha, min: 0, max: 20000, description: Groundnut pod yield of a variety}
+kernel_yield:      {dimension: yield, unit: kg/ha, min: 0, max: 20000, description: Groundnut kernel yield of a variety}
+oil_yield:         {dimension: yield, unit: kg/ha, min: 0, max: 10000, description: Oil yield of a variety}
+grain_yield:       {dimension: yield, unit: kg/ha, min: 0, max: 20000, description: Grain yield of a variety}
+seed_yield:        {dimension: yield, unit: kg/ha, min: 0, max: 20000, description: Seed yield of a variety}
+fruit_yield:       {dimension: yield, unit: kg/ha, min: 0, max: 150000, description: Fruit yield of a variety}
+
+# --- Weather ---------------------------------------------------------------
+rainfall:            {dimension: depth, unit: mm, min: 0, max: 5000, description: Rainfall over the period (daily or annual)}
+rainfall_normal:     {dimension: depth, unit: mm, min: 0, max: 5000, description: Long-period normal rainfall for the same period}
+rainfall_departure:  {dimension: percent, unit: '%', min: -100, max: 100000, description: Departure of actual from normal rainfall}
+temperature_max:     {dimension: temperature, unit: °C, min: -20, max: 55, description: Daily maximum 2 m air temperature}
+temperature_min:     {dimension: temperature, unit: °C, min: -20, max: 50, description: Daily minimum 2 m air temperature}
+wind_speed_max:      {dimension: speed, unit: km/h, min: 0, max: 300, description: Daily maximum 10 m wind speed}
+solar_radiation:     {dimension: energy_density, unit: MJ/m², min: 0, max: 50, description: Daily shortwave radiation sum}
+et0:                 {dimension: depth, unit: mm, min: 0, max: 30, description: FAO reference evapotranspiration}
+
+# --- Land use and irrigation -----------------------------------------------
+geographical_area:        {dimension: area, unit: ha, min: 0, max: 20000000, description: Geographical area}
+reporting_area:           {dimension: area, unit: ha, min: 0, max: 20000000, description: Area according to village papers}
+forest_area:              {dimension: area, unit: ha, min: 0, max: 20000000, description: Area under forests}
+land_not_available:       {dimension: area, unit: ha, min: 0, max: 20000000, description: Land not available for cultivation}
+other_uncultivated_land:  {dimension: area, unit: ha, min: 0, max: 20000000, description: Other uncultivated land excluding fallow}
+fallow_land:              {dimension: area, unit: ha, min: 0, max: 20000000, description: Fallow land}
+net_area_sown:            {dimension: area, unit: ha, min: 0, max: 20000000, description: Net area sown}
+area_sown_more_than_once: {dimension: area, unit: ha, min: 0, max: 20000000, description: Area sown more than once}
+gross_cropped_area:       {dimension: area, unit: ha, min: 0, max: 40000000, description: Gross cropped area}
+micro_irrigation_area:    {dimension: area, unit: ha, min: 0, max: 20000000, description: Area covered under micro irrigation}
+micro_irrigation_farmers: {dimension: count, unit: count, min: 0, max: 10000000, description: Farmers benefited under micro irrigation}
+
+# --- Post-harvest and markets ----------------------------------------------
+cold_storage_count:     {dimension: count, unit: count, min: 0, max: 100000, description: Number of cold storages}
+cold_storage_capacity:  {dimension: mass, unit: t, min: 0, max: 100000000, description: Cold storage capacity}
+market_committees:      {dimension: count, unit: count, min: 0, max: 10000, description: Number of agricultural produce market committees}
+main_market_yards:      {dimension: count, unit: count, min: 0, max: 10000, description: Number of main market yards}
+sub_market_yards:       {dimension: count, unit: count, min: 0, max: 10000, description: Number of sub-market yards}
+
+# --- Inputs, irrigation sources and allied sectors (district indicator sheets) ---
+fertilizer_consumption:     {dimension: mass, unit: t, min: 0, max: 10000000, description: Consumption of chemical fertilizer}
+gross_irrigated_area:       {dimension: area, unit: ha, min: 0, max: 40000000, description: Gross irrigated area}
+net_irrigated_area:         {dimension: area, unit: ha, min: 0, max: 20000000, description: Net irrigated area}
+canal_irrigated_area:       {dimension: area, unit: ha, min: 0, max: 20000000, description: Area irrigated by canals}
+well_irrigated_area:        {dimension: area, unit: ha, min: 0, max: 20000000, description: Area irrigated by wells and tubewells}
+other_source_irrigated_area: {dimension: area, unit: ha, min: 0, max: 20000000, description: Area irrigated by other sources}
+dam_count:                  {dimension: count, unit: count, min: 0, max: 10000, description: Number of dams}
+dam_storage_capacity:       {dimension: volume, unit: MCM, min: 0, max: 100000, description: Gross storage capacity of dams (million cubic metres)}
+milk_production:            {dimension: mass, unit: t, min: 0, max: 100000000, description: Total milk production}
+livestock_count:            {dimension: count, unit: count, min: 0, max: 100000000, description: Total livestock (livestock census)}

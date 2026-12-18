@@ -1,0 +1,40 @@
+# Curated district metadata keyed by official LGD district code
+# (data/reference/lgd_gujarat_districts.json). Aliases cover the spellings
+# actually seen in our sources (IMD, DES district profile, DAG, census).
+# region: commonly used agro-climatic zones of Gujarat.
+# imd_subdivision: IMD meteorological subdivision used in GJ09 reports.
+
+438: {name: Ahmedabad, gu: અમદાવાદ, region: Central Gujarat, imd_subdivision: Gujarat Region, aliases: [Ahmadabad, Amdavad]}
+439: {name: Amreli, gu: અમરેલી, region: Saurashtra, imd_subdivision: Saurashtra & Kutch, aliases: []}
+440: {name: Anand, gu: આણંદ, region: Central Gujarat, imd_subdivision: Gujarat Region, aliases: []}
+672: {name: Aravalli, gu: અરવલ્લી, region: North Gujarat, imd_subdivision: Gujarat Region, aliases: [Arvalli, Aravali, Arvali]}
+441: {name: Banaskantha, gu: બનાસકાંઠા, region: North Gujarat, imd_subdivision: Gujarat Region, aliases: [Banas Kantha]}
+442: {name: Bharuch, gu: ભરૂચ, region: South Gujarat, imd_subdivision: Gujarat Region, aliases: [Broach]}
+443: {name: Bhavnagar, gu: ભાવનગર, region: Saurashtra, imd_subdivision: Saurashtra & Kutch, aliases: []}
+676: {name: Botad, gu: બોટાદ, region: Saurashtra, imd_subdivision: Saurashtra & Kutch, aliases: []}
+668: {name: Chhota Udepur, gu: છોટા ઉદેપુર, region: Central Gujarat, imd_subdivision: Gujarat Region, aliases: [Chhotaudepur, Chhota Udaipur, Chhotaudaipur]}
+445: {name: Dahod, gu: દાહોદ, region: Central Gujarat, imd_subdivision: Gujarat Region, aliases: [Dohad]}
+444: {name: Dang, gu: ડાંગ, region: South Gujarat, imd_subdivision: Gujarat Region, aliases: [Dangs, The Dangs]}
+674: {name: Devbhumi Dwarka, gu: દેવભૂમિ દ્વારકા, region: Saurashtra, imd_subdivision: Saurashtra & Kutch, aliases: [Devbhoomi Dwarka, Dev Bhumi Dwarka]}
+446: {name: Gandhinagar, gu: ગાંધીનગર, region: North Gujarat, imd_subdivision: Gujarat Region, aliases: []}
+675: {name: Gir Somnath, gu: ગીર સોમનાથ, region: Saurashtra, imd_subdivision: Saurashtra & Kutch, aliases: [Gir-Somnath]}
+447: {name: Jamnagar, gu: જામનગર, region: Saurashtra, imd_subdivision: Saurashtra & Kutch, aliases: []}
+448: {name: Junagadh, gu: જૂનાગઢ, region: Saurashtra, imd_subdivision: Saurashtra & Kutch, aliases: []}
+449: {name: Kachchh, gu: કચ્છ, region: Kutch, imd_subdivision: Saurashtra & Kutch, aliases: [Kutch, Kachh, Kuchchh]}
+450: {name: Kheda, gu: ખેડા, region: Central Gujarat, imd_subdivision: Gujarat Region, aliases: []}
+451: {name: Mehsana, gu: મહેસાણા, region: North Gujarat, imd_subdivision: Gujarat Region, aliases: [Mahesana]}
+669: {name: Mahisagar, gu: મહીસાગર, region: Central Gujarat, imd_subdivision: Gujarat Region, aliases: []}
+673: {name: Morbi, gu: મોરબી, region: Saurashtra, imd_subdivision: Saurashtra & Kutch, aliases: [Morvi]}
+452: {name: Narmada, gu: નર્મદા, region: South Gujarat, imd_subdivision: Gujarat Region, aliases: []}
+453: {name: Navsari, gu: નવસારી, region: South Gujarat, imd_subdivision: Gujarat Region, aliases: []}
+454: {name: Panchmahal, gu: પંચમહાલ, region: Central Gujarat, imd_subdivision: Gujarat Region, aliases: [Panch Mahals, Panchmahals, Panch Mahal]}
+455: {name: Patan, gu: પાટણ, region: North Gujarat, imd_subdivision: Gujarat Region, aliases: []}
+456: {name: Porbandar, gu: પોરબંદર, region: Saurashtra, imd_subdivision: Saurashtra & Kutch, aliases: []}
+457: {name: Rajkot, gu: રાજકોટ, region: Saurashtra, imd_subdivision: Saurashtra & Kutch, aliases: []}
+458: {name: Sabarkantha, gu: સાબરકાંઠા, region: North Gujarat, imd_subdivision: Gujarat Region, aliases: [Sabar Kantha]}
+459: {name: Surat, gu: સુરત, region: South Gujarat, imd_subdivision: Gujarat Region, aliases: []}
+460: {name: Surendranagar, gu: સુરેન્દ્રનગર, region: Saurashtra, imd_subdivision: Saurashtra & Kutch, aliases: []}
+641: {name: Tapi, gu: તાપી, region: South Gujarat, imd_subdivision: Gujarat Region, aliases: []}
+461: {name: Vadodara, gu: વડોદરા, region: Central Gujarat, imd_subdivision: Gujarat Region, aliases: [Baroda]}
+462: {name: Valsad, gu: વલસાડ, region: South Gujarat, imd_subdivision: Gujarat Region, aliases: [Bulsar]}
+789: {name: Vav-Tharad, gu: વાવ-થરાદ, region: North Gujarat, imd_subdivision: Gujarat Region, aliases: [Vav Tharad]}
