@@ -1,0 +1,461 @@
+.env.example:4	url	OLLAMA_BASE_URL=http://localhost:11434
+.env.example:11	GJ_id	# Optional: data.gov.in API key for OGD resources (GJ02, GJ03)
+.gitignore:45	GJ_id	# Copyrighted source (GJ12, journal article): kept locally, only link + SHA-256 in data/manifest.csv
+.gitignore:46	GJ_id	data/raw/GJ12/
+agri/__init__.py:1	gujarat	"""Gujarat agricultural acquisition and evidence-preserving ingestion."""
+agri/agents/document_agent.py:1	gujarat	"""Document agent: PDFs (native or scanned, English or Gujarati) and HTML pages.
+agri/agents/document_agent.py:4	guj_code	1. read every page (pypdf -> PyMuPDF -> Tesseract OCR guj+eng),
+agri/agents/document_agent.py:6	gujarat	keywords in English and Gujarati) - fixed code,
+agri/agents/document_agent.py:23	india_units,season	"variety", "irrigat", "district", "taluka", "kharif", "rabi", "tonnes", "quintal", "sown",
+agri/agents/document_agent.py:24	gujarati_script	"ઉત્પાદન", "વિસ્તાર", "ઉત્પાદકતા", "હેક્ટર", "ટન", "વરસાદ", "પાક", "જિલ્લ", "ખરીફ", "રવી", "કિ.ગ્રા"]
+agri/agents/query_agent.py:25	gujarat	SYSTEM = """You answer questions about Gujarat agriculture using a SQLite database. Always use the tools; never invent numbers.
+agri/agents/query_agent.py:27	district,gujarat,zone_region	location_level ('state','district','town'), lgd_code, region (Saurashtra, Kutch, North/Central/South Gujarat), latitude, longitude,
+agri/agents/query_agent.py:28	season	period_raw, period_start, period_end (ISO dates), season (Kharif/Rabi/Summer or NULL), granularity, variable, value, unit,
+agri/agents/query_agent.py:32	GJ_id	- Crop statistics by district: source_id='GJ01', location_level='district'. State totals: location_level='state'.
+agri/agents/query_agent.py:33	GJ_id	- Daily weather (ERA5 reanalysis, model-derived): source_id='GJ13', granularity='day'. IMD observed rainfall: source_id='GJ09'.
+agri/agents/query_agent.py:34	GJ_id	- District land use, rainfall 2018/2019, micro irrigation, cold storage, markets: source_id='GJ10'. micro_irrigation_area
+agri/agents/query_agent.py:36	GJ_id,institution	- Crop varieties: source_id='GJ06' (JAU report) and 'GJ07' (NAU), variables pod_yield / kernel_yield / yield, column variety.
+agri/agents/query_agent.py:39	GJ_id	- Crop names are as in the source; check them with list_values before filtering. GJ01 totals over seasons and
+agri/agents/query_agent.py:40	crop	irrigation types are named 'Total <crop>' (e.g. 'Total Wheat', 'Total Cotton (Lint)', 'Total Groundnut'); seasonal
+agri/agents/query_agent.py:41	crop,season	rows use the plain name with season (crop='Groundnut', season='Kharif').
+agri/agents/query_agent.py:42	GJ_id,season	- GJ01 period_raw is '2023-24' for a whole agricultural year and '2023-24 Kharif' / '2023-24 Rabi' / '2023-24 Summer'
+agri/agents/query_agent.py:43	GJ_id	for one season; filter GJ01 with period_raw.
+agri/agents/query_agent.py:50	GJ_id	- District values of one seasonal crop: SELECT location, value FROM facts WHERE source_id='GJ01' AND location_level='district'
+agri/agents/query_agent.py:51	crop,season	AND crop='Bajra' AND period_raw='2022-23 Kharif' AND variable='area'
+agri/agents/query_agent.py:52	GJ_id	- State total of a crop by year: SELECT period_raw, value FROM facts WHERE source_id='GJ01' AND location_level='state'
+agri/agents/query_agent.py:53	crop	AND crop='Total Rice' AND variable='production' AND period_raw IN ('2019-20','2022-23')
+agri/agents/query_agent.py:55	GJ_id,crop	WHERE a.source_id='GJ01' AND b.source_id='GJ01' AND a.location_level='district' AND a.crop='Total Bajra' AND b.crop='Total Bajra'
+agri/agents/query_agent.py:59	GJ_id	- Highest variety value: SELECT variety, value, page, quote FROM facts WHERE source_id='GJ06' AND variable='kernel_yield'
+agri/agents/query_agent.py:65	india_units	SCALES = (1, 1e2, 1e3, 1e5, 1e6, 1e7)     # as printed, hundreds, thousand, lakh, million, crore
+agri/agents/query_agent.py:83	india_units	A number is accepted if it equals (after the rounding it is printed with, or in lakh/thousand/... units)
+agri/agents/query_agent.py:183	gujarat	"""Resolve a place name (any spelling, Gujarati, town) to its location row (district, LGD code, region, coordinates)."""
+agri/agents/spatial_agent.py:1	GJ_id	"""Spatial agent: links every observation to the location reference (LGD + GJ14).
+agri/agents/spatial_agent.py:5	GJ_id,gujarat	* unresolved text that names Gujarat or one of its regions -> state 'GJ'
+agri/agents/spatial_agent.py:7	gujarat	* unresolved text outside Gujarat (e.g. Daman, Diu) -> rejected,
+agri/agents/spatial_agent.py:17	district,gujarat,zone_region	REGIONS = ["saurashtra", "kutch", "kachchh", "northgujarat", "southgujarat", "centralgujarat",
+agri/agents/spatial_agent.py:18	gujarat,zone_region	"middlegujarat", "gujarat"]
+agri/agents/spatial_agent.py:43	GJ_id	result = {"location_id": "GJ", "match": f"region:{region}"}
+agri/agents/spatial_agent.py:48	gujarat	rejected.append({"locator": obs.locator, "reason": f"Location not in the Gujarat reference: {raw}"})
+agri/agents/spatial_agent.py:51	gujarat	if result["match"].startswith("region:") and compact(raw) != "gujarat":
+agri/agents/tabular_agent.py:3	institution	Strategy: verified profile (e.g. DAG APY workbooks) if one matches; otherwise
+agri/agents/tabular_agent.py:26	gujarat	MAPPING_PROMPT = """You map the columns of an agricultural table from Gujarat (India) to a fixed schema.
+agri/agents/tabular_agent.py:32	india_units	"values": [{{"column": <letter>, "variable": <allowed variable>, "unit": <unit as written, e.g. ha, '00 ha, t, kg/ha, mm>, "period": <period
+agri/agents/web_api_agent.py:11	GJ_id	from ..profiles import gj13_open_meteo
+agri/agents/web_api_agent.py:19	GJ_id	if profile is gj13_open_meteo:
+agri/agents/web_api_agent.py:25	GJ_id	"""The API response has no place name: use the GJ14/LGD location at the requested coordinates."""
+agri/agents/web_api_agent.py:29	GJ_id	coords = gj13_open_meteo.requested_coordinates(document.get("uri", ""))
+agri/agents/web_api_agent.py:30	GJ_id	if coords is not None:   # requested point = a GJ14/LGD location (within 2 km)
+agri/cli.py:75	GJ_id	r = ingest(saved["local_path"], source_id="GJ13", db_path=args.db, use_llm=False,
+agri/cli.py:85	GJ_id	url = config.sources()["GJ09"]["data_url"]
+agri/cli.py:86	GJ_id	saved = acquire(url, "GJ09", filename=f"imd_daily_rainfall_{datetime.now():%Y-%m-%d}.pdf")
+agri/cli.py:87	GJ_id	r = ingest(saved["local_path"], source_id="GJ09", db_path=args.db, use_llm=False)
+agri/cli.py:105	GJ_id	order = {"GJ14": 0, "GJ01": 1, "GJ10": 2, "GJ09": 3, "GJ13": 4, "GJ06": 5, "GJ07": 6}
+agri/cli.py:281	gujarat	parser = argparse.ArgumentParser(prog="run.py", description="Gujarat agriculture multi-agent information system")
+agri/cli.py:287	GJ_id	p.add_argument("--source-id", help="Inventory source id (e.g. GJ10); detected automatically if omitted")
+agri/cli.py:298	GJ_id	p = sub.add_parser("weather", help="Download and ingest Open-Meteo daily weather (GJ13)")
+agri/cli.py:304	GJ_id	p = sub.add_parser("imd", help="Download and ingest today's IMD daily district rainfall report (GJ09)")
+agri/core/periods.py:5	season	Kharif  'YYYY-YY Kharif'    : 1 July YYYY  - 31 Oct YYYY
+agri/core/periods.py:6	season	Rabi    'YYYY-YY Rabi'      : 1 Nov YYYY   - 31 Mar YYYY+1
+agri/core/periods.py:20	season	SEASONS = {"kharif": "Kharif", "rabi": "Rabi", "summer": "Summer", "zaid": "Summer"}
+agri/core/periods.py:63	india_units	if match and int(match[2]) <= 12 and int(match[2]) >= 1 and not text[5:7] in ("00",):
+agri/core/periods.py:73	season	match = re.fullmatch(r"(.+?)\s+(kharif|rabi|summer|zaid)", text, re.I)
+agri/core/periods.py:80	season	if season == "Kharif":
+agri/core/periods.py:82	season	if season == "Rabi":
+agri/core/text.py:11	devanagari_script,gujarat,gujarati_script	# Gujarati (૦-૯) and Devanagari (०-९) digits -> ASCII, so Gujarati tables parse and ground.
+agri/core/text.py:12	devanagari_script,gujarati_script	_DIGITS = str.maketrans("૦૧૨૩૪૫૬૭૮૯०१२३४५६७८९", "01234567890123456789")
+agri/core/text.py:16	gujarat	"""Collapse whitespace; keep Unicode (Gujarati) letters, convert Indic digits to ASCII."""
+agri/core/text.py:22	district	"""Lower-case letters/digits only. 'Ahm edabad' and 'AHMEDABAD' -> 'ahmedabad'.
+agri/core/text.py:24	gujarat,gujarati_script	Combining marks are kept so Gujarati vowel signs (e.g. 'ા' in 'અમદાવાદ') survive.
+agri/core/units.py:4	india_units,institution	from different sources comparable (e.g. DAG '00 ha' vs DES 'ha').
+agri/core/units.py:18	india_units	"quintal": ("mass", 0.1),
+agri/core/units.py:30	india_units	"lakh": ("count", 100000.0),
+agri/core/units.py:32	india_units	"lakh t": ("mass", 100000.0),
+agri/core/units.py:34	india_units	"lakh ha": ("area", 100000.0),
+agri/core/units.py:40	india_units	"'00 ha": "100 ha", "00 ha": "100 ha", "'00 ha.": "100 ha", '"00" ha': "100 ha", "hundred ha": "100 ha",
+agri/core/units.py:42	india_units	'"00" mt': "100 t", "00 mt": "100 t", "'00 mt": "100 t", "'00 t": "100 t", "00 t": "100 t",
+agri/core/units.py:44	india_units	"qtl": "quintal", "q": "quintal", "quintals": "quintal",
+agri/core/units.py:46	india_units	"qtl/ha": "q/ha", "quintal/ha": "q/ha", "q/hectare": "q/ha",
+agri/core/units.py:54	india_units	"lakh nos": "lakh", "lakh nos.": "lakh", "lakh no.": "lakh",
+agri/core/units.py:57	GJ_id,gujarat,india_units	# Indian number words (lakh = 100,000; hazar = 1,000), English and Gujarati as printed in GJ12
+agri/core/units.py:58	india_units	"lakh tonnes": "lakh t", "lakh tonne": "lakh t", "lakh metric tonnes": "lakh t", "lakh mt": "lakh t",
+agri/core/units.py:59	india_units	"lakh tons": "lakh t", "thousand tonnes": "1000 t", "thousand tons": "1000 t", "'000 tonnes": "1000 t",
+agri/core/units.py:60	india_units	"lakh ha": "lakh ha", "lakh hectare": "lakh ha", "lakh hectares": "lakh ha",
+agri/core/units.py:62	gujarati_script,india_units	"લાખ મેટ્રિક ટન": "lakh t", "લાખ મેરિક ટન": "lakh t", "લાખ મેિીક ટન": "lakh t", "લાખ ટન": "lakh t",
+agri/core/units.py:63	gujarati_script,india_units	"હજાર ટન": "1000 t", "હાજર ટન": "1000 t", "લાખ હેક્ટર": "lakh ha", "હજાર હેક્ટર": "1000 ha",
+agri/core/units.py:64	gujarati_script	"હેક્ટર": "ha", "હેકટર": "ha", "ટન": "t", "મેટ્રિક ટન": "t", "કિ.ગ્રા./હેક્ટર": "kg/ha", "મિ.મી.": "mm",
+agri/core/units.py:110	india_units	return round(value * factor / target_factor, 6), target  # rounding removes float noise (36.30 lakh -> 3630000)
+agri/llm/prompts.py:12	gujarat	EXTRACTION_SYSTEM = """You extract agricultural statistics for Gujarat (India) from one piece of a source document.
+agri/llm/prompts.py:19	india_units	- "unit" exactly as the text states it (e.g. kg/ha, ha, '00 ha, mm, t, %).
+agri/orchestrator/supervisor.py:46	GJ_id	return "GJ13", "url_host"
+agri/orchestrator/supervisor.py:73	gujarat	"""PDF reports, scanned pages, Gujarati documents and HTML pages with text or tables."""
+agri/profiles/__init__.py:8	GJ_id,institution	from . import (gj01_dag_apy, gj06_jau_varieties, gj08_icrisat_crop_map, gj07_nau_varieties, gj09_imd_rainfall,
+agri/profiles/__init__.py:9	GJ_id	gj10_district_profile, gj13_open_meteo)
+agri/profiles/__init__.py:11	GJ_id,institution	PROFILES = [gj01_dag_apy, gj06_jau_varieties, gj08_icrisat_crop_map, gj07_nau_varieties, gj09_imd_rainfall,
+agri/profiles/__init__.py:12	GJ_id	gj10_district_profile, gj13_open_meteo]
+agri/profiles/district_tables.py:9	GJ_id,institution	Used by the GJ10 (DES district profile) and GJ08 (ICRISAT crop mapping) profiles.
+agri/profiles/district_tables.py:132	gujarat	is_total = compact(name) in {"total", "gujaratstate", "state", "gujarat", "statetotal"}
+agri/profiles/district_tables.py:133	gujarat	location = "Gujarat" if is_total else name
+agri/profiles/gj01_dag_apy.py:1	GJ_id,institution	"""GJ01: Directorate of Agriculture (DAG) area/production/yield workbooks.
+agri/profiles/gj01_dag_apy.py:3	institution	Reads the layout used by every DAG APY workbook instead of fixed cells:
+agri/profiles/gj01_dag_apy.py:6	india_units	* the units line ('Area: "00" ha, Prod: "00" MT, Yield: Kg/ha') sets units,
+agri/profiles/gj01_dag_apy.py:7	crop,season	* SUMMARY sheet: crop rows under section headings (KHARIF CEREALS, ...),
+agri/profiles/gj01_dag_apy.py:9	crop	AVERAGE columns are derived statistics and are skipped. Cotton production is
+agri/profiles/gj01_dag_apy.py:24	GJ_id	NAME = "gj01_dag_apy_workbook"
+agri/profiles/gj01_dag_apy.py:25	GJ_id	SOURCE_ID = "GJ01"
+agri/profiles/gj01_dag_apy.py:32	season	SEASON_WORDS = ("kharif", "rabi", "summer")
+agri/profiles/gj01_dag_apy.py:46	gujarat	if "area" in head and "production" in head and "yield" in head and "gujarat" in head:
+agri/profiles/gj01_dag_apy.py:54	india_units	"""'Area: "00" ha, Prod: "00" MT, Yield: Kg/ha' -> {'area': '100 ha', ...}."""
+agri/profiles/gj01_dag_apy.py:95	institution	raise ValueError("Workbook matched the DAG APY profile but no values were found")
+agri/profiles/gj01_dag_apy.py:142	gujarat	if label.replace(" ", "").lower() in {"gujaratstate", "gujarat", "total", "statetotal"}:
+agri/profiles/gj01_dag_apy.py:151	gujarat	location = "Gujarat"
+agri/profiles/gj01_dag_apy.py:162	crop	if variable == "production" and "cotton" in crop.lower():
+agri/profiles/gj01_dag_apy.py:164	crop	"Cotton production is reported in bales of 170 kg; unit scale ambiguous"})
+agri/profiles/gj06_jau_varieties.py:1	GJ_id,institution	"""GJ06: JAU 'varieties released over 13 years' report (2004-05 to 2016-17).
+agri/profiles/gj06_jau_varieties.py:3	crop	Deterministic fast path for the groundnut rows of the variety table: the
+agri/profiles/gj06_jau_varieties.py:19	GJ_id	NAME = "gj06_jau_variety_table"
+agri/profiles/gj06_jau_varieties.py:20	GJ_id	SOURCE_ID = "GJ06"
+agri/profiles/gj06_jau_varieties.py:39	district,institution	return "junagadh agricultural university" in first and "2004-05 to 2016-2017" in first
+agri/profiles/gj06_jau_varieties.py:48	crop	start = re.match(r"\s*(\d+)\s+Groundnut:\s{2,}(?=\S)", chunk)
+agri/profiles/gj06_jau_varieties.py:52	crop	column = re.match(r"\s*\d+\s+Groundnut:\s{2,}", lines[0]).end()
+agri/profiles/gj06_jau_varieties.py:55	crop	identity = re.fullmatch(r"\d+\s+Groundnut:\s+([^()]+)\s+\((.+)\)", left)
+agri/profiles/gj06_jau_varieties.py:63	gujarat	if "gujarat" not in area.lower():
+agri/profiles/gj06_jau_varieties.py:64	gujarat	rejected.append({"locator": locator_row, "reason": f"Recommended area outside Gujarat: {area}"})
+agri/profiles/gj06_jau_varieties.py:71	crop	locator=f"{locator_row}/field:{variable}", unit_locator=locator_row, quote=match[0], crop="Groundnut",
+agri/profiles/gj06_jau_varieties.py:77	crop,institution	raise ValueError("JAU report matched, but no groundnut yield statements were found")
+agri/profiles/gj07_nau_varieties.py:1	GJ_id,district,institution	"""GJ07: Navsari Agricultural University variety table (HTML).
+agri/profiles/gj07_nau_varieties.py:18	GJ_id	NAME = "gj07_nau_variety_table"
+agri/profiles/gj07_nau_varieties.py:19	GJ_id	SOURCE_ID = "GJ07"
+agri/profiles/gj07_nau_varieties.py:26	crop,gujarat,zone_region	51: ("GNO-1: Purna Rakshak", "Okra", "South Gujarat", "fruit"),
+agri/profiles/gj07_nau_varieties.py:27	crop,gujarat,zone_region	48: ("GNIG-4 (Kasturi)", "Niger", "South Gujarat", "seed"),
+agri/profiles/gj07_nau_varieties.py:28	crop,gujarat	45: ("GV4: Ambika", "Little millet", "Gujarat", "grain"),
+agri/profiles/gj07_nau_varieties.py:29	crop,gujarat	44: ("CFMV2 (Gira)", "Finger millet", "Gujarat", "grain"),
+agri/profiles/gj07_nau_varieties.py:74	crop	pattern = rf"average {kind} yield (?:of this okra variety is |of )?(\d+(?:\.\d+)?)\s+(kg/ha|t/ha|q/ha)\b"
+agri/profiles/gj08_icrisat_crop_map.py:1	GJ_id,gujarat,institution,season	"""GJ08: ICRISAT 'Crop type mapping ... Gujarat State', Rabi 2019-20 - district tables 3 and 4.
+agri/profiles/gj08_icrisat_crop_map.py:8	GJ_id,institution	NAME = "gj08_icrisat_district_tables"
+agri/profiles/gj08_icrisat_crop_map.py:9	GJ_id	SOURCE_ID = "GJ08"
+agri/profiles/gj09_imd_rainfall.py:1	GJ_id,district,institution	"""GJ09: IMD Meteorological Centre Ahmedabad 'Specified Period Rainfall' PDF.
+agri/profiles/gj09_imd_rainfall.py:11	gujarat	Only names that resolve to Gujarat (state or district) become observations.
+agri/profiles/gj09_imd_rainfall.py:24	GJ_id	NAME = "gj09_imd_specified_period_rainfall"
+agri/profiles/gj09_imd_rainfall.py:25	GJ_id	SOURCE_ID = "GJ09"
+agri/profiles/gj09_imd_rainfall.py:30	gujarat,zone_region	SUBDIVISIONS = {"gujaratregion", "saurashtrakutch", "saurashtraandkutch"}
+agri/profiles/gj10_district_profile.py:1	GJ_id,gujarat,institution	"""GJ10: DES 'Districtwise Profile of Gujarat State, 2019' - tables 6-10 (configs/table_specs.yaml)."""
+agri/profiles/gj10_district_profile.py:4	GJ_id	NAME = "gj10_district_tables"
+agri/profiles/gj10_district_profile.py:5	GJ_id	SOURCE_ID = "GJ10"
+agri/profiles/gj13_open_meteo.py:1	GJ_id	"""GJ13: Open-Meteo archive API JSON (daily ERA5 reanalysis).
+agri/profiles/gj13_open_meteo.py:3	GJ_id	The response has no place name, so the location is the GJ14 town/district
+agri/profiles/gj13_open_meteo.py:13	GJ_id	NAME = "gj13_open_meteo_daily"
+agri/profiles/gj13_open_meteo.py:14	GJ_id	SOURCE_ID = "GJ13"
+agri/storage/db.py:7	crop	import math
+agri/storage/db.py:27	crop	p1, p2 = math.radians(lat1), math.radians(lat2)
+agri/storage/db.py:28	crop	dp, dl = p2 - p1, math.radians(lon2 - lon1)
+agri/storage/db.py:29	crop	a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+agri/storage/db.py:30	crop	return 6371.0088 * 2 * math.asin(math.sqrt(a))
+agri/storage/db.py:75	gujarat,state_code	lgd = json.loads((ref / "lgd_gujarat_districts.json").read_text(encoding="utf-8"))
+agri/storage/db.py:79	gu_code	name_gu=excluded.name_gu, region=excluded.region, imd_subdivision=excluded.imd_subdivision,
+agri/storage/db.py:83	GJ_id,gujarat,gujarati_script,state_code	conn.execute(upsert, ("GJ", "Gujarat", "state", None, 24, "ગુજરાત", None, None, None, None))
+agri/storage/db.py:84	gujarat,gujarati_script	for alias in ("Gujarat", "Gujarat State", "ગુજરાત", "GUJARAT STATE"):
+agri/storage/db.py:85	GJ_id	conn.execute(alias_sql, (compact(alias), alias, "GJ"))
+agri/storage/db.py:87	GJ_id	# GJ14 coordinate list: district headquarters give each district a point location.
+agri/storage/db.py:88	gujarat	towns = list(csv.DictReader((config.ROOT / "input" / "Gujarat_Location_Coordinates.csv")
+agri/storage/db.py:102	district	# Headquarters row; Gandhinagar is labelled 'State Capital', so fall back to the same-named town.
+agri/storage/db.py:107	GJ_id,gu_code	conn.execute(upsert, (location_id, meta["name"], "district", "GJ", code, meta.get("gu"),
+agri/storage/db.py:109	gu_code	for name in names | {meta.get("gu") or ""} | {(item.get("districtNameLocal") or "").strip()}:
+agri/storage/db.py:120	district	# District names win over same-named towns (e.g. 'Rajkot' resolves to the district).
+agri/tools/llm_extractor/core.py:42	india_units	"""'62.30 lakh metric tons' -> value '62.30', unit 'lakh metric tons' (fixed code, not the model)."""
+agri/tools/location_resolver/core.py:1	GJ_id	"""Resolve a place name from any source to a location_id (state, LGD district or GJ14 town).
+agri/tools/open_meteo/core.py:1	gujarat	"""Open-Meteo historical weather API (ERA5 reanalysis) for a Gujarat location.
+agri/tools/open_meteo/core.py:26	latlon_bounds	if not (20 <= latitude <= 25 and 68 <= longitude <= 75):
+agri/tools/open_meteo/core.py:27	gujarat	raise ValueError("Coordinates are outside Gujarat")
+agri/tools/open_meteo/core.py:39	GJ_id	return acquire(url, "GJ13", filename=f"open_meteo_{slug}_{start}_{end}.json")
+agri/tools/pdf_extractor/core.py:21	guj_code	languages: str = "guj+eng") -> list[dict]:
+agri/tools/pdf_extractor/core.py:57	guj_code	def ocr_page(pdf_bytes: bytes, page_number: int, languages: str = "guj+eng") -> str:
+agri/tools/smart_scraper/core.py:25	season	"rabi",
+agri/tools/smart_scraper/core.py:26	season	"kharif",
+configs/settings.yaml:17	url	base_url: http://localhost:11434
+configs/settings.yaml:31	gujarat	adapter_repo: varprabh/qwen2.5-1.5b-gujarat-agri-lora  # Hugging Face copy, used if the local one is missing
+configs/settings.yaml:37	guj_code	languages: guj+eng
+configs/settings.yaml:40	gujarat,team_course	user_agent: "Team9-Gujarat-AgriAgent/1.0 (academic research; BITS Pilani CS F407)"
+configs/settings.yaml:46	url	endpoint: https://archive-api.open-meteo.com/v1/archive
+configs/settings.yaml:48	timezone	timezone: Asia/Kolkata
+configs/table_specs.yaml:1	GJ_id	# District-table specifications for statistical PDFs (read by agri/profiles/gj10_district_profile.py).
+configs/table_specs.yaml:4	GJ_id	# Column 1 = Sr. No., column 2 = District in every GJ10 table below.
+configs/table_specs.yaml:8	GJ_id	GJ10:
+configs/table_specs.yaml:9	gujarat	fingerprint: "DISTRICTWISE PROFILE OF GUJARAT STATE, 2019"
+configs/table_specs.yaml:65	GJ_id	GJ08:
+configs/table_specs.yaml:73	season	period: 2019-20 Rabi
+configs/table_specs.yaml:76	season	irrigated: {variable: area, measure: irrigated rabi sown area}
+configs/table_specs.yaml:77	season	rainfed: {variable: area, measure: rainfed rabi sown area}
+configs/table_specs.yaml:80	gujarat,season	title: "Crop wise statistics of Gujarat State for Rabi"
+configs/table_specs.yaml:83	season	period: 2019-20 Rabi
+configs/table_specs.yaml:86	crop,season	1: {variable: area, crop: Cotton, measure: rainfed rabi sown area}
+configs/table_specs.yaml:87	crop,season	2: {variable: area, crop: Cotton, measure: irrigated rabi sown area}
+configs/table_specs.yaml:88	crop,season	3: {variable: area, crop: Groundnut, measure: rainfed rabi sown area}
+configs/table_specs.yaml:89	crop,season	4: {variable: area, crop: Groundnut, measure: irrigated rabi sown area}
+configs/table_specs.yaml:90	crop,season	5: {variable: area, crop: Pigeon Pea, measure: rainfed rabi sown area}
+configs/table_specs.yaml:91	crop,season	6: {variable: area, crop: Pigeon Pea, measure: irrigated rabi sown area}
+configs/table_specs.yaml:92	crop,season	7: {variable: area, crop: Sugarcane, measure: irrigated rabi sown area}
+configs/table_specs.yaml:93	crop,season	8: {variable: area, crop: Sorghum, measure: rainfed rabi sown area}
+configs/table_specs.yaml:94	crop,season	9: {variable: area, crop: Sorghum, measure: irrigated rabi sown area}
+configs/table_specs.yaml:95	crop,season	10: {variable: area, crop: Castor, measure: rainfed rabi sown area}
+configs/table_specs.yaml:96	crop,season	11: {variable: area, crop: Castor, measure: irrigated rabi sown area}
+configs/table_specs.yaml:97	crop,season	12: {variable: area, crop: Potato, measure: rainfed rabi sown area}
+configs/table_specs.yaml:98	crop,season	13: {variable: area, crop: Potato, measure: irrigated rabi sown area}
+configs/table_specs.yaml:99	crop,season	14: {variable: area, crop: Tobacco, measure: rainfed rabi sown area}
+configs/table_specs.yaml:100	crop,season	15: {variable: area, crop: Tobacco, measure: irrigated rabi sown area}
+configs/table_specs.yaml:101	crop,season	16: {variable: area, crop: Wheat, measure: irrigated rabi sown area}
+configs/table_specs.yaml:102	season	18: {variable: fallow_land, measure: rabi fallow}
+configs/variables.yaml:9	crop	pod_yield:         {dimension: yield, unit: kg/ha, min: 0, max: 20000, description: Groundnut pod yield of a variety}
+configs/variables.yaml:10	crop	kernel_yield:      {dimension: yield, unit: kg/ha, min: 0, max: 20000, description: Groundnut kernel yield of a variety}
+configs/variables.yaml:14	crop	fruit_yield:       {dimension: yield, unit: kg/ha, min: 0, max: 150000, description: Fruit yield of a variety}
+db/sample_queries.yaml:12	district	answer_must_contain: ['Valsad', '1631', 'Dang', 'Porbandar']
+db/sample_queries.yaml:16	GJ_id	WHERE source_id = 'GJ13' AND variable = 'rainfall' AND location_level = 'district'
+db/sample_queries.yaml:22	crop,district,season	question: Which districts have their headquarters within 100 km of Rajkot, and what was their Kharif groundnut production in 2023-24?
+db/sample_queries.yaml:23	district	answer_must_contain: ['Morbi', 'Jamnagar', 'Junagadh', '626364']
+db/sample_queries.yaml:25	district	WITH origin AS (SELECT latitude, longitude FROM locations WHERE name = 'Rajkot' AND level = 'district')
+db/sample_queries.yaml:28	crop	ROUND(f.value) AS groundnut_production_t
+db/sample_queries.yaml:30	GJ_id,crop	WHERE f.source_id = 'GJ01' AND f.location_level = 'district' AND f.crop = 'Groundnut'
+db/sample_queries.yaml:31	season	AND f.season = 'Kharif' AND f.period_raw = '2023-24 Kharif' AND f.variable = 'production'
+db/sample_queries.yaml:37	crop,gujarat,season	question: What was the total Kharif groundnut production in 2023-24 in each region of Gujarat?
+db/sample_queries.yaml:38	zone_region	answer_must_contain: ['Saurashtra', '3534394']
+db/sample_queries.yaml:40	crop	SELECT region, COUNT(*) AS districts, ROUND(SUM(value)) AS groundnut_production_t
+db/sample_queries.yaml:42	GJ_id,crop	WHERE source_id = 'GJ01' AND location_level = 'district' AND crop = 'Groundnut'
+db/sample_queries.yaml:43	season	AND period_raw = '2023-24 Kharif' AND variable = 'production'
+db/sample_queries.yaml:44	crop	GROUP BY region ORDER BY groundnut_production_t DESC
+db/sample_queries.yaml:48	crop,gujarat	question: How did total wheat production in Gujarat state change from 2020-21 to 2023-24?
+db/sample_queries.yaml:53	GJ_id,crop	WHERE source_id = 'GJ01' AND location_level = 'state' AND crop = 'Total Wheat' AND variable = 'production'
+db/sample_queries.yaml:58	district	question: Compare the monthly rainfall in Ahmedabad district for June to September in 2023 and 2024.
+db/sample_queries.yaml:63	GJ_id,district	WHERE source_id = 'GJ13' AND variable = 'rainfall' AND location = 'Ahmedabad'
+db/sample_queries.yaml:68	crop	question: Which five districts had the largest increase in total cotton area between 2020-21 and 2023-24?
+db/sample_queries.yaml:69	district	answer_must_contain: ['Jamnagar', '84128']
+db/sample_queries.yaml:74	GJ_id	WHERE a.source_id = 'GJ01' AND b.source_id = 'GJ01' AND a.location_level = 'district'
+db/sample_queries.yaml:75	crop	AND a.crop = 'Total Cotton (Lint)' AND b.crop = 'Total Cotton (Lint)'
+db/sample_queries.yaml:82	crop,season	question: For the main groundnut districts, how did 2023 monsoon rainfall relate to the Kharif groundnut yield of 2023-24?
+db/sample_queries.yaml:83	district	answer_must_contain: ['Porbandar', '2978']
+db/sample_queries.yaml:87	GJ_id	WHERE source_id = 'GJ13' AND variable = 'rainfall' AND location_level = 'district'
+db/sample_queries.yaml:95	GJ_id,crop	WHERE source_id = 'GJ01' AND location_level = 'district' AND crop = 'Groundnut'
+db/sample_queries.yaml:96	season	AND period_raw = '2023-24 Kharif'
+db/sample_queries.yaml:99	crop	ROUND(crop.yield_kg_ha) AS groundnut_yield_kg_ha, ROUND(crop.area_ha) AS groundnut_area_ha
+db/sample_queries.yaml:106	district	question: Which source, page and table did Banaskantha's 2018-19 micro irrigation area come from?
+db/sample_queries.yaml:107	GJ_id	answer_must_contain: ['GJ10', '44', '22607']
+db/sample_queries.yaml:111	GJ_id,district	WHERE source_id = 'GJ10' AND variable = 'micro_irrigation_area' AND location = 'Banaskantha'
+db/sample_queries.yaml:117	district	answer_must_contain: ['Banaskantha', '55.2']
+db/sample_queries.yaml:122	GJ_id	WHERE m.source_id = 'GJ10' AND n.source_id = 'GJ10' AND m.location_level = 'district'
+db/sample_queries.yaml:129	crop,institution	question: Which JAU groundnut variety has the highest pod yield, and on which page of the report is that stated?
+db/sample_queries.yaml:134	GJ_id	WHERE source_id = 'GJ06' AND variable = 'pod_yield'
+db/schema.sql:1	gujarat	-- Gujarat agriculture information system: SQLite schema (v2).
+db/schema.sql:29	GJ_id	-- Reference: state, districts (LGD codes) and towns (GJ14)
+db/schema.sql:31	GJ_id	location_id     TEXT PRIMARY KEY,           -- 'GJ', 'D438' (LGD district code), 'T0001'
+db/schema.sql:36	gu_code	name_gu         TEXT,
+db/schema.sql:39	latlon_bounds	latitude        REAL CHECK (latitude IS NULL OR latitude BETWEEN 20 AND 25),
+db/schema.sql:40	latlon_bounds	longitude       REAL CHECK (longitude IS NULL OR longitude BETWEEN 68 AND 75)
+eval/build_cases.py:23	GJ_id	from agri.profiles import gj09_imd_rainfall  # noqa: E402
+eval/build_cases.py:38	GJ_id	# ----------------------------------------------------------------- tabular (GJ01 2024-25 workbook)
+eval/build_cases.py:40	crop,district,season	("RICE IRRIGATED", "Ahmedabad"), ("KHARIF GROUNDNUT", "Rajkot"), ("KHARIF GROUNDNUT", "Junagadh"),
+eval/build_cases.py:41	crop,district	("WHEAT IRRIGATED", "Banaskantha"), ("CASTOR", "Banaskantha"), ("POTATO", "Banaskantha"),
+eval/build_cases.py:42	crop,district,season,zone_region	("CUMIN", "Kachchh"), ("KHARIF BAJRA", "Banaskantha"), ("KHARIF MAIZE", "Dahod"), ("KHARIF TUR", "Bharuch"),
+eval/build_cases.py:47	GJ_id	path = RAW / "GJ01" / "dag_apy_2024-25.xlsx"
+eval/build_cases.py:58	season	season = next((s for s in ("Kharif", "Rabi", "Summer") if crop.startswith(s)), None)
+eval/build_cases.py:66	GJ_id	"source_id": "GJ01", "input": rel(path), "sha256": sha(path),
+eval/build_cases.py:73	district,zone_region	IMD_DISTRICTS = ["AHMEDABAD", "SURAT", "RAJKOT", "KUTCH", "BANASKANTHA", "VALSAD", "JUNAGADH", "DAHOD",
+eval/build_cases.py:74	district,town	"NARMADA", "GIR SOMNATH"]
+eval/build_cases.py:82	GJ_id	fresh = [p for p in sorted((RAW / "GJ09").glob("imd_daily_rainfall_*.pdf")) if p.name not in IMD_DEVELOPMENT]
+eval/build_cases.py:87	GJ_id	start, end, entities = gj09_imd_rainfall.parse_entities(path.read_bytes())
+eval/build_cases.py:98	GJ_id	"source_id": "GJ09", "input": rel(path), "sha256": sha(path),
+eval/build_cases.py:111	GJ_id	"source_id": "GJ13", "input": example["file"], "sha256": sha(path),
+eval/build_cases.py:116	institution	# ----------------------------------------------------------------- document (held-out DES district sheets)
+eval/build_cases.py:126	GJ_id	"source_id": "GJ10", "input": file, "sha256": sheet["sha256"], "scope": {},
+eval/build_cases.py:132	district,town	SPATIAL = [("Panchamahal", 454), ("Chhotaudepur", 668), ("The Dang", 444), ("DEVBHOOMI DWARKA", 674),
+eval/build_cases.py:133	district,gujarati_script,zone_region	("Arvalli", 672), ("Kutch", 449), ("Mahesana", 451), ("અમદાવાદ", 438), ("Banas Kantha", 441),
+eval/build_cases.py:134	district,town	("Navasari", 453), ("Ahwa", 444), ("Bhuj", 449), ("Gir-Somnath", 675), ("Baroda", 461),
+eval/build_cases.py:135	gujarat	("GUJARAT STATE", None)]
+eval/build_cases.py:140	gujarat,state_code	for d in json.loads((ROOT / "data/reference/lgd_gujarat_districts.json").read_text(encoding="utf-8"))}
+eval/run_eval.py:50	GJ_id	"tool:match_profiles", "tool:profile:gj01_dag_apy_workbook", "handoff:spatial_agent",
+eval/run_eval.py:60	GJ_id	EXPECTED_TOOL = {"GJ01": "tool:profile:gj01_dag_apy_workbook", "GJ13": "tool:profile:gj13_open_meteo_daily",
+eval/run_eval.py:61	GJ_id	"GJ09": "tool:profile:gj09_imd_specified_period_rainfall", "GJ10": "llm:llm_extract"}
+eval/run_eval.py:186	GJ_id	("unknown source id", str(ROOT / "data/raw/GJ07/nau_varieties.html"), {"source_id": "GJ99"})]
+eval/run_eval.py:188	GJ_id	result = ingest(target, db_path=db_path, logs_dir=logs, **kwargs) if kwargs.get("source_id") != "GJ99" else None
+eval/run_eval.py:191	GJ_id	ingest(target, db_path=db_path, logs_dir=logs, source_id="GJ99")
+eval/run_eval.py:200	url	os.environ["OLLAMA_BASE_URL"] = "http://127.0.0.1:9"
+eval/run_eval.py:203	GJ_id	sheet = next((ROOT / "data/raw/GJ10").glob("district_indicators_2024-25_*.pdf"))
+eval/run_eval.py:204	GJ_id	result = ingest(str(sheet), source_id="GJ10", db_path=db_path, logs_dir=logs)
+eval/run_eval.py:313	GJ_id	got = district_of(conn, got) or got if got and got != "GJ" else got   # a town counts as its district
+eval/run_eval.py:424	GJ_id	"rules: canonical unit of the variable, value in plausible range, parsable date, location linked to LGD/GJ14 reference")
+requirements-lora.txt:3	url	#   python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+requirements-optional.txt:1	gujarat	# Optional: OCR for scanned / Gujarati PDFs and browser scraping of JavaScript pages.
+requirements-optional.txt:2	guj_code	# Tesseract itself (with the 'guj' language data) is a separate install - see docs/USER_MANUAL.md.
+scripts/compare_pdf_tools.py:3	GJ_id	For district tables (GJ10 table 8, GJ09 IMD report) we measure, per tool:
+scripts/compare_pdf_tools.py:26	GJ_id,gujarat	TESTS = [("GJ10 table 8 (district micro irrigation)", "data/raw/GJ10/district_profile_gujarat_2019.pdf", [44, 45]),
+scripts/compare_pdf_tools.py:27	GJ_id,gujarat	("GJ10 table 6 (land use, split over 2 pages)", "data/raw/GJ10/district_profile_gujarat_2019.pdf", [38, 39, 40, 41]),
+scripts/compare_pdf_tools.py:28	GJ_id	("GJ09 IMD district rainfall", "data/raw/GJ09/imd_daily_rainfall_2026-10-22.pdf", [1, 2])]
+scripts/compare_pdf_tools.py:32	gujarat,state_code	data = json.loads((ROOT / "data/reference/lgd_gujarat_districts.json").read_text(encoding="utf-8"))
+scripts/compare_pdf_tools.py:33	district	names = {d["districtNameEnglish"] for d in data} | {"Arvalli", "Aravalli", "Banaskantha", "Panchmahal",
+scripts/compare_pdf_tools.py:34	district,zone_region	"Mahesana", "Mehsana", "Kutch", "Dangs", "Chhota Udepur"}
+scripts/make_figures.py:3	boundary,gujarat	District boundaries: data/reference/boundaries/gujarat.json (TopoJSON, 33 districts, from
+scripts/make_figures.py:29	district,gujarat,zone_region	REGION_COLOURS = {"Kutch": "#c9b28a", "Saurashtra": "#e3c77b", "North Gujarat": "#9cc3a0",
+scripts/make_figures.py:30	gujarat,zone_region	"Central Gujarat": "#8fb8d8", "South Gujarat": "#b9a3d0"}
+scripts/make_figures.py:34	boundary	# ------------------------------------------------------------------ TopoJSON -> polygons
+scripts/make_figures.py:36	boundary	"""location_id -> list of polygons (lists of lon/lat) decoded from the TopoJSON."""
+scripts/make_figures.py:37	boundary,gujarat	topo = json.loads((ROOT / "data/reference/boundaries/gujarat.json").read_text(encoding="utf-8"))
+scripts/make_figures.py:56	gujarat	for geometry in topo["objects"]["gujarat"]["geometries"]:
+scripts/make_figures.py:121	gujarat	ax.set_title("Gujarat: 33 districts by region, with headquarters and number of stored facts", fontsize=11)
+scripts/make_figures.py:122	GJ_id	note(ax, BOUNDARY_NOTE + ". Points: district HQs (GJ14). Labels: facts per district in the knowledge base.")
+scripts/make_figures.py:129	GJ_id	"""SELECT location_id, SUM(value) mm FROM facts WHERE source_id='GJ13' AND variable='rainfall'
+scripts/make_figures.py:139	GJ_id	note(axes[0], "Source: Open-Meteo ERA5 daily reanalysis (GJ13) at district HQs, summed. " + BOUNDARY_NOTE)
+scripts/make_figures.py:144	crop	def fig_rain_vs_groundnut(conn, shapes):
+scripts/make_figures.py:149	crop	ys = [r["groundnut_yield_kg_ha"] for r in rows]
+scripts/make_figures.py:150	crop	sizes = [r["groundnut_area_ha"] / 800 for r in rows]
+scripts/make_figures.py:153	crop	ax1.annotate(r["district"], (r["monsoon_rain_mm"], r["groundnut_yield_kg_ha"]), fontsize=7, xytext=(4, 3),
+scripts/make_figures.py:160	crop,institution,season	ax1.set_ylabel("Kharif groundnut yield 2023-24 (kg/ha, DAG)")
+scripts/make_figures.py:161	crop	ax1.set_title(f"12 main groundnut districts (area ≥ 50,000 ha): Pearson r = {r_value:.2f}, n = {n}", fontsize=10)
+scripts/make_figures.py:163	GJ_id,crop	"""SELECT location_id, value FROM facts WHERE source_id='GJ01' AND crop='Groundnut' AND variable='yield'
+scripts/make_figures.py:164	season	AND period_raw='2023-24 Kharif' AND location_level='district' AND value > 0""")}
+scripts/make_figures.py:166	crop,season	ax2.set_title("Kharif groundnut yield 2023-24 by district", fontsize=11)
+scripts/make_figures.py:167	GJ_id,crop,institution	note(ax2, "Sources: DAG workbooks (GJ01), Open-Meteo ERA5 (GJ13). Bubble size = groundnut area. " + BOUNDARY_NOTE)
+scripts/make_figures.py:168	crop	fig.savefig(OUT / "fig5_rain_vs_groundnut.png", dpi=300, bbox_inches="tight")
+scripts/make_figures.py:174	GJ_id,crop,season	"""Spatio-temporal finding: 2018 drought vs 2019, rainfall (GJ10) and Kharif groundnut output (GJ01)."""
+scripts/make_figures.py:176	GJ_id	"SELECT location_id, value FROM facts WHERE source_id='GJ10' AND variable='rainfall' AND period_raw=? "
+scripts/make_figures.py:181	GJ_id,crop	"SELECT location_id, value FROM facts WHERE source_id='GJ01' AND location_level='district' AND crop='Groundnut' "
+scripts/make_figures.py:183	season	p18, p19 = production("2018-19 Kharif"), production("2019-20 Kharif")
+scripts/make_figures.py:186	GJ_id	WHERE m.source_id='GJ10' AND n.source_id='GJ10' AND m.variable='micro_irrigation_area' AND m.granularity='range'
+scripts/make_figures.py:195	crop,season	ax2.set_title("Kharif groundnut output 2018-19\nas % of 2019-20 (districts ≥ 50,000 t)", fontsize=11)
+scripts/make_figures.py:203	crop,india_units,season	ax3.set_xlabel("Kharif groundnut production (lakh t)")
+scripts/make_figures.py:204	crop	ax3.set_title("Main groundnut districts, driest 2018 at the bottom\n(rain 2018 -> 2019; MI = micro-irrigated share of net sown area)", fonts
+scripts/make_figures.py:206	GJ_id,institution	fig.text(0.01, 0.01, "Sources: DES district profile 2019, table 7 rainfall and table 8 micro irrigation (GJ10); "
+scripts/make_figures.py:207	GJ_id,institution	"DAG area-production-yield workbooks (GJ01). " + BOUNDARY_NOTE, fontsize=7, color="#555555")
+scripts/make_figures.py:208	crop	fig.savefig(OUT / "fig5_drought_2018_groundnut.png", dpi=300, bbox_inches="tight")
+scripts/make_figures.py:210	zone_region	sau = [k for k in main if k in rain["2018"] and conn.execute("SELECT region FROM locations WHERE location_id=?", (k,)).fetchone()[0] == "Sau
+scripts/make_figures.py:211	zone_region	return {"saurashtra_districts": len(sau),
+scripts/make_figures.py:212	zone_region	"saurashtra_rain_2018_mm": round(sum(rain["2018"][k] for k in sau) / len(sau)),
+scripts/make_figures.py:213	zone_region	"saurashtra_rain_2019_mm": round(sum(rain["2019"][k] for k in sau) / len(sau)),
+scripts/make_figures.py:214	crop,zone_region	"saurashtra_groundnut_2018_19_lakh_t": round(sum(p18[k] for k in sau) / 1e5, 1),
+scripts/make_figures.py:215	crop,zone_region	"saurashtra_groundnut_2019_20_lakh_t": round(sum(p19[k] for k in sau) / 1e5, 1),
+scripts/make_figures.py:216	district	"banaskantha": {"rain_2018": rain["2018"].get("D441"), "rain_2019": rain["2019"].get("D441"),
+scripts/make_figures.py:217	crop	"groundnut_2018_19_t": round(p18.get("D441", 0)), "groundnut_2019_20_t": round(p19.get("D441", 0)),
+scripts/make_figures.py:223	GJ_id	rain = {r[0]: r[1] for r in conn.execute("SELECT location_id, value FROM facts WHERE source_id='GJ10' "
+scripts/make_figures.py:228	GJ_id	"SELECT location_id, value FROM facts WHERE source_id='GJ01' AND location_level='district' "
+scripts/make_figures.py:229	crop	"AND crop='Groundnut' AND period_raw=? AND variable='production'", (period,))}
+scripts/make_figures.py:230	season	p18, p19 = production("2018-19 Kharif"), production("2019-20 Kharif")
+scripts/make_figures.py:236	crop	b.set_title("Groundnut output 2018-19 as % of 2019-20", fontsize=12)
+scripts/make_figures.py:237	GJ_id,crop	fig.text(0.02, 0.02, "Sources: GJ10 table 7 (rainfall), GJ01 (production). Grey: < 50,000 t groundnut. "
+scripts/make_figures.py:244	crop	crops = ["Total Wheat", "Total Groundnut", "Total Cotton (Lint)", "Total Bajra", "Total Rice", "Cumin"]
+scripts/make_figures.py:247	GJ_id	rows = conn.execute("""SELECT period_raw, value FROM facts WHERE source_id='GJ01' AND location_level='state'
+scripts/make_figures.py:251	india_units	ax.set_ylabel("Area (lakh ha)")
+scripts/make_figures.py:252	GJ_id,gujarat,institution	ax.set_title("Gujarat state crop area by agricultural year (DAG workbooks, GJ01)", fontsize=11)
+scripts/make_figures.py:362	GJ_id	weeks = [r[0] for r in conn.execute("""SELECT DISTINCT strftime('%Y-%W', period_start) FROM facts WHERE source_id='GJ13'
+scripts/make_figures.py:370	GJ_id	"""SELECT location_id, SUM(value) mm FROM facts WHERE source_id='GJ13' AND variable='rainfall'
+scripts/make_figures.py:373	GJ_id	start = conn.execute("SELECT MIN(period_start) FROM facts WHERE source_id='GJ13' AND strftime('%Y-%W', period_start)=?",
+scripts/make_figures.py:392	crop	stats = {"rain_vs_yield_2023": fig_rain_vs_groundnut(conn, shapes), "drought_2018": fig_drought(conn, shapes)}
+scripts/make_indicator_labels.py:1	institution	"""Reference labels for the DES district indicator sheets (2024-25), built WITHOUT any LLM.
+scripts/make_indicator_labels.py:6	crop,gujarat	cotton, whose unit "'000 bales (170 kg)" is printed elsewhere in Gujarati
+scripts/make_indicator_labels.py:32	crop	"productionoffoodgrains": ("production", "Foodgrains"),
+scripts/make_indicator_labels.py:33	crop	"productionofpulses": ("production", "Pulses"),
+scripts/make_indicator_labels.py:34	crop	"productionofoilseed": ("production", "Oilseeds"),
+scripts/make_indicator_labels.py:35	crop	"productionoffruits": ("production", "Fruits"),
+scripts/make_indicator_labels.py:36	crop	"productionofvegetables": ("production", "Vegetables"),
+scripts/make_indicator_labels.py:37	crop	"productionofspices": ("production", "Spices"),
+scripts/make_indicator_labels.py:50	india_units	UNITS = r"(No\.|'00 Ha\.|Ha\.|MT\.|'00 MT\.|'000 MT\.|MM\.|MCM|%)"
+scripts/make_indicator_labels.py:53	district	DISTRICT_NAMES = {"aanand": "Anand", "thedangs": "Dang"}
+scripts/make_indicator_labels.py:80	GJ_id	files = sorted((config.ROOT / "data" / "raw" / "GJ10").glob("district_indicators_2024-25_*.pdf"))
+tests/conftest.py:15	GJ_id	"GJ01": RAW / "GJ01" / "dag_apy_summary_2020-21_to_2022-23.xlsx",
+tests/conftest.py:16	GJ_id	"GJ06": RAW / "GJ06" / "jau_varieties_2004-05_to_2016-17.pdf",
+tests/conftest.py:17	GJ_id	"GJ07": RAW / "GJ07" / "nau_varieties.html",
+tests/conftest.py:18	GJ_id	"GJ09": RAW / "GJ09" / "imd_daily_rainfall_2026-10-22.pdf",
+tests/conftest.py:19	GJ_id,gujarat	"GJ10": RAW / "GJ10" / "district_profile_gujarat_2019.pdf",
+tests/conftest.py:24	GJ_id,district	files = sorted((RAW / "GJ13").glob("open_meteo_rajkot_2024-06-01_2024-09-30.json"))
+tests/conftest.py:26	GJ_id	pytest.skip("GJ13 corpus file not present")
+tests/conftest.py:46	GJ_id	results["GJ13"] = ingest(str(weather_file()), source_id="GJ13", db_path=db_path, logs_dir=logs, use_llm=False)
+tests/test_core.py:11	season	("2020-21 Kharif", "2020-07-01", "2020-10-31", "season"),
+tests/test_core.py:12	season	("2023-24 Rabi", "2023-11-01", "2024-03-31", "season"),
+tests/test_core.py:32	india_units	assert to_canonical(6736.0, '"00" ha', "area") == (673600.0, "ha")
+tests/test_core.py:34	india_units	assert normalise_unit("'00 Ha.") == "100 ha"
+tests/test_core.py:39	gujarat	def test_numbers_indian_grouping_and_gujarati_digits():
+tests/test_core.py:41	gujarati_script	assert parse_number("૧૨૩") == 123.0
+tests/test_core.py:45	district	assert compact("Ahm edabad") == compact("AHMEDABAD")
+tests/test_core.py:49	GJ_id	base = dict(source_id="GJ06", variable="kernel_yield", value_raw="1183", unit_raw="kg/ha",
+tests/test_core.py:50	crop	locator="page:3", quote="kernel yield of 1183 kg/ha", crop="Groundnut")
+tests/test_pipeline.py:19	GJ_id	assert agents == {"GJ01": "tabular_agent", "GJ06": "document_agent", "GJ07": "document_agent",
+tests/test_pipeline.py:20	GJ_id	"GJ09": "web_api_agent", "GJ10": "document_agent", "GJ13": "web_api_agent"}
+tests/test_pipeline.py:24	GJ_id	trajectory = built_db["results"]["GJ10"]["trajectory"]
+tests/test_pipeline.py:26	GJ_id	"tool:profile:gj10_district_tables", "handoff:spatial_agent", "tool:resolve_locations",
+tests/test_pipeline.py:33	GJ_id,district	# 'Arvalli' (GJ10) and 'ARAVALLI' (GJ09) are the same LGD district 672.
+tests/test_pipeline.py:35	district	"USING(location_id) WHERE o.location_raw IN ('Arvalli','ARAVALLI','Aravalli')")}
+tests/test_pipeline.py:52	GJ_id	again = ingest(str(CORPUS["GJ06"]), source_id="GJ06", db_path=built_db["db"], logs_dir=built_db["logs"], use_llm=False)
+tests/test_pipeline.py:73	GJ_id	ingest(str(CORPUS["GJ07"]), source_id="GJ07", db_path=tmp_path / "t.sqlite", logs_dir=tmp_path / "logs",
+tests/test_profiles.py:4	GJ_id	from agri.profiles import (gj01_dag_apy, gj06_jau_varieties, gj07_nau_varieties, gj09_imd_rainfall,
+tests/test_profiles.py:5	GJ_id	gj10_district_profile, gj13_open_meteo)
+tests/test_profiles.py:19	GJ_id	def test_gj01_reads_state_and_district_blocks():
+tests/test_profiles.py:20	GJ_id	doc = _doc(CORPUS["GJ01"])
+tests/test_profiles.py:21	GJ_id	assert gj01_dag_apy.matches(doc)
+tests/test_profiles.py:22	GJ_id	_, obs, rejected = gj01_dag_apy.extract(doc)
+tests/test_profiles.py:24	crop,india_units	# SUMMARY!B7: Irrigated Rice, 2020-21, area in '00 ha (cell value 6735.96)
+tests/test_profiles.py:25	crop	rice = _find(obs, locator="xlsx:SUMMARY!B7")[0]
+tests/test_profiles.py:26	crop,gujarat,season	assert (rice.crop, rice.location_raw, rice.period_raw, rice.unit_raw) == ("Irrigated Rice", "Gujarat", "2020-21 Kharif", "100 ha")
+tests/test_profiles.py:27	crop	assert abs(float(rice.value_raw) - 6735.96) < 0.01
+tests/test_profiles.py:28	crop,district	# district block: Mehsana, irrigated rice area 2020-21
+tests/test_profiles.py:29	crop,district	assert any(o.location_raw == "Mehsana" and o.crop == "Rice Irrigated" for o in obs)
+tests/test_profiles.py:33	GJ_id,crop	def test_gj06_groundnut_yields():
+tests/test_profiles.py:34	GJ_id	_, obs, rejected = gj06_jau_varieties.extract(_doc(CORPUS["GJ06"]))
+tests/test_profiles.py:38	gujarat	assert len(rejected) == 2  # national-zone recommendations, not Gujarat
+tests/test_profiles.py:41	GJ_id	def test_gj07_curated_entries():
+tests/test_profiles.py:42	GJ_id	_, obs, _ = gj07_nau_varieties.extract(_doc(CORPUS["GJ07"]))
+tests/test_profiles.py:43	crop	assert {o.crop for o in obs} == {"Okra", "Niger", "Little millet", "Finger millet"}
+tests/test_profiles.py:46	GJ_id	def test_gj09_assigns_values_to_the_right_district():
+tests/test_profiles.py:47	GJ_id	_, obs, rejected = gj09_imd_rainfall.extract(_doc(CORPUS["GJ09"]))
+tests/test_profiles.py:49	district	assert normal["SURAT"] == "1.7" and normal["DAMAN"] == "2.3" and normal["MEHSANA"] == "0.1"
+tests/test_profiles.py:50	district	assert normal["NARMADA"] == "0.8" and normal["DADARA & NAGAR HAVELI"] == "0"
+tests/test_profiles.py:55	GJ_id	def test_gj10_tables_and_state_totals():
+tests/test_profiles.py:56	GJ_id	_, obs, _ = gj10_district_profile.extract(_doc(CORPUS["GJ10"]))
+tests/test_profiles.py:57	gujarat	total = _find(obs, location_raw="Gujarat", variable="micro_irrigation_area", period_raw="2018-19")[0]
+tests/test_profiles.py:59	district	ahmedabad = _find(obs, location_raw="Ahmedabad", variable="net_area_sown")[0]
+tests/test_profiles.py:60	district	assert ahmedabad.value_raw == "4623" and ahmedabad.unit_raw == "100 ha" and ahmedabad.page == 39
+tests/test_profiles.py:64	GJ_id	def test_gj13_open_meteo_daily_values():
+tests/test_profiles.py:68	GJ_id,district	_, obs, _ = gj13_open_meteo.extract(doc, location_name="Rajkot")
+tests/test_regressions.py:8	GJ_id	from agri.profiles import gj09_imd_rainfall
+tests/test_regressions.py:16	GJ_id	files = sorted((RAW / "GJ13").glob("open_meteo_*_2023-06-01_2023-09-30.json"))[:2]
+tests/test_regressions.py:19	GJ_id	results = [ingest(str(f), source_id="GJ13", db_path=tmp_path / "w.sqlite", logs_dir=tmp_path / "logs",
+tests/test_regressions.py:30	GJ_id	first = validate(Observation("GJ07", "yield", "10", "kg/ha", "a", "yield 10 kg/ha"), None)
+tests/test_regressions.py:31	GJ_id	second = validate(Observation("GJ07", "yield", "10", "kg/ha", "a", "yield 10 kg/ha"), None)
+tests/test_regressions.py:37	GJ_id	path = RAW / "GJ09" / "imd_daily_rainfall_2026-11-24.pdf"
+tests/test_regressions.py:40	GJ_id	_, _, entities = gj09_imd_rainfall.parse_entities(path.read_bytes())
+tests/test_regressions.py:42	district	assert values["DAHOD"] == ["--", "0.8", "--"]           # ACTUAL and DEP blank in the report
+tests/test_regressions.py:43	district	assert values["CHHOTA UDEPUR"] == ["--", "0.8", "--"]
+tests/test_regressions.py:44	district	assert values["SURAT"] == ["0", "0.5", "-100"]
+tests/test_regressions.py:48	district	resolve = lambda name: {"rajkot": "D457"}.get((name or "").lower(), name)  # noqa: E731
+tests/test_regressions.py:49	district	ref = {"crop": "missing", "variety": "missing", "location": "Rajkot", "period": "2024-25",
+tests/test_regressions.py:50	india_units	"variable": "net_area_sown", "value": "5187.43", "unit": "'00 Ha."}
+tests/test_regressions.py:72	district	found = search_provenance(built_db["db"], resolver, "micro irrigation area", "Banaskantha", "2018-19")
+tests/test_regressions.py:88	GJ_id,gujarat	"""Found on the Gujarati article (GJ12): guessed units and a proverb stored as a crop."""
+tests/test_regressions.py:90	gujarati_script	document = "2012-13 1541 2944 ... ચોખાનુું ઉત્પાદન 1238.2 હાજર ટન (Source : Handbook of Statistic)"
+tests/test_regressions.py:91	GJ_id	guessed_unit = Observation("GJ12", "production", "1541", "t", "x", "2012-13 1541 2944")
+tests/test_regressions.py:94	GJ_id,gujarati_script	proverb = Observation("GJ12", "production", "1238.2", "હાજર ટન", "x", "ઉત્પાદન 1238.2 હાજર ટન",
+tests/test_regressions.py:95	gujarati_script	crop="ખેતરે ખેતરે જુદી ખેતી")
+tests/test_regressions.py:98	GJ_id,crop,gujarati_script	rice = validate(Observation("GJ12", "production", "1238.2", "હાજર ટન", "x", "ઉત્પાદન 1238.2 હાજર ટન",
+tests/test_regressions.py:99	gujarati_script	crop="ચોખા"), None, document)
+tests/test_regressions.py:100	crop	assert (rice.crop, rice.value, rice.unit) == ("Rice", 1238200.0, "t")
+tests/test_regressions.py:102	GJ_id,crop,season	assert validate(Observation("GJ01", "area", "5", "ha", "x", "Total Kharif Cereals 5", crop="Total Kharif Cereals"), None)
+tests/test_regressions.py:107	india_units	assert split_value_unit({"value": "62.30 lakh metric tons", "unit": ""}) == {"value": "62.30", "unit": "lakh metric tons"}
+tests/test_regressions.py:113	india_units	"""Query agent: a number in the answer must be in a tool result (rounded, in lakh, or a difference/percentage)."""
+tests/test_regressions.py:117	GJ_id,crop,india_units	good = "Wheat fell from 4,378,847 t to 3,903,107 t (43.79 to 39.03 lakh t), down 475,740 t or 10.9% (GJ01, 2020-21 to 2023-24)."
+tests/test_regressions.py:119	district	assert ungrounded_numbers("Morbi: 12,000 t", evidence) == ["12,000"]
+tests/test_regressions.py:120	gujarat,zone_region	assert ungrounded_numbers("North Gujarat 113,898.53 t", ["[1138985.305167]"]) == ["113,898.53"]
+tests/test_regressions.py:124	GJ_id	"""method must name the parser (profile:gj10_district_tables), not the district of the row."""
+tests/test_regressions.py:127	GJ_id	methods = {m for (m,) in conn.execute("SELECT DISTINCT method FROM observations WHERE source_id='GJ10'")}
+tests/test_regressions.py:128	GJ_id	assert methods == {"profile:gj10_district_tables"}
+training/examples.py:18	GJ_id	from agri.profiles import gj06_jau_varieties, gj07_nau_varieties, gj13_open_meteo
+training/examples.py:50	GJ_id	examples.append({"id": f"{slug}:{unit['locator']}", "source_id": "GJ10", "file": sheet["file"],
+training/examples.py:62	GJ_id	for path in sorted((ROOT / "data" / "raw" / "GJ13").glob(f"open_meteo_*_{year}-06-01_{year}-09-30.json")):
+training/examples.py:64	district	key = {"anand": "aanand"}.get(district, district)
+training/examples.py:69	GJ_id	units, observations, _ = gj13_open_meteo.extract({"raw": raw, "media_type": "json", "uri": ""}, name)
+training/examples.py:74	GJ_id	examples.append({"id": f"{path.stem}:{unit['locator']}", "source_id": "GJ13",
+training/examples.py:84	GJ_id	profiles = {"GJ06": (gj06_jau_varieties, ROOT / "data/raw/GJ06/jau_varieties_2004-05_to_2016-17.pdf"),
+training/examples.py:85	GJ_id	"GJ07": (gj07_nau_varieties, ROOT / "data/raw/GJ07/nau_varieties.html")}
+training/examples.py:93	GJ_id	if sid == "GJ07" and not items:
+training/examples.py:94	institution	continue  # only the curated NAU entries have verified labels
+training/split.yaml:5	GJ_id	# District indicator sheets (GJ10 family, 2024-25): 20 training, 13 held-out,
+training/split.yaml:6	gujarat	# held-out districts chosen to cover every region of Gujarat.
+training/split.yaml:8	district,zone_region	heldout: [ahmedabad, aanand, banaskantha, bhavnagar, dahod, junagadh, kachchh, morbi, narmada, navsari,
+training/split.yaml:9	district	patan, rajkot, surat]
+training/split.yaml:11	GJ_id	# Open-Meteo (GJ13): training uses 2024 files of training districts; held-out uses 2023 files of held-out districts.
+training/split.yaml:18	institution	# Free-text variety descriptions: NAU curated entries train; the JAU report is held out entirely.
+training/split.yaml:20	GJ_id	train: [GJ07]
+training/split.yaml:21	GJ_id	heldout: [GJ06]

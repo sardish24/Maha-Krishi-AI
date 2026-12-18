@@ -42,5 +42,19 @@ Re-read this file, `PROGRESS.md` and the previous phase's docs first. Do not rel
 - **Tier C, data-dependent:** needs real Maharashtra data to be meaningful (source-specific adapters,
   training on real data, evaluation against real ground truth, vector-store contents).
 
+Module-by-module tier assignment: `docs/01_gujarat_audit.md` §5. Tier A = `agri/` engine (core, config,
+llm client, storage engine, orchestrator, agents' generic logic, tools, CLI), `eval/scoring.py`, generic parts of
+`eval/run_eval.py`, `scripts/sample_queries.py`, `run.py`. The six `agri/profiles/gj0x/gj10` profiles are Tier C.
+
 ## Commands
-TODO: fill in after Phase 1 (setup, run, test, lint, type check).
+Stack confirmed in Phase 1: Python only (reference pins 3.12; its suite passes on 3.13), SQLite, argparse CLI.
+Reference commands (the replica keeps them; exact venv paths are fixed in Phase 4):
+```
+py -3.13 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m pytest -q                     # tests (offline, no LLM)
+.venv\Scripts\python.exe run.py --help                    # CLI
+.venv\Scripts\python.exe scripts\sample_queries.py --check
+```
+Lint / type check: the reference has none configured. Planned for Phase 4/5: `ruff check .`, `mypy agri`
+(or pyright), `vulture`, `deptry`, `bandit -r agri`, `radon cc agri`, `pytest --cov=agri`.
