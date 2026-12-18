@@ -132,3 +132,9 @@ def test_csv_encoding_utf16_is_read_and_others_are_named():
     assert rows[0] == ["जिल्हा", "क्षेत्र"]
     with pytest.raises(ValueError, match="UTF-8"):
         read_table({"media_type": "csv", "raw": "é,1".encode("latin-1")})
+
+
+def test_unknown_id_fault_is_scored_as_handled(tmp_path):
+    from eval.run_eval import fault_injection
+    results = {r["fault"]: r for r in fault_injection(tmp_path)}
+    assert results["unknown source id"]["handled"] and "Unknown source id" in results["unknown source id"]["error_logged"]

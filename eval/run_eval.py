@@ -203,15 +203,8 @@ def fault_injection(work: Path) -> list[dict]:
                  ("unsupported file type", str(unsupported), {}),
                  ("unknown source id", str(table), {"source_id": "XX99"})]
     for name, target, kwargs in scenarios:
-        result = ingest(target, db_path=db_path, logs_dir=logs, **kwargs) if kwargs.get("source_id") != "XX99" else None
-        if result is None:
-            try:
-                ingest(target, db_path=db_path, logs_dir=logs, source_id="XX99")
-                handled, error = False, "accepted an unknown source id"
-            except Exception as exc:  # the supervisor records unknown ids as a failed run
-                handled, error = True, str(exc)
-        else:
-            handled, error = result["status"] == "failed" and bool(result.get("error")), result.get("error")
+        result = ingest(target, db_path=db_path, logs_dir=logs, **kwargs)
+        handled, error = result["status"] == "failed" and bool(result.get("error")), result.get("error")
         tests.append({"fault": name, "handled": handled, "error_logged": error})
     # LLM service down: point Ollama at a closed port and feed a table that needs LLM column mapping.
     old = os.environ.get("OLLAMA_BASE_URL")

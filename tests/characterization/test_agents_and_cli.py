@@ -366,8 +366,8 @@ def test_provenance_sample_traces_every_locator_kind(built_db):
 def test_fault_injection(tmp_path, monkeypatch):
     results = {r["fault"]: r for r in run_eval.fault_injection(tmp_path)}
     assert {name for name, r in results.items() if r["handled"]} == {"missing file", "corrupt PDF",
-                                                                    "unsupported file type", "LLM service unavailable"}
-    assert results["unknown source id"]["handled"] is False      # audit finding F7
+                                                                    "unsupported file type", "unknown source id",
+                                                                    "LLM service unavailable"}
 
 
 def test_harness_helpers(tmp_path, monkeypatch, built_db):
