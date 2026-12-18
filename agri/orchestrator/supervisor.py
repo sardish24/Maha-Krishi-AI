@@ -9,6 +9,7 @@ who decided it (rule / model / user); one automation-log row per input.
 """
 from __future__ import annotations
 
+import logging
 import time
 import uuid
 from pathlib import Path
@@ -28,6 +29,7 @@ AGENTS = {"document_agent": DocumentAgent, "tabular_agent": TabularAgent, "web_a
 MEDIA_ROUTES = {"json": "web_api_agent", "xlsx": "tabular_agent", "csv": "tabular_agent",
                 "pdf": "document_agent", "html": "document_agent", "image": "document_agent"}
 UNKNOWN_SOURCE = "EXT"
+_log = logging.getLogger(__name__)
 
 
 def identify_source(target: str, source_id: str | None) -> tuple[str | None, str]:
@@ -109,15 +111,23 @@ def route_model(document: dict, source_id: str, trace: Trace) -> tuple[str, str]
 def ingest(target: str, *, source_id: str | None = None, db_path=None, logs_dir=None, use_llm: bool = True,
            router: str = "rule", extractor_backend: str | None = None, adapter: bool | None = None,
            manual_note: str = "", context: dict | None = None, max_llm_units: int = 12) -> dict:
-    started = time.perf_counter()
+    started, started_at = time.perf_counter(), db.utc_now()
     conn = db.connect(db_path)
     db.init_db(conn)
     run_id = str(uuid.uuid4())
     db.start_run(conn, run_id, str(target), manual_note)
-    trace = Trace(conn, run_id, logs_dir)
     summary = {"run_id": run_id, "input": str(target), "status": "failed", "source_id": None, "agent": None,
                "method": None, "proposed": 0, "inserted": 0, "duplicates": 0, "rejected": 0,
-               "rejections": [], "trace_file": str(trace.file)}
+               "rejections": [], "trace_file": ""}
+    try:
+        trace = Trace(conn, run_id, logs_dir)
+    except OSError as exc:      # the log folder cannot be created: nothing can be traced, so nothing is ingested
+        summary.update(error=f"{type(exc).__name__}: {exc}", elapsed_seconds=round(time.perf_counter() - started, 2),
+                       tool_calls=0, llm_calls=0, trajectory=[])
+        db.finish_run(conn, run_id, status="failed", error=summary["error"])
+        conn.close()
+        return summary
+    summary["trace_file"] = str(trace.file)
     try:
         trace.step("supervisor", "route", "start", decided_by="user",
                    arguments={"input": str(target), "router": router, "use_llm": use_llm,
@@ -202,9 +212,13 @@ def ingest(target: str, *, source_id: str | None = None, db_path=None, logs_dir=
                       agent=summary["agent"], error=summary.get("error"), records_extracted=summary["proposed"],
                       records_inserted=summary["inserted"], records_rejected=summary["rejected"],
                       tool_calls=trace.tool_calls, llm_calls=trace.llm_calls)
-        write_automation_row({**summary, "started_at": db.utc_now(), "records_extracted": summary["proposed"],
-                              "records_inserted": summary["inserted"], "records_rejected": summary["rejected"],
-                              "manual_intervention": "yes" if manual_note else "no", "manual_note": manual_note,
-                              "error": summary.get("error", ""), "trace_file": trace.file.name}, logs_dir)
         conn.close()
+        try:
+            write_automation_row({**summary, "started_at": started_at, "records_extracted": summary["proposed"],
+                                  "records_inserted": summary["inserted"], "records_rejected": summary["rejected"],
+                                  "manual_intervention": "yes" if manual_note else "no", "manual_note": manual_note,
+                                  "error": summary.get("error", ""), "trace_file": trace.file.name}, logs_dir)
+        except OSError as exc:    # e.g. the CSV is open in Excel; the run itself is already stored
+            summary["log_error"] = f"{type(exc).__name__}: {exc}"
+            _log.warning("Automation log not written: %s", summary["log_error"])
     return summary

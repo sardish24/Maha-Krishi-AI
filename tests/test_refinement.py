@@ -98,3 +98,22 @@ def test_cli_missing_database_is_a_message(argv, tmp_path, capsys, monkeypatch):
     assert cli.main(["--db", str(tmp_path / "missing_database.sqlite"), *argv]) == 1
     assert "missing_database.sqlite" in capsys.readouterr().out
     assert not list(tmp_path.glob("*.sqlite"))
+
+
+def test_unwritable_log_folder_is_a_failed_result(tmp_path, inputs):
+    from agri.orchestrator.supervisor import ingest
+    blocker = tmp_path / "file"
+    blocker.write_text("x")
+    result = ingest(str(inputs["weather"]), source_id="SY01", db_path=tmp_path / "d.sqlite", logs_dir=blocker / "logs")
+    assert result["status"] == "failed" and result["error"] and result["inserted"] == 0
+
+
+def test_locked_automation_log_keeps_the_stored_result(tmp_path, inputs, monkeypatch):
+    from agri.orchestrator import supervisor
+
+    def locked(*args, **kwargs):
+        raise PermissionError("file is open in another program")
+    monkeypatch.setattr(supervisor, "write_automation_row", locked)
+    result = supervisor.ingest(str(inputs["weather"]), source_id="SY01", db_path=tmp_path / "d.sqlite",
+                               logs_dir=tmp_path / "l", context={"location": "Synthetic Alpha"})
+    assert result["status"] == "complete" and result["inserted"] > 0 and "another program" in result["log_error"]
