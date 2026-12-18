@@ -84,7 +84,8 @@ def _unit_written(unit: str, text: str) -> bool:
     unit = clean(unit).casefold().rstrip(".")
     if not unit:
         return False
-    # Vowel signs and virama are not \w, so a preceding one must be excluded explicitly (danda and digits may precede).
+    # Vowel signs and virama are not \w, so a preceding one must be excluded explicitly (a danda may precede; digits,
+    # being \w, may not: "12ha" does not count, as in the reference).
     # Suffixes after the unit stay allowed: Marathi attaches case endings ('टनांचे').
     return re.search(rf"(?<![\w\u0900-\u0963\u0971-\u097f]){re.escape(unit)}(?![\w])", _folded(text)) is not None
 
