@@ -138,3 +138,9 @@ def test_unknown_id_fault_is_scored_as_handled(tmp_path):
     from eval.run_eval import fault_injection
     results = {r["fault"]: r for r in fault_injection(tmp_path)}
     assert results["unknown source id"]["handled"] and "Unknown source id" in results["unknown source id"]["error_logged"]
+
+
+def test_danda_repair_keeps_roman_numeral_and_letter_labels():
+    from agri.core.indic import fix_danda
+    assert fix_danda("तक्ता I") == "तक्ता I" and fix_danda("वर्ग l आणि") == "वर्ग l आणि"
+    assert fix_danda("वाढले आहे| पुढे") == "वाढले आहे। पुढे" and fix_danda("आहे |") == "आहे।" and fix_danda("आहेI") == "आहे।"
