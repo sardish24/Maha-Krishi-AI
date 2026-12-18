@@ -57,6 +57,17 @@ Severity is the reviewer's judgement, not a tool's label.
 | L50 | 1 | requirements.txt | maintainability | Low | torch/matplotlib undeclared (F22); assert used for verification in cmd_export; git check-ignore has no timeout (F21) | - | open |
 | L51 | 1 | agri/storage/db.py:206 | security | Low | bandit B324 (SHA1) and B113/B608: reviewed, not defects (dedupe key; timeout is passed; SQL fragments are fixed) | - | no change needed |
 | L52 | 1 | scripts/make_figures.py | robustness | Low | Tier B: crashes without a database | - | report only |
+| L53 | 4 | agri/storage/db.py:54 | bug | Medium | Read-only open used an unescaped file: URI; a folder with '#' opened another file ('no such table'), with '%xx' failed | c042197 | fixed |
+| L54 | 4 | agri/core/text.py:73 | robustness | Medium | A run of 309+ digits in a quote raised OverflowError in number_tokens, failing the whole document run | c79d932 | fixed |
+| L55 | 4 | agri/tools/fetcher/core.py:118 | bug | Medium | Manifest saved with a byte-order mark (Excel 'CSV UTF-8') made build crash with KeyError 'source_id' | effb093 | fixed |
+| L56 | 4 | agri/cli.py:296 | robustness | Low | export verified the dump with assert (skipped under python -O; traceback on failure) | 9ff6a1c | fixed |
+| L57 | 4 | eval/run_eval.py:284 | robustness | Low | Files opened inline without closing (lines 284, 437, 463); temp work folder never removed | - | open |
+| L58 | 4 | eval/run_eval.py:main | robustness | Low | Missing production database, automation log or metrics file gives a traceback | - | open |
+| L59 | 4 | agri/tools/pdf_extractor/preprocess.py:27 | bug | Low | 32-bit float images (mode F, values 0-1) convert to an all-black page | - | open |
+| L60 | 4 | agri/profiles/district_tables.py:127 | bug | Low | Repeated column-number header row is not recognised when printed in Devanagari digits | - | open |
+| L61 | 4 | configs/settings.yaml | maintainability | Low | llm.provider and paths.reference are defined but never read (inherited) | - | open |
+| L62 | 4 | agri/core/periods.py:93 | robustness | Low | An empty seasons.aliases map makes every 'YYYY x' period raise KeyError | - | open |
+| L63 | 4 | agri/profiles/open_meteo_daily.py:57 | robustness | Low | A daily variable that is not a list raises TypeError instead of a clear message | - | open |
 
 ## Iterations
 
@@ -65,8 +76,14 @@ Severity is the reviewer's judgement, not a tool's label.
 | 1 | 0 | 3 | 21 |
 | 2 | 0 | 1 | 9 |
 | 3 | 0 | 0 | 3 |
+| 4 | 0 | 0 | 3 |
 
 Stage 5a stopped after iteration 3: it found no new Critical or High finding.
+
+Stage 5b (independent verification, from iteration 4): the code was re-read from scratch and every 5a fix
+re-checked against its test and by probing; none was found wrong. The 5a test for byte-order-mark JSON only
+checked type detection; the full Open-Meteo path was probed and works. All 22 unclosed SQLite connections
+reported by the test run are opened by test code, not by application paths.
 
 ## Notes
 
