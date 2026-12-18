@@ -81,7 +81,7 @@ def parse_period(raw, kind: str = "agricultural") -> Period:
         return Period(text, start.isoformat(), end.isoformat(), None, "range")
 
     match = re.fullmatch(r"(\d{4})-(\d{2})", text)
-    if match and int(match[2]) <= 12 and int(match[2]) >= 1 and not text[5:7] in ("00",):
+    if match and int(match[2]) <= 12 and int(match[2]) >= 1 and text[5:7] not in ("00",):
         # Ambiguity: '2018-19' is a year pair, '2018-07' a month. Months are 01-12 and
         # a year pair's second part is first+1; '2011-12' is treated as a year pair.
         year, second = int(match[1]), int(match[2])

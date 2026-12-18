@@ -21,7 +21,6 @@ from agri.orchestrator.trace import Trace
 from agri.storage import db
 from agri.tools.llm_extractor import core as extractor
 from agri.tools.location_resolver.core import LocationResolver
-from agri.tools.pdf_extractor import core as pdf_core
 from eval import run_eval
 from scripts import sample_queries
 
@@ -157,6 +156,7 @@ def test_tabular_reading_errors(database, tmp_path):
     with pytest.raises(ValueError, match="UTF-8"):
         read_table({"media_type": "csv", "raw": "é,1".encode("latin-1")})
     import io
+
     from openpyxl import Workbook
     buffer = io.BytesIO()
     Workbook().save(buffer)

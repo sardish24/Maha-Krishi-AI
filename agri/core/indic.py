@@ -18,7 +18,7 @@ _ALWAYS_STRIP = re.compile("[\u200b\u2060\ufeff\u00ad]")
 _STRAY_JOINER = re.compile(f"(?<![{_DEVANAGARI}])[\u200c\u200d]|[\u200c\u200d](?![{_DEVANAGARI}\u200c\u200d])")
 # OCR reads the danda '।' as '|', 'I' or 'l' after a Devanagari letter. With a space before it, only '|' is repaired:
 # 'तक्ता I' (Table I) is a real label.
-_FALSE_DANDA = re.compile(f"(?<=[\u0904-\u0963])(?:[ \t]?\\||[Il])(?=\\s|$)")
+_FALSE_DANDA = re.compile("(?<=[\u0904-\u0963])(?:[ \t]?\\||[Il])(?=\\s|$)")
 # A word that starts with a dependent vowel sign or virama, or two vowel signs in a row: broken text layer.
 _ORPHAN_MARK = re.compile(r"(?:^|(?<=\s))[\u093e-\u094d]")
 _DOUBLE_MATRA = re.compile(r"[\u093e-\u094c]{2}")

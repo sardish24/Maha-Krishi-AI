@@ -24,7 +24,9 @@ class SpatialAgent:
         self.resolver = LocationResolver(ctx.conn)
 
     def run(self, observations: list) -> tuple[list, list]:
-        kept, rejected, matches = [], [], Counter()
+        kept: list = []
+        rejected: list[dict] = []
+        matches: Counter[str] = Counter()
         profile = state_profile()
         state_id, state_name = profile["state"]["location_id"], profile["state"]["name"]
         regions = [compact(key) for key in profile["regions"]]

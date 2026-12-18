@@ -47,7 +47,7 @@ def _numbering(tokens: list[str]) -> list[int] | None:
         return None
     numbers = [int(t) for t in tokens]
     body = numbers[:-1] if numbers[-1] == 1 and numbers[0] != 1 else numbers
-    if all(b - a == 1 for a, b in zip(body, body[1:])) and body[0] <= 12:
+    if all(b - a == 1 for a, b in zip(body, body[1:], strict=False)) and body[0] <= 12:
         return numbers
     return None
 
@@ -87,7 +87,11 @@ def extract(document: dict, source_id: str, profile_name: str):
             texts = [row_text(r) for r in rows]
             units.append({"locator": f"page:{page}", "text": "\n".join(texts), "method": "pymupdf-rows"})
             preset = table.get("columns_in_order")
-            numbering = [None, None, *preset] if preset else None   # SN and district come first
+            numbering: list | None = [None, None, *preset] if preset else None   # SN and district come first
+            columns: list[int]
+            values: list[str]
+            serial: int | None
+            name: str | None
             for text in texts:
                 tokens = text.split()
                 if numbering is None:
@@ -115,9 +119,9 @@ def extract(document: dict, source_id: str, profile_name: str):
                                   and all(_is_value(x) for x in tokens[i:])), None)
                     if split is None:
                         continue
-                    head, values = tokens[:split], tokens[split:]
-                    serial = int(head[0]) if head[0].isdigit() else None
-                    name = clean(" ".join(head[1:] if serial is not None else head))
+                    lead, values = tokens[:split], tokens[split:]
+                    serial = int(lead[0]) if lead[0].isdigit() else None
+                    name = clean(" ".join(lead[1:] if serial is not None else lead))
                     if not name or not any(ch.isalpha() for ch in name):   # any script, not only Latin
                         continue
                     if serial is not None:
@@ -133,7 +137,7 @@ def extract(document: dict, source_id: str, profile_name: str):
                 is_total = compact(name) in {"total", "state", "statetotal",
                                              *map(compact, state["state_total_names"])}
                 location = state["name"] if is_total else name
-                for column, value in zip(columns, values):
+                for column, value in zip(columns, values, strict=False):
                     spec = _column_spec(table, column)
                     if spec is None:
                         continue

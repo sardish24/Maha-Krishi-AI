@@ -1,6 +1,7 @@
 """Shared agent machinery: context, result type and the profile-first strategy."""
 from __future__ import annotations
 
+import sqlite3
 from dataclasses import dataclass, field
 
 from .. import config, profiles
@@ -9,7 +10,7 @@ from ..orchestrator.trace import Trace
 
 @dataclass
 class AgentContext:
-    conn: object
+    conn: sqlite3.Connection
     trace: Trace
     source_id: str
     use_llm: bool = True               # allow the LLM extraction fallback

@@ -5,6 +5,8 @@ come from configs/settings.yaml or .env.
 """
 from __future__ import annotations
 
+from typing import Any
+
 import requests
 
 from .. import config
@@ -33,7 +35,7 @@ def chat_model(json_mode: bool = False, num_ctx: int | None = None):
                              f"'{settings['model']}'. Start it with: ollama serve  (and: ollama pull {settings['model']})")
     from langchain_ollama import ChatOllama
 
-    kwargs = {"format": "json"} if json_mode else {}
+    kwargs: dict[str, Any] = {"format": "json"} if json_mode else {}
     return ChatOllama(model=settings["model"], base_url=settings["base_url"],
                       temperature=settings["temperature"], num_ctx=num_ctx or settings.get("num_ctx", 4096),
                       client_kwargs={"timeout": settings["timeout_seconds"]}, **kwargs)

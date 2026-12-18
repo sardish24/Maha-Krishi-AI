@@ -5,6 +5,8 @@ No erosion anywhere: it would break the shirorekha, the Devanagari headline bar.
 """
 from __future__ import annotations
 
+from typing import Any
+
 import cv2
 import numpy as np
 
@@ -14,7 +16,7 @@ SCREEN_DPI = 96     # cameras and screenshots write 72 or 96 regardless of the r
 MAX_PIXELS = 40_000_000          # larger images are scaled down before processing
 TARGET_TEXT_HEIGHT = 30          # px, median component height used when the DPI is unknown
 
-PRESETS = {
+PRESETS: dict[str, dict[str, Any]] = {
     "none": {},
     "light": {"denoise": "median", "deskew": True, "binarise": "otsu"},
     "scan": {"denoise": "nlm", "deskew": True, "binarise": "sauvola", "close": True},

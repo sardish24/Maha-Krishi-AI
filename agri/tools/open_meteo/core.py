@@ -31,7 +31,7 @@ def request_url(latitude: float, longitude: float, start: str, end: str) -> str:
               "daily": ",".join(settings["daily_variables"]), "models": settings["model"],
               "timezone": settings["timezone"], "temperature_unit": "celsius",
               "wind_speed_unit": "kmh", "precipitation_unit": "mm"}
-    return requests.Request("GET", settings["endpoint"], params=params).prepare().url
+    return str(requests.Request("GET", settings["endpoint"], params=params).prepare().url)
 
 
 def fetch(location: dict, start: str, end: str) -> dict:

@@ -5,7 +5,6 @@ import argparse
 import csv
 import gzip
 import json
-import shutil
 import sqlite3
 import sys
 from contextlib import closing

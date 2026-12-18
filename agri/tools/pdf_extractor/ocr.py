@@ -67,7 +67,8 @@ def require_languages(languages: str) -> None:
 
 def _text_and_confidence(data: dict) -> tuple[str, float | None]:
     """Rebuild lines and paragraphs from image_to_data; confidence is weighted by word length."""
-    lines, weighted, characters = {}, 0.0, 0
+    lines: dict[tuple, list[str]] = {}
+    weighted, characters = 0.0, 0
     for i, word in enumerate(data["text"]):
         word = str(word).strip()
         confidence = float(data["conf"][i])

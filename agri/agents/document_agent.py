@@ -32,7 +32,8 @@ def chunk_units(units: list[dict]) -> list[dict]:
     """Split long pages at line boundaries so each LLM call reads (and answers) a short piece."""
     out = []
     for unit in units:
-        lines, part, buffer = unit["text"].splitlines(), 0, []
+        lines, part = unit["text"].splitlines(), 0
+        buffer: list[str] = []
         if len(unit["text"]) <= CHUNK_CHARS:
             out.append(unit)
             continue
@@ -114,7 +115,7 @@ class DocumentAgent(ExtractionAgent):
             entry = config.sources().get(self.ctx.source_id, {})
             languages = config.state_profile()["language"]["ocr_languages"]
             psm = settings["psm"].get(entry.get("ocr_profile") or "prose")
-            expected = {"Marathi": "mr"}.get(entry.get("language"))
+            expected = "mr" if entry.get("language") == "Marathi" else None
             with self.ctx.trace.timed(self.name, "tool", "read_pdf_pages" if media == "pdf" else "read_image",
                                       arguments={"ocr": settings["mode"], "languages": languages, "psm": psm}) as step:
                 if media == "pdf":
@@ -148,7 +149,8 @@ class DocumentAgent(ExtractionAgent):
         chosen.sort(key=lambda u: units.index(u))
         self.ctx.trace.step(self.name, "tool", "select_units", arguments={"limit": self.ctx.max_llm_units},
                             result={"selected": [u["locator"] for u in chosen], "total": len(units)})
-        observations, rejected = [], []
+        observations: list = []
+        rejected: list[dict] = []
         for unit in chosen:
             with self.ctx.trace.timed(self.name, "llm", "llm_extract", decided_by="model",
                                       arguments={"unit": unit["locator"]}) as step:

@@ -15,6 +15,7 @@ import uuid
 from bisect import bisect_left
 from contextlib import closing
 from pathlib import Path
+from typing import Any
 
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from langchain_core.tools import tool
@@ -108,7 +109,7 @@ def ungrounded_numbers(answer: str, evidence: list[str]) -> list[str]:
             continue
         tol = 0.5 * 10 ** -decimals + 1e-9
 
-        def found(numbers):      # numbers is sorted
+        def found(numbers, value=value, tol=tol):      # numbers is sorted
             for scale in SCALES:
                 index = bisect_left(numbers, (value - tol) * scale)
                 if index < len(numbers) and numbers[index] <= (value + tol) * scale:
@@ -176,7 +177,7 @@ def build_tools(db_path, resolver_conn):
                                   "JOIN observations o USING(source_id) GROUP BY 1"):
                 sid = r["source_id"]
 
-                def one(sql):
+                def one(sql, sid=sid):
                     return [x[0] for x in conn.execute(sql, (sid,))]
                 sources[sid] = {
                     "name": r["name"], "rows": r["n"],
@@ -283,7 +284,7 @@ def _best_variables(words: set[str]) -> list[str]:
     if not scored:
         return []
     best = max(scored)[:2]
-    return [n for s, l, n in scored if (s, l) == best]
+    return [name for score, size, name in scored if (score, size) == best]
 
 
 def search_provenance(db_path, resolver, variable, location, period="", crop="", variety="") -> list | str:
@@ -337,7 +338,7 @@ def ask(question: str, *, db_path=None, logs_dir=None, max_steps: int = 12, max_
     run_id = str(uuid.uuid4())
     db.start_run(conn, run_id, f"ask: {question}")
     trace = Trace(conn, run_id, logs_dir)
-    result = {"run_id": run_id, "question": question, "answer": None, "sql": [], "status": "failed",
+    result: dict[str, Any] = {"run_id": run_id, "question": question, "answer": None, "sql": [], "status": "failed",
               "trace_file": str(trace.file)}
     try:
         tools = {t.name: t for t in build_tools(db_path, conn)}

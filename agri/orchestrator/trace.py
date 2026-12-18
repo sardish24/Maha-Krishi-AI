@@ -11,6 +11,7 @@ import json
 import time
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 from .. import config
 from ..storage import db
@@ -48,7 +49,7 @@ class Trace:
     @contextmanager
     def timed(self, agent: str, kind: str, name: str, *, decided_by: str = "rule", arguments=None):
         """Context manager: records duration, result (set holder['result']) and failures."""
-        holder = {"result": {}}
+        holder: dict[str, Any] = {"result": {}}
         started = time.perf_counter()
         try:
             yield holder

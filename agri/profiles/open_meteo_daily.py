@@ -55,7 +55,8 @@ def extract(document: dict, location_name: str | None = None):
     if not times:
         raise ValueError("Open-Meteo response has no daily data")
     location = location_name or document.get("context", {}).get("location") or "missing"
-    units, observations, rejected = [], [], []
+    units, observations = [], []
+    rejected: list[dict] = []
     source_id = document.get("source_id") or __getattr__("SOURCE_ID")
     for i, day in enumerate(times):
         parts = [f"time={day}"] + [f"{name}={daily[name][i]}" for name in VARIABLES if name in daily]

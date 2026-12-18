@@ -47,7 +47,6 @@ def test_unreadable_because_every_page_is_below_the_confidence_floor(tmp_path, i
 
 
 def test_runaway_sql_is_interrupted(built_db, monkeypatch):
-    import threading
 
     from agri.agents import query_agent
     from agri.storage import db

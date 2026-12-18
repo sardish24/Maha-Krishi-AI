@@ -3,3 +3,11 @@ line-length = 120
 
 [lint]
 select = ["E", "F", "W", "B", "I"]
+ignore = ["E501"]     # long lines are inherited from the reference; reflowing would bury real diffs (decision 30)
+
+[lint.per-file-ignores]
+"tests/**" = ["E731", "B018"]     # small fakes are written as lambdas
+# Tier B/C files are report-only in the refinement loop.
+"scripts/make_figures.py" = ["ALL"]
+"training/**" = ["ALL"]
+"eval/adapter_eval.py" = ["ALL"]

@@ -26,12 +26,13 @@ import sys
 import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
+from typing import Any, cast
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import yaml  # noqa: E402
-
+from openpyxl.cell import Cell  # noqa: E402
 from openpyxl.utils import column_index_from_string  # noqa: E402
 
 from agri import config  # noqa: E402
@@ -135,6 +136,13 @@ def trace_back(row: sqlite3.Row) -> bool:
         return False
 
 
+def _match(pattern: str, locator: str) -> re.Match[str]:
+    found = re.match(pattern, locator)
+    if found is None:
+        raise ValueError(f"Malformed locator: {locator}")
+    return found
+
+
 def _value_at_locator(row: sqlite3.Row) -> bool:
     path = ROOT / row["local_path"]
     if not path.exists():
@@ -149,13 +157,14 @@ def _value_at_locator(row: sqlite3.Row) -> bool:
     locator = row["locator"]
     if locator.startswith("xlsx:"):
         import io
+
         import openpyxl
-        sheet, cell = re.match(r"xlsx:(.+)!([A-Z]+\d+)$", locator).groups()
+        sheet, cell = _match(r"xlsx:(.+)!([A-Z]+\d+)$", locator).groups()
         book = openpyxl.load_workbook(io.BytesIO(raw), data_only=True)
-        value = book[sheet][cell].value
+        value = cast(Cell, book[sheet][cell]).value
         return value is not None and normalise_number_token(str(value)) == token
     if locator.startswith("csv:"):
-        number, column = re.match(r"csv:row:(\d+)/column:([A-Z]+)$", locator).groups()
+        number, column = _match(r"csv:row:(\d+)/column:([A-Z]+)$", locator).groups()
         _, rows = read_table({"media_type": "csv", "raw": raw})
         cells, index = rows[int(number) - 1], column_index_from_string(column) - 1
         return index < len(cells) and normalise_number_token(cells[index]) == token
@@ -167,7 +176,7 @@ def _value_at_locator(row: sqlite3.Row) -> bool:
         return normalise_number_token(str(node)) == token
     if locator.startswith("page:"):
         import pymupdf
-        page = int(re.match(r"page:(\d+)", locator)[1])
+        page = int(_match(r"page:(\d+)", locator)[1])
         with pymupdf.open(stream=raw, filetype="pdf") as doc:
             text = doc[page - 1].get_text() + "\n" + (doc[page].get_text() if page < doc.page_count else "")
         return token in number_tokens(text)
@@ -205,7 +214,7 @@ def fault_injection(work: Path) -> list[dict]:
     unsupported.write_bytes(b"\x00\x01\x02\x03" * 16)
     table = work / "synthetic_table.csv"
     table.write_text("District,Area (ha)\nSynthetic,10\n", encoding="utf-8")
-    scenarios = [("missing file", str(work / "no_such_file.pdf"), {}),
+    scenarios: list[tuple[str, str, dict[str, Any]]] = [("missing file", str(work / "no_such_file.pdf"), {}),
                  ("corrupt PDF", str(corrupt), {"use_llm": False}),
                  ("unsupported file type", str(unsupported), {}),
                  ("unknown source id", str(table), {"source_id": "XX99"})]

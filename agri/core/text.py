@@ -4,7 +4,8 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from .indic import TO_ASCII_DIGITS as _DIGITS, normalize
+from .indic import TO_ASCII_DIGITS as _DIGITS
+from .indic import normalize
 
 MISSING = "missing"
 MISSING_TOKENS = {"", "na", "n/a", "n.a.", "null", "none", "missing", "-", "--", "nil"}

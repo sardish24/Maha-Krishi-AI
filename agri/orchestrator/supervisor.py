@@ -13,6 +13,7 @@ import logging
 import time
 import uuid
 from pathlib import Path
+from typing import Any
 
 from .. import config, profiles
 from ..agents.base import AgentContext
@@ -77,7 +78,7 @@ def route_model(document: dict, source_id: str, trace: Trace) -> tuple[str, str]
     local_language = config.state_profile()["prompts"]["local_language_name"]
     handoff_to_document_agent.__doc__ = (f"PDF reports, scanned pages and images, {local_language} documents "
                                          "and HTML pages with text or tables.")
-    handoff_to_document_agent = tool(handoff_to_document_agent)
+    document_tool = tool(handoff_to_document_agent)
 
     @tool
     def handoff_to_tabular_agent(reason: str) -> str:
@@ -89,7 +90,7 @@ def route_model(document: dict, source_id: str, trace: Trace) -> tuple[str, str]
         """JSON API responses (e.g. weather APIs) and IMD daily rainfall reports."""
         return "web_api_agent"
 
-    tools = {t.name: t for t in (handoff_to_document_agent, handoff_to_tabular_agent, handoff_to_web_api_agent)}
+    tools = {t.name: t for t in (document_tool, handoff_to_tabular_agent, handoff_to_web_api_agent)}
     preview = document["raw"][:600].decode("utf-8", "replace") if document["media_type"] in ("json", "csv", "html") else ""
     message = (f"Choose the agent for this input.\nSource: {config.sources().get(source_id, {}).get('name', source_id)}\n"
                f"File: {document['local_path']}\nDetected media type: {document['media_type']}\nPreview: {preview[:400]}")
@@ -116,7 +117,7 @@ def ingest(target: str, *, source_id: str | None = None, db_path=None, logs_dir=
     db.init_db(conn)
     run_id = str(uuid.uuid4())
     db.start_run(conn, run_id, str(target), manual_note)
-    summary = {"run_id": run_id, "input": str(target), "status": "failed", "source_id": None, "agent": None,
+    summary: dict[str, Any] = {"run_id": run_id, "input": str(target), "status": "failed", "source_id": None, "agent": None,
                "method": None, "proposed": 0, "inserted": 0, "duplicates": 0, "rejected": 0,
                "rejections": [], "trace_file": ""}
     try:

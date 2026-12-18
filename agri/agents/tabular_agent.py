@@ -113,15 +113,17 @@ class TabularAgent(ExtractionAgent):
         location_col = _letter_index(mapping.get("location_column"))
         crop_col = _letter_index(mapping.get("crop_column"))
         period_col = _letter_index(mapping.get("period_column"))
-        values = [(v, _letter_index(v.get("column"))) for v in mapping.get("values", [])]
-        values = [(v, i) for v, i in values if i is not None and v.get("variable") in config.variables() and v.get("unit")]
+        values = [(v, i) for v in mapping.get("values", [])
+                  if (i := _letter_index(v.get("column"))) is not None
+                  and v.get("variable") in config.variables() and v.get("unit")]
         if not values:
             raise ValueError("Column mapping produced no usable value columns")
-        units, observations, rejected = [], [], []
+        units, observations = [], []
+        rejected: list[dict] = []
         for number, row in enumerate(rows[header:], header + 1):
             cells = list(row)
 
-            def cell(index):
+            def cell(index, cells=cells):
                 return cells[index] if index is not None and index < len(cells) else None
 
             if not any(isinstance(cell(i), (int, float)) or (isinstance(cell(i), str) and re.search(r"\d", cell(i)))

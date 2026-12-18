@@ -55,10 +55,10 @@ ALIASES = {
     "number": "count", "no.": "count", "nos": "count", "no": "count", "nos.": "count",
     "lakh nos": "lakh", "lakh nos.": "lakh", "lakh no.": "lakh",
     "'000 mt": "1000 t", "'000 t": "1000 t", "000 mt": "1000 t", "thousand tonnes": "1000 t",
-    "'00 mt": "100 t", "mcm": "MCM", "million cubic metres": "MCM",
+    "mcm": "MCM", "million cubic metres": "MCM",
     # Indian number words (lakh = 100,000; hazar = 1,000), English and Gujarati as printed in GJ12
     "lakh tonnes": "lakh t", "lakh tonne": "lakh t", "lakh metric tonnes": "lakh t", "lakh mt": "lakh t",
-    "lakh tons": "lakh t", "thousand tonnes": "1000 t", "thousand tons": "1000 t", "'000 tonnes": "1000 t",
+    "lakh tons": "lakh t", "thousand tons": "1000 t", "'000 tonnes": "1000 t",
     "lakh ha": "lakh ha", "lakh hectare": "lakh ha", "lakh hectares": "lakh ha",
     "thousand ha": "1000 ha", "thousand hectares": "1000 ha", "'000 ha": "1000 ha",
     "લાખ મેટ્રિક ટન": "lakh t", "લાખ મેરિક ટન": "lakh t", "લાખ મેિીક ટન": "lakh t", "લાખ ટન": "lakh t",

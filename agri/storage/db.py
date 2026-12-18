@@ -28,7 +28,7 @@ def bounding_box() -> tuple[float, float, float, float]:
 
 def schema_sql() -> str:
     script = SCHEMA.read_text(encoding="utf-8")
-    for token, value in zip(("@LAT_MIN@", "@LAT_MAX@", "@LON_MIN@", "@LON_MAX@"), bounding_box()):
+    for token, value in zip(("@LAT_MIN@", "@LAT_MAX@", "@LON_MIN@", "@LON_MAX@"), bounding_box(), strict=True):
         script = script.replace(token, repr(float(value)))
     return script
 
