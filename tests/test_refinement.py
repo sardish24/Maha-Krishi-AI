@@ -214,3 +214,14 @@ def test_screen_dpi_metadata_does_not_upscale_large_text(dpi):
     for left in range(100, 1800, 120):
         page[300:360, left:left + 40] = 0
     assert scale_factor(page, dpi) == 1.0 and scale_factor(page, 150) == 2.0
+
+
+def test_grounding_is_fast_for_many_ungrounded_numbers():
+    import time
+
+    from agri.agents.query_agent import ungrounded_numbers
+    answer = " ".join(str(10**6 + i * 7919) for i in range(60))
+    evidence = [" ".join(str(i * 13 + 200) for i in range(400))]
+    started = time.perf_counter()
+    assert len(ungrounded_numbers(answer, evidence)) == 60
+    assert time.perf_counter() - started < 3

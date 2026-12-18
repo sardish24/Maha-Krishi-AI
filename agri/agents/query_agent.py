@@ -12,6 +12,7 @@ import re
 import sqlite3
 import time
 import uuid
+from bisect import bisect_left
 from contextlib import closing
 from pathlib import Path
 
@@ -78,6 +79,19 @@ def _numbers(text: str) -> list[tuple[float, int]]:
     return found
 
 
+def _derived(values: list[float]) -> list[float]:
+    """Differences, percentage changes and ratios of every pair, sorted."""
+    out = []
+    for i, a in enumerate(values):
+        for b in values[i + 1:]:
+            out.append(b - a)
+            if a:
+                out.append(100 * (b - a) / a)
+            if b:
+                out += (100 * (b - a) / b, 100 * a / b)
+    return sorted(out)
+
+
 def ungrounded_numbers(answer: str, evidence: list[str]) -> list[str]:
     """Numbers in the answer that cannot be traced to a tool result.
 
@@ -87,20 +101,24 @@ def ungrounded_numbers(answer: str, evidence: list[str]) -> list[str]:
     # clean() maps Devanagari digits to ASCII so a Marathi answer is checked like an English one.
     answer, evidence = clean(answer), [clean(text) for text in evidence]
     values = sorted({v for text in evidence for v, _ in _numbers(text)})
-    pairs = values[:400]
+    derived: list[float] = []
     missing = []
     for value, decimals in _numbers(answer):
         if decimals == 0 and (value <= 100 or 1900 <= value <= 2100):
             continue
         tol = 0.5 * 10 ** -decimals + 1e-9
 
-        def close(x):
-            return any(abs(value * scale - x) <= tol * scale for scale in SCALES)
+        def found(numbers):      # numbers is sorted
+            for scale in SCALES:
+                index = bisect_left(numbers, (value - tol) * scale)
+                if index < len(numbers) and numbers[index] <= (value + tol) * scale:
+                    return True
+            return False
 
-        if any(close(x) for x in values):
+        if found(values):
             continue
-        if any(close(b - a) or (a and close(100 * (b - a) / a)) or (b and close(100 * (b - a) / b)) or (b and close(100 * a / b))
-               for i, a in enumerate(pairs) for b in pairs[i + 1:]):
+        derived = derived or _derived(values[:400])
+        if found(derived):
             continue
         missing.append(f"{value:,.{decimals}f}")
     return missing
