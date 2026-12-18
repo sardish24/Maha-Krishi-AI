@@ -81,7 +81,7 @@ Severity is the reviewer's judgement, not a tool's label.
 Stage 5a stopped after iteration 3: it found no new Critical or High finding.
 
 Stage 5b (independent verification, from iteration 4): the code was re-read from scratch and every 5a fix
-re-checked against its test and by probing; none was found wrong. The 5a test for byte-order-mark JSON only
+re-checked by reading the code and its test, the riskiest also by probing; none was found wrong. The 5a test for byte-order-mark JSON only
 checked type detection; the full Open-Meteo path was probed and works. All 22 unclosed SQLite connections
 reported by the test run are opened by test code, not by application paths.
 

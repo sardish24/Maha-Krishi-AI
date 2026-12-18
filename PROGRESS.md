@@ -1,7 +1,7 @@
 # Progress
 
 ## Current phase
-Phase 5 (Refinement loop), stage 5a: complete, waiting at the gate. 3 iterations.
+Phase 5 (Refinement loop), stage 5b (independent verification): in progress. Iteration 4 done.
 
 ## Done
 - Phase 0: reference cloned to `../reference/AI-Agriculture-Gujarat/` (commit `fdde3e7`, still clean); repo initialized.
@@ -17,6 +17,8 @@ Phase 5 (Refinement loop), stage 5a: complete, waiting at the gate. 3 iterations
 
 - Phase 5 stage 5a: 32 findings fixed (4 High, 28 Medium, 0 Critical); iteration 3 found no new Critical/High.
   `docs/refinement_ledger.md`, `docs/03_pending_data_work.md`. Decisions 30-36.
+- Phase 5 stage 5b, iteration 4: code re-read from scratch, 5a fixes re-checked (none wrong); 3 new Medium
+  fixed (database path with '#'/'%', long digit runs, manifest byte-order mark), 1 Low fixed, 7 Low logged.
 
 ## Not verified
 - Real OCR recognition (Marathi or English): Tesseract is not installed.
@@ -25,7 +27,7 @@ Phase 5 (Refinement loop), stage 5a: complete, waiting at the gate. 3 iterations
 - Marathi UI strings (`agri/i18n/mr.yaml`) are marked VERIFY(language).
 
 ## Next
-Phase 5 stage 5b: independent verification.
+Stage 5b iteration 5. Stop after two consecutive iterations with no new Critical/High/Medium (cap: iteration 8).
 
 ## Open questions (for the user)
 - Approval to download Tesseract 5 + `mar`, `eng`, `hin`, `osd`, Noto Sans Devanagari and `qwen2.5:7b` (not given yet).
