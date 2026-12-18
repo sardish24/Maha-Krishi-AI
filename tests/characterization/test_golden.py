@@ -75,7 +75,7 @@ def current() -> dict:
         "language": {s: [_rounded(language.detect(s)), indic.fix_danda(s), indic.strip_zero_width(s),
                          {lang: round(indic.text_layer_quality(s, lang), 4) for lang in ("mr", "en")}] for s in TEXTS},
         "media": {f"{n}:{b!r}": media_type_of(n, b) for n in NAMES for b in BLOBS},
-        "urls": {u: [is_url(u), _safe_name(u)] for u in URLS},
+        "urls": {u: [is_url(u), _safe_name(u.replace("\\", "/"))] for u in URLS},   # same result on every OS
         "unit_written": [outcome(_unit_written, u, t) for u, t in [("t", "Statistic"), ("t", "12 t."), ("", "x"),
                          ("kg/ha", "Yield (KG/HA)"), ("टन", "१२ टनांचे"), ("हेक्टर", "१२ हेक्टर")]],
         "parse_llm": [_parse(s) for s in ['{"observations":[{"a":1},2]}', 'x {"observations": []} y', "[1]", "{bad}",
