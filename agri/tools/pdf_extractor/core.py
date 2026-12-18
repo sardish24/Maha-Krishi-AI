@@ -54,12 +54,20 @@ def _ocr_image(image, languages: str, psm: int | None, source_dpi: float | None)
     return _clean(normalize(text)), confidence
 
 
+MAX_RENDER_PIXELS = 89_000_000     # about A1 at 300 dpi; Pillow warns above this size
+
+
 def _render(doc, page_number: int):
-    """Render one PDF page to a PIL image at the configured DPI (never re-opens the file)."""
+    """Render one PDF page -> (PIL image, dpi used): the configured DPI, lower for oversized pages."""
     from PIL import Image
 
-    pix = doc[page_number - 1].get_pixmap(dpi=_ocr_settings()["dpi"])
-    return Image.open(io.BytesIO(pix.tobytes("png")))
+    page = doc[page_number - 1]
+    dpi = _ocr_settings()["dpi"]
+    pixels = page.rect.width * page.rect.height * (dpi / 72) ** 2
+    if pixels > MAX_RENDER_PIXELS:
+        dpi = max(1, int(dpi * (MAX_RENDER_PIXELS / pixels) ** 0.5))
+    pix = page.get_pixmap(dpi=dpi)
+    return Image.open(io.BytesIO(pix.tobytes("png"))), dpi
 
 
 def read_pages(pdf_bytes: bytes, *, pages: set[int] | None = None, ocr: str = "auto",
@@ -99,7 +107,8 @@ def read_pages(pdf_bytes: bytes, *, pages: set[int] | None = None, ocr: str = "a
                 warnings.append("text layer looks garbled")
             if ocr == "always" or (ocr == "auto" and (len(text) < 20 or garbled)):
                 try:
-                    text, confidence = _ocr_image(_render(doc, number), languages, psm, _ocr_settings()["dpi"])
+                    image, dpi = _render(doc, number)
+                    text, confidence = _ocr_image(image, languages, psm, dpi)
                     method = "tesseract"
                 except Exception as exc:
                     warnings.append(f"OCR unavailable: {exc}")
@@ -139,7 +148,7 @@ def ocr_page(pdf_bytes: bytes, page_number: int, languages: str | None = None) -
     import pymupdf
 
     with pymupdf.open(stream=pdf_bytes, filetype="pdf") as doc:
-        image = _render(doc, page_number)
+        image, _ = _render(doc, page_number)
         return _ocr_image(image, _default_languages(languages), None, _ocr_settings()["dpi"])[0]
 
 

@@ -347,3 +347,14 @@ def test_weather_response_without_coordinates_has_a_missing_location(built_db):
     name = agent.locate_request({"uri": "", "raw": b'{"latitude": null, "longitude": null}'})
     conn.close()
     assert name == "missing"
+
+
+def test_huge_pdf_page_is_rendered_at_a_lower_resolution(monkeypatch):
+    import pymupdf
+    from agri.tools.pdf_extractor import core
+    monkeypatch.setattr(core, "MAX_RENDER_PIXELS", 1_000_000, raising=False)
+    doc = pymupdf.open()
+    doc.new_page(width=2000, height=1000)
+    image, dpi = core._render(doc, 1)
+    doc.close()
+    assert image.width * image.height <= 1_010_000 and dpi < 300
