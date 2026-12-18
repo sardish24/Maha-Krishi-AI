@@ -1,7 +1,7 @@
 # Progress
 
 ## Current phase
-Phase 5 (Refinement loop), stage 5b (independent verification): in progress. Iterations 4-6 done.
+Phase 5 (Refinement loop): complete after 7 iterations (5a: 1-3, 5b: 4-7), waiting at the gate.
 
 ## Done
 - Phase 0: reference cloned to `../reference/AI-Agriculture-Gujarat/` (commit `fdde3e7`, still clean); repo initialized.
@@ -22,6 +22,8 @@ Phase 5 (Refinement loop), stage 5b (independent verification): in progress. Ite
 - Iteration 5: 1 High fixed (OCR on Windows with a tessdata folder containing a space), 3 Medium fixed
   (Sauvola memory halved, footnoted table serials, unit-check time 26.6 s -> 0.2 s), 4 Low logged.
 - Iteration 6: no new Critical/High/Medium (5 Low; design item D-6 added).
+- Iteration 7: no new Critical/High/Medium (2 Low fixed: dev tool pins, relative tessdata path; 3 Low logged).
+  Stopping rule met. Final: 248 passed, 2 skipped, 98% branch coverage; ruff and mypy clean. Decisions 37-40.
 
 ## Not verified
 - Real OCR recognition (Marathi or English): Tesseract is not installed.
@@ -30,7 +32,7 @@ Phase 5 (Refinement loop), stage 5b (independent verification): in progress. Ite
 - Marathi UI strings (`agri/i18n/mr.yaml`) are marked VERIFY(language).
 
 ## Next
-Stage 5b iteration 7 (iteration 6 was clean; one more clean iteration stops the loop). Stop after two consecutive iterations with no new Critical/High/Medium (cap: iteration 8).
+Phase 6: Final report and handoff.
 
 ## Open questions (for the user)
 - Approval to download Tesseract 5 + `mar`, `eng`, `hin`, `osd`, Noto Sans Devanagari and `qwen2.5:7b` (not given yet).
@@ -38,4 +40,4 @@ Stage 5b iteration 7 (iteration 6 was clean; one more clean iteration stops the 
 - No Maharashtra sources yet. The user reads Marathi and will check the Marathi strings when sources arrive.
 
 ## Current git commit
-See `git log -1` (stage 5a); Phase 4 is tag `baseline`.
+See `git log -1` (end of Phase 5); Phase 4 is tag `baseline`.

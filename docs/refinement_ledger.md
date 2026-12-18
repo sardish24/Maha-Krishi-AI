@@ -81,6 +81,20 @@ Severity is the reviewer's judgement, not a tool's label.
 | L74 | 6 | agri/cli.py:_backup | robustness | Low | An unwritable backups folder gives a traceback in backup / build --force (nothing is lost) | - | open |
 | L75 | 6 | configs/state_profile/maharashtra.yaml:51 | data | Low | Marathi unit abbreviations 'हे.' and 'मे. टन' are not in unit_aliases | - | pending (language review) |
 | L76 | 6 | agri/storage/db.py:insert_observations | design | Low | A later edition that revises a value has the same natural key: the first stored value is kept and the revision is only counted as a duplicate | - | pending (D-6) |
+| L77 | 7 | requirements-dev.txt | maintainability | Low | Development tools were unpinned: a new ruff/mypy adds rules and breaks before/after comparability | d231b8d | fixed |
+| L78 | 7 | agri/tools/pdf_extractor/ocr.py:36 | bug | Low | A relative ocr.tessdata_dir was resolved against the current folder, not the project folder as settings.yaml states | 503ea87 | fixed |
+| L79 | 7 | agri (74 functions) | maintainability | Low | 74 public functions have no docstring (mostly cmd_* handlers and one-line helpers) | - | open |
+| L80 | 7 | agri/cli.py:cmd_weather | robustness | Low | An invalid date range is reported once per district for `--location all` | - | open |
+| L81 | 7 | agri/agents/tabular_agent.py:read_table | data | Low | Formula cells saved without cached values (non-Excel tools) read as empty; such rows are skipped | - | open |
+
+## Summary
+
+| severity | found | fixed | open / pending / report-only |
+|---|---|---|---|
+| Critical | 0 | 0 | 0 |
+| High | 5 | 5 | 0 |
+| Medium | 39 | 34 | 5 |
+| Low | 37 | 4 | 33 |
 
 ## Iterations
 
@@ -92,6 +106,7 @@ Severity is the reviewer's judgement, not a tool's label.
 | 4 | 0 | 0 | 3 |
 | 5 | 0 | 1 | 3 |
 | 6 | 0 | 0 | 0 |
+| 7 | 0 | 0 | 0 |
 
 Stage 5a stopped after iteration 3: it found no new Critical or High finding.
 
@@ -104,6 +119,11 @@ Iteration 5 lenses: Windows/locale behaviour, external calls, memory and time pr
 Iteration 6 lenses: message catalogue consistency (59 keys, every placeholder, both languages), value-level checks
 of Marathi/English/digit inputs (periods, seasons, units, numbers, language ID, validation), a regression read of
 the whole Phase 5 diff, unwritable output folders. No new Critical/High/Medium.
+Iteration 7 lenses: provenance of spreadsheet cell addresses (sheets not starting at A1), external-input safety,
+reproducible setup and docstrings, configuration paths. No new Critical/High/Medium.
+
+Phase 5 stopped after iteration 7 (cap 8): iterations 6 and 7 found no new Critical, High or Medium finding;
+tests, ruff and mypy are green; every Tier A module was read in iteration 4 and by lens in iterations 5-7.
 
 ## Notes
 

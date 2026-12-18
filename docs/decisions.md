@@ -38,3 +38,7 @@
 | 34 | 5 | Model-written SQL is interrupted after 10 seconds. | An endless recursive query is otherwise unstoppable. |
 | 35 | 5 | restore and export build a temporary file and replace the old one only after verification. | A failure must not destroy the only good copy. |
 | 36 | 5 | Added `cryptography` to requirements. | pypdf needs it for AES-encrypted government PDFs. |
+| 37 | 5 | The tessdata folder reaches Tesseract as TESSDATA_PREFIX, not as `--tessdata-dir`. | pytesseract keeps quotes on Windows, so a folder with a space broke recognition. |
+| 38 | 5 | A performance change must give bit-identical output (checked by a test) or it is not taken. | No OCR accuracy measurement is possible without Tesseract and real scans. |
+| 39 | 5 | Stage 5b stopped after iteration 7: iterations 6 and 7 found no new Critical/High/Medium. | Stopping rule of the brief; cap was 8. |
+| 40 | 5 | Development tools pinned in requirements-dev.txt. | Before/after lint and type counts must be comparable. |
