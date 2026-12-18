@@ -144,3 +144,9 @@ def test_danda_repair_keeps_roman_numeral_and_letter_labels():
     from agri.core.indic import fix_danda
     assert fix_danda("तक्ता I") == "तक्ता I" and fix_danda("वर्ग l आणि") == "वर्ग l आणि"
     assert fix_danda("वाढले आहे| पुढे") == "वाढले आहे। पुढे" and fix_danda("आहे |") == "आहे।" and fix_danda("आहेI") == "आहे।"
+
+
+def test_unit_inside_a_word_after_a_vowel_sign_does_not_count():
+    from agri.core.observation import _unit_written
+    assert not _unit_written("टन", "कीटनाशक १२५")
+    assert _unit_written("टन", "१२५ टन") and _unit_written("टन", "उत्पादन।टन") and _unit_written("टन", "१२ टनांचे")

@@ -79,7 +79,9 @@ def _unit_written(unit: str, text: str) -> bool:
     unit = clean(unit).casefold().rstrip(".")
     if not unit:
         return False
-    return re.search(rf"(?<![\w]){re.escape(unit)}(?![\w])", clean(text).casefold()) is not None
+    # Vowel signs and virama are not \w, so a preceding one must be excluded explicitly (danda and digits may precede).
+    # Suffixes after the unit stay allowed: Marathi attaches case endings ('टनांचे').
+    return re.search(rf"(?<![\w\u0900-\u0963\u0971-\u097f]){re.escape(unit)}(?![\w])", clean(text).casefold()) is not None
 
 
 def validate(obs: Observation, unit_text: str | None, document_text: str | None = None) -> Observation:
