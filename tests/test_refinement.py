@@ -262,3 +262,10 @@ def test_restore_keeps_the_database_when_the_dump_is_bad(built_db, tmp_path, cap
     assert cli.main(["--db", str(target), "restore", "--force", "--dump", str(dump)]) == 1
     assert target.read_bytes() == before and sorted(p.name for p in tmp_path.glob("live*")) == ["live.sqlite"]
     assert "not restored" in capsys.readouterr().out
+
+
+def test_backups_in_the_same_second_are_kept(built_db, tmp_path, monkeypatch):
+    from agri import cli
+    monkeypatch.setenv("AGRI_SANDBOX", str(tmp_path))
+    names = {cli._backup(built_db["db"]).name for _ in range(3)}
+    assert len(names) == 3

@@ -264,7 +264,11 @@ def _print_setup() -> None:
 def _backup(path: Path) -> Path:
     folder = config.path("backups")
     folder.mkdir(parents=True, exist_ok=True)
-    target = folder / f"{path.stem}_{datetime.now():%Y%m%d_%H%M%S}.sqlite"
+    stem = f"{path.stem}_{datetime.now():%Y%m%d_%H%M%S}"
+    target, number = folder / f"{stem}.sqlite", 1
+    while target.exists():
+        number += 1
+        target = folder / f"{stem}_{number}.sqlite"
     source, copy = sqlite3.connect(path), sqlite3.connect(target)
     try:
         source.backup(copy)
