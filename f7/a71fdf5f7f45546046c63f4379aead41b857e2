@@ -1,0 +1,21 @@
+agri/tools/fetcher/core.py
+  s_8a85d10f3f58e9::t_1567c74b355eab 75-76
+tests/test_refinement.py
+  s_8a85d10f3f58e9::t_6d2b283e8eb596 361-366
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f7a71fdf5f7f45546046c63f4379aead41b857e2",
+  "prompts": {},
+  "sessions": {
+    "s_8a85d10f3f58e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03a064c2-21e5-4cb1-8a22-93b087a9cfee",
+        "model": "unknown"
+      },
+      "human_author": "Kaizer-sardish <f20240563@pilani.bits-pilani.ac.in>"
+    }
+  }
+}
