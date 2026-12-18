@@ -123,6 +123,10 @@ def cmd_build(args):
     from .orchestrator.supervisor import ingest
     from .tools.fetcher.core import read_manifest
     target = Path(args.db) if args.db else config.path("database")
+    rows = [r for r in read_manifest() if r["role"] == "corpus"]
+    if not rows:
+        print(t("nothing_to_build"))
+        return 1
     if target.exists():
         if not args.force:
             print(t("db_exists_rebuild", path=target))
@@ -130,7 +134,6 @@ def cmd_build(args):
         backup = _backup(target)
         print(t("backup", path=backup))
         target.unlink()
-    rows = [r for r in read_manifest() if r["role"] == "corpus"]
     order = {sid: i for i, sid in enumerate(config.state_profile()["source_roles"]["build_order"])}
     rows.sort(key=lambda r: (order.get(r["source_id"], len(order)), r["local_path"]))
     failed = skipped = 0
@@ -279,6 +282,8 @@ def _backup(path: Path) -> Path:
 
 
 def cmd_backup(args):
+    if _missing_database(args):
+        return 1
     print(t("backup_written", path=_backup(Path(args.db) if args.db else config.path("database"))))
     return 0
 
@@ -290,6 +295,8 @@ def _dump_path() -> Path:
 
 def cmd_export(args):
     """Write the compressed SQL dump (db/dump/agriculture.sql.gz) and verify it restores."""
+    if _missing_database(args):
+        return 1
     source = Path(args.db) if args.db else config.path("database")
     conn = sqlite3.connect(source)
     dump = "\n".join(conn.iterdump()) + "\n"

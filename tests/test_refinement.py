@@ -269,3 +269,21 @@ def test_backups_in_the_same_second_are_kept(built_db, tmp_path, monkeypatch):
     monkeypatch.setenv("AGRI_SANDBOX", str(tmp_path))
     names = {cli._backup(built_db["db"]).name for _ in range(3)}
     assert len(names) == 3
+
+
+@pytest.mark.parametrize("command", ["backup", "export"])
+def test_commands_refuse_a_missing_database(command, tmp_path, capsys, monkeypatch):
+    from agri import cli
+    monkeypatch.setenv("AGRI_SANDBOX", str(tmp_path))
+    assert cli.main(["--db", str(tmp_path / "typo.sqlite"), command]) == 1
+    assert not list(tmp_path.rglob("*.sqlite")) and not list(tmp_path.rglob("*.gz"))
+
+
+def test_forced_build_with_nothing_to_rebuild_from_keeps_the_database(built_db, tmp_path, capsys, monkeypatch):
+    from agri import cli
+    monkeypatch.setenv("AGRI_SANDBOX", str(tmp_path))
+    target = tmp_path / "live.sqlite"
+    shutil.copy(built_db["db"], target)
+    before = target.read_bytes()
+    assert cli.main(["--db", str(target), "build", "--force"]) == 1
+    assert target.read_bytes() == before and "manifest" in capsys.readouterr().out
