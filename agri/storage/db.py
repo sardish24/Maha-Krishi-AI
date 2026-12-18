@@ -9,6 +9,7 @@ import math
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import quote
 
 from .. import config
 from ..core.observation import Observation
@@ -50,7 +51,8 @@ def haversine_km(lat1, lon1, lat2, lon2):
 def connect(db_path: str | Path | None = None, *, read_only: bool = False) -> sqlite3.Connection:
     path = Path(db_path) if db_path else config.path("database")
     if read_only:
-        conn = sqlite3.connect(f"file:{path.resolve().as_posix()}?mode=ro", uri=True)
+        # Percent-encode: in a URI, '#' starts a fragment and '%' an escape, which would open another file.
+        conn = sqlite3.connect(f"file:{quote(path.resolve().as_posix(), safe='/:')}?mode=ro", uri=True)
     else:
         path.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(path)

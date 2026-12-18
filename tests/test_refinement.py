@@ -395,3 +395,16 @@ def test_failed_export_keeps_the_previous_dump(built_db, tmp_path, capsys, monke
     assert cli.main(["--db", str(built_db["db"]), "export"]) == 1
     assert dump.read_bytes() == before and list(dump.parent.iterdir()) == [dump]
     assert "not exported" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("folder", ["data #2", "a%20b", "50% done"])
+def test_read_only_database_in_an_unusual_folder(tmp_path, folder):
+    from agri.storage import db
+    path = tmp_path / folder / "x.sqlite"
+    path.parent.mkdir()
+    conn = sqlite3.connect(path)
+    conn.execute("CREATE TABLE marker (a)")
+    conn.close()
+    conn = db.connect(path, read_only=True)
+    assert conn.execute("SELECT COUNT(*) FROM marker").fetchone()[0] == 0
+    conn.close()
