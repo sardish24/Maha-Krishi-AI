@@ -119,12 +119,21 @@ def deskew(gray: np.ndarray) -> np.ndarray:
 def sauvola(gray: np.ndarray, window: int = 41, k: float = 0.2) -> np.ndarray:
     """Adaptive threshold that copes with uneven lighting on scans."""
     window = max(3, window | 1)
-    values = gray.astype(np.float64)
-    mean = cv2.boxFilter(values, -1, (window, window), borderType=cv2.BORDER_REPLICATE)
-    squares = cv2.boxFilter(values * values, -1, (window, window), borderType=cv2.BORDER_REPLICATE)
-    std = np.sqrt(np.clip(squares - mean * mean, 0, None))
-    threshold = mean * (1 + k * (std / 128 - 1))
-    return np.where(values > threshold, 255, 0).astype(np.uint8)
+    size, border = (window, window), cv2.BORDER_REPLICATE
+    gray = gray if gray.dtype == np.uint8 else gray.astype(np.float64)
+    # Local mean and mean of squares straight from the 8-bit image, then in place: same result as the
+    # float64 formula mean * (1 + k * (std / 128 - 1)) with about half the memory (large-format scans).
+    mean = np.asarray(cv2.boxFilter(gray, cv2.CV_64F, size, borderType=border), dtype=np.float64)
+    threshold = np.asarray(cv2.sqrBoxFilter(gray, cv2.CV_64F, size, borderType=border), dtype=np.float64)
+    threshold -= mean * mean
+    np.clip(threshold, 0, None, out=threshold)
+    np.sqrt(threshold, out=threshold)           # local standard deviation
+    threshold /= 128
+    threshold -= 1
+    threshold *= k
+    threshold += 1
+    threshold *= mean
+    return np.where(gray > threshold, 255, 0).astype(np.uint8)
 
 
 def otsu(gray: np.ndarray) -> np.ndarray:

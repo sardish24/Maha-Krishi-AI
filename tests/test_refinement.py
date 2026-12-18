@@ -437,3 +437,27 @@ def test_export_verification_failure_is_reported(built_db, tmp_path, capsys, mon
     monkeypatch.setattr(cli.gzip, "decompress", lambda data: b"CREATE TABLE observations (a);")
     assert cli.main(["--db", str(built_db["db"]), "export"]) == 1
     assert not cli._dump_path().exists() and "not exported" in capsys.readouterr().out
+
+
+def test_sauvola_matches_the_float64_formula():
+    import cv2
+    import numpy as np
+
+    from agri.tools.pdf_extractor.preprocess import sauvola
+
+    def reference(gray, window, k):
+        values = gray.astype(np.float64)
+        mean = cv2.boxFilter(values, -1, (window, window), borderType=cv2.BORDER_REPLICATE)
+        squares = cv2.boxFilter(values * values, -1, (window, window), borderType=cv2.BORDER_REPLICATE)
+        std = np.sqrt(np.clip(squares - mean * mean, 0, None))
+        return np.where(values > mean * (1 + k * (std / 128 - 1)), 255, 0).astype(np.uint8)
+
+    rng = np.random.default_rng(1)
+    text = np.full((400, 300), 230, np.uint8)
+    text[30:370:40, 20:280:3] = 25
+    images = [rng.integers(0, 256, (300, 200), dtype=np.uint8), np.tile(np.linspace(0, 255, 201).astype(np.uint8), (90, 1)),
+              np.full((50, 50), 200, np.uint8), np.clip(text + rng.integers(0, 20, text.shape), 0, 255).astype(np.uint8),
+              rng.random((60, 60)) * 255]
+    for gray in images:
+        for window, k in ((41, 0.2), (3, 0.5), (15, 0.1)):
+            assert np.array_equal(sauvola(gray, window, k), reference(gray, window, k))
