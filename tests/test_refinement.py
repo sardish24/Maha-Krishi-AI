@@ -297,3 +297,12 @@ def test_marathi_place_words_are_ignored_when_resolving(built_db, raw):
     found = LocationResolver(conn).resolve(raw)
     conn.close()
     assert found == {"location_id": "D9001", "match": "alias_stripped"}
+
+
+def test_weather_with_no_coordinates_says_so(tmp_path, capsys, monkeypatch):
+    from agri import cli, config
+    original = config.reference_path
+    monkeypatch.setattr(config, "reference_path", lambda key: tmp_path / "absent" if key == "coordinates" else original(key))
+    code = cli.main(["--db", str(tmp_path / "w.sqlite"), "weather", "--location", "all",
+                     "--start", "2024-07-01", "--end", "2024-07-02"])
+    assert code == 1 and "coordinates" in capsys.readouterr().out

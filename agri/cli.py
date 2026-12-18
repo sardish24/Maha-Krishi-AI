@@ -87,6 +87,10 @@ def cmd_weather(args):
         rows = conn.execute("SELECT name, latitude, longitude FROM locations WHERE location_id=?",
                             (found["location_id"],)).fetchall()
     conn.close()
+    rows = [r for r in rows if r["latitude"] is not None]
+    if not rows:
+        print(t("no_coordinates", location=args.location))
+        return 1
     failures = 0
     for row in rows:
         try:
