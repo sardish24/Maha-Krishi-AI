@@ -1,0 +1,33 @@
+PROGRESS.md
+  s_8a85d10f3f58e9::t_897e7bbc118df2 4,27-28,37,40-41,45
+README.md
+  s_8a85d10f3f58e9::t_cb2db15789ebe7 16
+data/sources/maharashtra_sources.yaml
+  s_8a85d10f3f58e9::t_754fda5dabc853 1-24
+docs/03_pending_data_work.md
+  s_8a85d10f3f58e9::t_8b086d90c8036e 3-118
+docs/04_final_report.md
+  s_8a85d10f3f58e9::t_c2a3f74a5fd3bf 1-117
+docs/USER_MANUAL.md
+  s_8a85d10f3f58e9::t_e3ce37cfd7ad8e 51,55-56,65,98-99
+docs/decisions.md
+  s_8a85d10f3f58e9::t_4e766b8d2cbb5f 45
+docs/refinement_ledger.md
+  s_8a85d10f3f58e9::t_1af98e891be133 89,97,129-130
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cb9df68702d9341de90b959d913adfafb680a161",
+  "prompts": {},
+  "sessions": {
+    "s_8a85d10f3f58e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03a064c2-21e5-4cb1-8a22-93b087a9cfee",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Kaizer-sardish <f20240563@pilani.bits-pilani.ac.in>"
+    }
+  }
+}
