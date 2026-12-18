@@ -1,0 +1,25 @@
+agri/tools/location_resolver/core.py
+  s_8a85d10f3f58e9::t_1afe0687d731f9 13,19-25,41
+configs/state_profile/maharashtra.yaml
+  s_8a85d10f3f58e9::t_c808225e9c4b66 50
+tests/fixtures/synthetic_state_profile.yaml
+  s_8a85d10f3f58e9::t_de0e960adcc5e4 35
+tests/test_refinement.py
+  s_8a85d10f3f58e9::t_f38fcbbf6f9993 290-299
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "eebd1bd527a81fd843191580f6ee2617015dae64",
+  "prompts": {},
+  "sessions": {
+    "s_8a85d10f3f58e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03a064c2-21e5-4cb1-8a22-93b087a9cfee",
+        "model": "unknown"
+      },
+      "human_author": "Kaizer-sardish <f20240563@pilani.bits-pilani.ac.in>"
+    }
+  }
+}
