@@ -1,0 +1,31 @@
+docs/01_gujarat_audit.md
+  s_8a85d10f3f58e9::t_f78f3cab42fe03 1-397
+CLAUDE.md
+  s_8a85d10f3f58e9::t_9cd85bda58248a 45-48,50-60
+PROGRESS.md
+  s_8a85d10f3f58e9::t_44d0e9ef637645 4,7-10,13-14,16-21,24
+docs/audit/coupling_hits_all.tsv
+  s_8a85d10f3f58e9::t_5ec92080fbaa23 1-12888
+docs/audit/coupling_hits_code.txt
+  s_8a85d10f3f58e9::t_a580ed41010c6d 1-461
+docs/audit/coupling_scan.py
+  s_8a85d10f3f58e9::t_b4a7895278430f 1-96
+docs/decisions.md
+  s_8a85d10f3f58e9::t_67e58bc8c8319a 7-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "63dabdd71a4c45c1feaa7a8e8f7533c758a8d42a",
+  "prompts": {},
+  "sessions": {
+    "s_8a85d10f3f58e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03a064c2-21e5-4cb1-8a22-93b087a9cfee",
+        "model": "unknown"
+      },
+      "human_author": "Kaizer-sardish <f20240563@pilani.bits-pilani.ac.in>"
+    }
+  }
+}
