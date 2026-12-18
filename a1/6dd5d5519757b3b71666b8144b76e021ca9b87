@@ -1,0 +1,23 @@
+tests/test_devanagari.py
+  s_8a85d10f3f58e9::t_6bee54737f7cbb 107
+tests/test_refinement.py
+  s_8a85d10f3f58e9::t_1e3680fb96811f 206-216
+agri/tools/pdf_extractor/preprocess.py
+  s_8a85d10f3f58e9::t_81573ca7f421cf 13,58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a16dd5d5519757b3b71666b8144b76e021ca9b87",
+  "prompts": {},
+  "sessions": {
+    "s_8a85d10f3f58e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03a064c2-21e5-4cb1-8a22-93b087a9cfee",
+        "model": "unknown"
+      },
+      "human_author": "Kaizer-sardish <f20240563@pilani.bits-pilani.ac.in>"
+    }
+  }
+}
