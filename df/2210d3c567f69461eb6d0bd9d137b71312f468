@@ -1,0 +1,32 @@
+tests/characterization/test_tools_and_storage.py
+  s_8a85d10f3f58e9::t_4b369502fa9fba 1-436
+tests/characterization/test_harness_and_hf.py
+  s_8a85d10f3f58e9::t_50ae0c949a78b7 1-110
+tests/characterization/test_ocr_path.py
+  s_8a85d10f3f58e9::t_4b369502fa9fba 1-224
+tests/characterization/test_golden.py
+  s_8a85d10f3f58e9::t_8302ea59c33a00 1-128
+tests/characterization/test_agents_and_cli.py
+  s_8a85d10f3f58e9::t_9ad283c658cb3a 1-400
+tests/conftest.py
+  s_8a85d10f3f58e9::t_8302ea59c33a00 62,67-72
+tests/characterization/golden/pure.json
+  s_8a85d10f3f58e9::t_b7d952e47c4544 1-206,208-309,311-1103
+  s_8a85d10f3f58e9::t_8302ea59c33a00 207,310
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "df2210d3c567f69461eb6d0bd9d137b71312f468",
+  "prompts": {},
+  "sessions": {
+    "s_8a85d10f3f58e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03a064c2-21e5-4cb1-8a22-93b087a9cfee",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Kaizer-sardish <f20240563@pilani.bits-pilani.ac.in>"
+    }
+  }
+}
