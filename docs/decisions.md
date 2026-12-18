@@ -27,3 +27,7 @@
 | 23 | 3 | Tests use an invented state profile (`tests/fixtures/synthetic_state_profile.yaml`), not Maharashtra. | No real district data is available, and a third state exposes leftover coupling. |
 | 24 | 3 | Reference tests that need the Gujarat corpus (weather replay, IMD parser, district tables, sample queries) were not ported. | TODO(data): re-create them when Maharashtra sources exist. |
 | 25 | 3 | matplotlib 3.11.2 ships libraqm and shapes Devanagari with Nirmala UI (V16 closed). | Checked by viewing a rendered image. |
+| 26 | 4 | Characterization tests lock current behaviour, including known bugs; each such test says so. | Phase 5 changes behaviour only deliberately, with the test updated in the same commit. |
+| 27 | 4 | Did not fix the inherited bugs found in Phase 4. | Phase 4 allows parity fixes only; they are Phase 5 ledger entries. |
+| 28 | 4 | Pinned lint and type settings in `ruff.toml` and `mypy.ini`; dev tools in `requirements-dev.txt`. | Ruff's default rules change between versions, which would make counts incomparable. |
+| 29 | 4 | Did not download Tesseract, language data, fonts or an Ollama model. | No explicit approval; OCR and LLM accuracy stay unmeasured. |

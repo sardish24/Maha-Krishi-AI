@@ -56,5 +56,15 @@ py -3.13 -m venv .venv
 .venv\Scripts\python.exe run.py --help                    # CLI
 .venv\Scripts\python.exe scripts\sample_queries.py --check
 ```
-Lint / type check: the reference has none configured. Planned for Phase 4/5: `ruff check .`, `mypy agri`
-(or pyright), `vulture`, `deptry`, `bandit -r agri`, `radon cc agri`, `pytest --cov=agri`.
+Phase 4 additions (baseline in `docs/baseline.md`):
+```
+.venv\Scripts\python.exe -m pip install -r requirements-dev.txt -r requirements-optional.txt
+.venv\Scripts\ruff.exe check .
+.venv\Scripts\mypy.exe
+.venv\Scripts\vulture.exe agri eval/scoring.py eval/run_eval.py scripts/sample_queries.py run.py --min-confidence 60
+.venv\Scripts\deptry.exe . --extend-exclude tests
+.venv\Scripts\bandit.exe -q -r agri eval/scoring.py eval/run_eval.py scripts run.py
+.venv\Scripts\radon.exe cc agri eval -n C -s
+.venv\Scripts\python.exe -m pytest -q --cov=agri --cov-branch
+.venv\Scripts\python.exe scripts\baseline.py           # import and OCR-path timing on synthetic pages
+```
