@@ -21,3 +21,22 @@ def test_csv_values_trace_back(built_db):
     assert rows and all(trace_back(r) for r in rows)
     wrong = dict(rows[0], value_raw="999999")
     assert not trace_back(wrong)
+
+
+def test_unreadable_scan_fails_with_the_ocr_reason(tmp_path, inputs, monkeypatch):
+    from agri.orchestrator.supervisor import ingest
+    from agri.tools.pdf_extractor import ocr
+
+    def missing(*args):
+        raise ocr.OcrError("Tesseract is not installed")
+    monkeypatch.setattr(ocr, "require_languages", missing)
+    result = ingest(str(inputs["marathi_png"]), db_path=tmp_path / "d.sqlite", logs_dir=tmp_path / "l")
+    assert result["status"] == "failed" and "Tesseract is not installed" in result["error"]
+
+
+def test_unreadable_because_every_page_is_below_the_confidence_floor(tmp_path, inputs, monkeypatch):
+    from agri.orchestrator.supervisor import ingest
+    from agri.tools.pdf_extractor import core
+    monkeypatch.setattr(core, "_ocr_image", lambda *args: ("क्षेत्र १२५ हेक्टर", 5.0))
+    result = ingest(str(inputs["marathi_png"]), db_path=tmp_path / "d.sqlite", logs_dir=tmp_path / "l")
+    assert result["status"] == "failed" and "confidence" in result["error"]

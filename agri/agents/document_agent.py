@@ -93,6 +93,17 @@ def _low(unit: dict, key: str) -> bool:
     return confidence is not None and confidence < config.settings()["ocr"][key]
 
 
+def _require_text(pages: list[dict]) -> None:
+    """A document that could not be read is a failed run, not a successful run with no facts."""
+    readable = [p for p in pages if p["text"].strip()]
+    if not readable:
+        reasons = "; ".join(sorted({w for p in pages for w in p["warnings"]}))[:400]
+        raise ValueError(f"No text could be read from any of the {len(pages)} page(s): {reasons or 'pages are blank'}")
+    if all(_low(p, "reject_below") for p in readable):
+        floor = config.settings()["ocr"]["reject_below"]
+        raise ValueError(f"OCR confidence of every page is below {floor} (ocr.reject_below); nothing was extracted")
+
+
 class DocumentAgent(ExtractionAgent):
     name = "document_agent"
 
@@ -126,6 +137,8 @@ class DocumentAgent(ExtractionAgent):
 
     def fallback(self, document: dict) -> AgentResult:
         units = self.load_units(document)
+        if document["media_type"] in ("pdf", "image"):
+            _require_text(units)
         if not self.ctx.use_llm:
             raise ValueError("No verified profile matches this document and LLM extraction is disabled (--no-llm)")
         context = document_context(units, Path(document.get("local_path", "")).name)
