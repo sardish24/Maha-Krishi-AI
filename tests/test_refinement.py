@@ -358,3 +358,9 @@ def test_huge_pdf_page_is_rendered_at_a_lower_resolution(monkeypatch):
     image, dpi = core._render(doc, 1)
     doc.close()
     assert image.width * image.height <= 1_010_000 and dpi < 300
+
+
+@pytest.mark.parametrize("url", ["http://h.invalid/a/%2E%2E", "http://h.invalid/%2E", "http://h.invalid/a/..%2F"])
+def test_safe_download_name(url):
+    from agri.tools.fetcher.core import _safe_name
+    assert _safe_name(url).strip("._")

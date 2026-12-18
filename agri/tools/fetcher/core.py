@@ -72,7 +72,8 @@ def http_get(url: str, **kwargs) -> requests.Response:
 
 def _safe_name(url: str) -> str:
     name = unquote(Path(urlsplit(url).path).name) or "download"
-    return re.sub(r"[^\w.\-]+", "_", name)[:120]
+    name = re.sub(r"[^\w.\-]+", "_", name)[:120]
+    return name if name.strip("._") else "download"
 
 
 def acquire(target: str, source_id: str, *, filename: str | None = None, role: str = "corpus") -> dict:
