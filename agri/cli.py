@@ -135,7 +135,7 @@ def cmd_build(args):
     rows.sort(key=lambda r: (order.get(r["source_id"], len(order)), r["local_path"]))
     failed = skipped = 0
     for row in rows:
-        r = ingest(row["local_path"], source_id=row["source_id"], db_path=target, use_llm=not args.no_llm,
+        r = ingest(str(config.ROOT / row["local_path"]), source_id=row["source_id"], db_path=target, use_llm=not args.no_llm,
                    extractor_backend=args.extractor, max_llm_units=args.max_units)
         needs_llm = args.no_llm and "LLM extraction is disabled" in (r.get("error") or "")
         if needs_llm:

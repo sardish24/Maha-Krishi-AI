@@ -189,3 +189,17 @@ def test_export_stays_inside_the_sandbox(built_db, tmp_path, capsys, monkeypatch
     assert cli.main(["--db", str(built_db["db"]), "export"]) == 0
     assert (tmp_path / "db" / "dump" / "agriculture.sql.gz").is_file()
     assert (real.stat().st_mtime_ns if real.exists() else None) == before
+
+
+def test_build_resolves_manifest_paths_against_the_project(tmp_path, monkeypatch, capsys):
+    from agri import cli, config
+    from agri.orchestrator import supervisor
+    from agri.tools.fetcher import core
+    seen = []
+    row = {"role": "corpus", "source_id": "SY01", "local_path": "data/raw/SY01/x.json"}
+    monkeypatch.setattr(core, "read_manifest", lambda: [row])
+    monkeypatch.setattr(supervisor, "ingest", lambda target, **kw: seen.append(target) or {
+        "status": "complete", "proposed": 0, "inserted": 0, "duplicates": 0, "rejected": 0, "elapsed_seconds": 0})
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["--db", str(tmp_path / "b.sqlite"), "build"]) == 0
+    assert seen == [str(config.ROOT / "data/raw/SY01/x.json")]
