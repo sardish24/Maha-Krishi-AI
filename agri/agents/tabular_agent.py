@@ -37,7 +37,12 @@ Only map columns whose meaning is clear from the header. Units must come from th
 def read_table(document: dict) -> tuple[str, list[list]]:
     """Return (sheet name, rows) for the first sheet that has data."""
     if document["media_type"] == "csv":
-        text = document["raw"].decode("utf-8-sig")
+        raw = document["raw"]
+        encoding = "utf-16" if raw.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"    # Excel "Unicode text"
+        try:
+            text = raw.decode(encoding)
+        except UnicodeDecodeError as exc:    # guessing a legacy code page could silently corrupt Marathi text
+            raise ValueError("CSV is not UTF-8 or UTF-16; save it as 'CSV UTF-8' and ingest it again") from exc
         return "csv", [row for row in csv.reader(io.StringIO(text))]
     book = load_workbook(io.BytesIO(document["raw"]), read_only=True, data_only=True)
     try:
@@ -48,6 +53,21 @@ def read_table(document: dict) -> tuple[str, list[list]]:
     finally:
         book.close()
     raise ValueError("Workbook has no sheet with data")
+
+
+def parse_mapping(content: str) -> dict:
+    """The column mapping object from a model reply; raises ValueError with a readable reason."""
+    match = re.search(r"\{.*\}", content or "", re.S)
+    try:
+        mapping = json.loads(match.group(0)) if match else None
+    except json.JSONDecodeError:
+        mapping = None
+    if not isinstance(mapping, dict):
+        raise ValueError("Column mapping model did not return a JSON object")
+    values = mapping.get("values", [])
+    if not isinstance(values, list) or not all(isinstance(v, dict) for v in values):
+        raise ValueError("Column mapping 'values' is not a list of column descriptions")
+    return mapping
 
 
 def _letter_index(letter) -> int | None:
@@ -84,7 +104,7 @@ class TabularAgent(ExtractionAgent):
         with self.ctx.trace.timed(self.name, "llm", "map_columns", decided_by="model",
                                   arguments={"sheet": sheet}) as step:
             response = client.chat_model(json_mode=True).invoke([("system", prompt), ("user", _preview(rows))])
-            mapping = json.loads(re.search(r"\{.*\}", response.content, re.S).group(0))
+            mapping = parse_mapping(response.content)
             step["result"] = {"mapping": mapping, "model": client.model_name()}
         return self.apply_mapping(document, sheet, rows, mapping)
 

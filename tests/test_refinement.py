@@ -117,3 +117,18 @@ def test_locked_automation_log_keeps_the_stored_result(tmp_path, inputs, monkeyp
     result = supervisor.ingest(str(inputs["weather"]), source_id="SY01", db_path=tmp_path / "d.sqlite",
                                logs_dir=tmp_path / "l", context={"location": "Synthetic Alpha"})
     assert result["status"] == "complete" and result["inserted"] > 0 and "another program" in result["log_error"]
+
+
+@pytest.mark.parametrize("content", ["no json here", "{broken", '{"values": ["x", 3]}'])
+def test_bad_column_mapping_is_a_clear_error(content):
+    from agri.agents.tabular_agent import parse_mapping
+    with pytest.raises(ValueError, match="mapping"):
+        parse_mapping(content)
+
+
+def test_csv_encoding_utf16_is_read_and_others_are_named():
+    from agri.agents.tabular_agent import read_table
+    _, rows = read_table({"media_type": "csv", "raw": "जिल्हा,क्षेत्र\nअ,१\n".encode("utf-16")})
+    assert rows[0] == ["जिल्हा", "क्षेत्र"]
+    with pytest.raises(ValueError, match="UTF-8"):
+        read_table({"media_type": "csv", "raw": "é,1".encode("latin-1")})

@@ -144,9 +144,8 @@ def test_web_api_agent_fallbacks_and_location(database, tmp_path, monkeypatch):
     assert locate({"raw": json.dumps({"latitude": 11.0, "longitude": 51.0}).encode()}) == "missing"
 
 
-@pytest.mark.parametrize("content,error", [("no json here", AttributeError), ('{"values": []}', ValueError)])
+@pytest.mark.parametrize("content,error", [("no json here", ValueError), ('{"values": []}', ValueError)])
 def test_tabular_bad_mapping(database, tmp_path, monkeypatch, content, error):
-    """AttributeError for a reply without JSON is audit finding F9."""
     reply = types.SimpleNamespace(content=content)
     monkeypatch.setattr(client, "chat_model", lambda **kw: types.SimpleNamespace(invoke=lambda m: reply))
     document = {"media_type": "csv", "raw": b"a,b\n1,2\n", "sha256": "b" * 64}
@@ -155,7 +154,7 @@ def test_tabular_bad_mapping(database, tmp_path, monkeypatch, content, error):
 
 
 def test_tabular_reading_errors(database, tmp_path):
-    with pytest.raises(UnicodeDecodeError):                      # audit finding F10
+    with pytest.raises(ValueError, match="UTF-8"):
         read_table({"media_type": "csv", "raw": "é,1".encode("latin-1")})
     import io
     from openpyxl import Workbook
