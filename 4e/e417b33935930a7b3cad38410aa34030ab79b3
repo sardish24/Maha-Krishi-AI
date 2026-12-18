@@ -1,0 +1,21 @@
+eval/run_eval.py
+  s_8a85d10f3f58e9::t_17e3ef84a7de1c 132-138
+tests/test_refinement.py
+  s_8a85d10f3f58e9::t_172a64a35a7b0b 228-240
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4ee417b33935930a7b3cad38410aa34030ab79b3",
+  "prompts": {},
+  "sessions": {
+    "s_8a85d10f3f58e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03a064c2-21e5-4cb1-8a22-93b087a9cfee",
+        "model": "unknown"
+      },
+      "human_author": "Kaizer-sardish <f20240563@pilani.bits-pilani.ac.in>"
+    }
+  }
+}
