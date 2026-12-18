@@ -1,0 +1,10 @@
+# SYNTHETIC source manifest for tests.
+sources:
+  - {id: SY01, name: Synthetic weather API, url: "https://example.invalid/weather", format: json, language: en,
+     ingest_adapter: {agent: web_api_agent}, status: done, license_status: team_created}
+  - {id: SY02, name: Synthetic coordinate list, url: local, format: csv, ingest_adapter: {agent: spatial_agent},
+     status: done, license_status: team_created}
+  - {id: SY03, name: Synthetic English sheet, url: local, format: pdf, language: en, status: done,
+     license_status: team_created}
+  - {id: SY04, name: Synthetic Marathi sheet, url: local, format: scan, language: mr, ocr_profile: prose,
+     status: TODO(data), license_status: team_created}

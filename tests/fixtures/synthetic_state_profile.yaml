@@ -1,0 +1,44 @@
+# SYNTHETIC test profile: an invented state, not Gujarat and not Maharashtra, so leftover coupling shows up.
+state:
+  location_id: XS
+  name: Synthetic State
+  name_local: कल्पित राज्य
+  local_language: mr
+  lgd_state_code: 99
+  aliases: [Synthetic State, कल्पित राज्य]
+  bbox: {lat_min: 10.0, lat_max: 12.0, lon_min: 50.0, lon_max: 52.0}
+  state_total_names: [syntheticstate]
+reference_files:
+  districts: tests/fixtures/synthetic_districts.yaml
+  crops: configs/crops.yaml
+  table_specs: configs/table_specs.yaml
+  sources_manifest: tests/fixtures/synthetic_sources.yaml
+  lgd_districts: tests/fixtures/synthetic_lgd_districts.json
+  coordinates: tests/fixtures/synthetic_coordinates.csv
+  boundaries: tests/fixtures/synthetic_boundaries_absent.json
+  coordinates_columns: {name: Location Name, district: Parent District, kind: Classification Type,
+                        lat: Latitude, lon: Longitude, hq_marker: HQ}
+regions:
+  syntheticstate: Synthetic State
+  syntheticnorth: Synthetic North
+source_roles: {weather_api: SY01, daily_rainfall: null, coordinates: SY02, build_order: [SY02, SY01]}
+seasons:
+  kharif: {start: "07-01", end: "10-31", year: first}
+  rabi: {start: "11-01", end: "03-31", year: span}
+  summer: {start: "04-01", end: "06-30", year: second}
+  agricultural_year_start: "07-01"
+  aliases: {kharif: Kharif, rabi: Rabi, summer: Summer, zaid: Summer, खरीप: Kharif, रब्बी: Rabi}
+language:
+  ocr_languages: mar+eng
+  ocr_fallback_languages: hin+eng
+  keywords: [क्षेत्र, हेक्टर, उत्पादन, जिल्ह]
+  unit_aliases: {हेक्टर: ha, टन: t, मि.मी.: mm}
+prompts:
+  state_label: Synthetic State
+  local_language_name: Marathi
+  query_regions_hint: ""
+  query_source_hints: []
+  query_examples: []
+identity:
+  package_description: synthetic test system
+  user_agent: "synthetic-tests/1.0"

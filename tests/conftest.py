@@ -1,30 +1,20 @@
-"""Shared fixtures. Tests use the real corpus files but never the network or an LLM."""
+"""Shared fixtures. Every input is SYNTHETIC; tests never use the network or an LLM."""
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 
 import pytest
 
-from agri import config
-from agri.orchestrator.supervisor import ingest
+# Must be set before any agri module reads the profile.
+os.environ["AGRI_STATE_PROFILE"] = str(Path(__file__).parent / "fixtures" / "synthetic_state_profile.yaml")
+os.environ.pop("AGRI_UI_LANG", None)
 
-ROOT = config.ROOT
-RAW = ROOT / "data" / "raw"
-CORPUS = {
-    "GJ01": RAW / "GJ01" / "dag_apy_summary_2020-21_to_2022-23.xlsx",
-    "GJ06": RAW / "GJ06" / "jau_varieties_2004-05_to_2016-17.pdf",
-    "GJ07": RAW / "GJ07" / "nau_varieties.html",
-    "GJ09": RAW / "GJ09" / "imd_daily_rainfall_2026-10-22.pdf",
-    "GJ10": RAW / "GJ10" / "district_profile_gujarat_2019.pdf",
-}
-
-
-def weather_file() -> Path:
-    files = sorted((RAW / "GJ13").glob("open_meteo_rajkot_2024-06-01_2024-09-30.json"))
-    if not files:
-        pytest.skip("GJ13 corpus file not present")
-    return files[0]
+from agri.llm import client  # noqa: E402
+from agri.orchestrator.supervisor import ingest  # noqa: E402
+from agri.tools.llm_extractor import core as extractor  # noqa: E402
+from tests.fixtures import make_synthetic  # noqa: E402
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -37,11 +27,53 @@ def sandbox(tmp_path_factory):
 
 
 @pytest.fixture(scope="session")
-def built_db(tmp_path_factory):
-    """A database built from every corpus profile (offline, no LLM)."""
+def inputs(tmp_path_factory) -> dict[str, Path]:
+    return make_synthetic.build(tmp_path_factory.mktemp("inputs"))
+
+
+class FakeReply:
+    def __init__(self, content):
+        self.content = content
+
+
+class FakeMapper:
+    """Stands in for the Ollama column-mapping model."""
+
+    def invoke(self, messages):
+        return FakeReply(json.dumps({"header_row": 1, "location_column": "A", "period_column": "B",
+                                     "values": [{"column": "C", "variable": "net_area_sown", "unit": "ha"}]}))
+
+
+def fake_generate(messages, backend=None, adapter=None):
+    """Stands in for the extraction model: quotes real lines of the page it was given."""
+    text = messages[1]["content"]
+    items = []
+    for line in text.splitlines():
+        if "125 ha" in line:
+            items.append({"location": "Synthetic Alpha", "period": "2023-24", "variable": "net_area_sown",
+                          "value": "125", "unit": "ha", "quote": line})
+        if "640 mm" in line:
+            items.append({"location": "Synthetic Beta", "period": "2023-24", "variable": "rainfall",
+                          "value": "999", "unit": "mm", "quote": line})      # invented number: must be rejected
+    return json.dumps({"observations": items}), "llm:fake"
+
+
+@pytest.fixture(scope="session")
+def fake_llm():
+    patch = pytest.MonkeyPatch()
+    patch.setattr(client, "chat_model", lambda **kwargs: FakeMapper())
+    patch.setattr(extractor, "generate", fake_generate)
+    yield
+    patch.undo()
+
+
+@pytest.fixture(scope="session")
+def built_db(tmp_path_factory, inputs, fake_llm):
+    """A database built from the synthetic inputs through every agent."""
     folder = tmp_path_factory.mktemp("built")
     db_path, logs = folder / "test.sqlite", folder / "logs"
-    results = {sid: ingest(str(path), source_id=sid, db_path=db_path, logs_dir=logs, use_llm=False)
-               for sid, path in CORPUS.items()}
-    results["GJ13"] = ingest(str(weather_file()), source_id="GJ13", db_path=db_path, logs_dir=logs, use_llm=False)
-    return {"db": db_path, "logs": logs, "results": results}
+    plan = {"weather": "SY01", "xlsx": "EXT", "csv": "EXT", "english_pdf": "SY03"}
+    results = {key: ingest(str(inputs[key]), source_id=sid, db_path=db_path, logs_dir=logs,
+                           context={"location": "Synthetic Alpha"} if key == "weather" else None)
+               for key, sid in plan.items()}
+    return {"db": db_path, "logs": logs, "results": results, "inputs": inputs}
