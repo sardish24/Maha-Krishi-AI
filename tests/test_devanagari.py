@@ -104,5 +104,5 @@ def test_preprocessing_handles_blank_and_tiny_images():
 def test_scale_factor_is_capped():
     page = _lines()
     assert preprocess.scale_factor(page, 150) == 2.0
-    assert preprocess.scale_factor(page, 72) == preprocess.MAX_UPSCALE
+    assert preprocess.scale_factor(page, 100) == 3.0
     assert preprocess.scale_factor(page, 300) == 1.0

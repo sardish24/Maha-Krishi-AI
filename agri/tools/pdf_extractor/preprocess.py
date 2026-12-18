@@ -10,6 +10,7 @@ import numpy as np
 
 TARGET_DPI = 300
 MAX_UPSCALE = 4.0
+SCREEN_DPI = 96     # cameras and screenshots write 72 or 96 regardless of the real resolution
 MAX_PIXELS = 40_000_000          # larger images are scaled down before processing
 TARGET_TEXT_HEIGHT = 30          # px, median component height used when the DPI is unknown
 
@@ -54,7 +55,7 @@ def text_height(gray: np.ndarray) -> float | None:
 def scale_factor(gray: np.ndarray, source_dpi: float | None = None) -> float:
     """How much to resize so the image behaves like a 300 dpi scan."""
     factor = 1.0
-    if source_dpi and source_dpi >= 72:
+    if source_dpi and source_dpi > SCREEN_DPI:
         factor = TARGET_DPI / source_dpi
     else:
         height = text_height(gray)

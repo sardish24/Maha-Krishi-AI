@@ -203,3 +203,14 @@ def test_build_resolves_manifest_paths_against_the_project(tmp_path, monkeypatch
     monkeypatch.chdir(tmp_path)
     assert cli.main(["--db", str(tmp_path / "b.sqlite"), "build"]) == 0
     assert seen == [str(config.ROOT / "data/raw/SY01/x.json")]
+
+
+@pytest.mark.parametrize("dpi", [72, 96])
+def test_screen_dpi_metadata_does_not_upscale_large_text(dpi):
+    import numpy as np
+
+    from agri.tools.pdf_extractor.preprocess import scale_factor
+    page = np.full((1500, 2000), 255, np.uint8)        # like a phone photo: large text, meaningless 72 dpi tag
+    for left in range(100, 1800, 120):
+        page[300:360, left:left + 40] = 0
+    assert scale_factor(page, dpi) == 1.0 and scale_factor(page, 150) == 2.0
