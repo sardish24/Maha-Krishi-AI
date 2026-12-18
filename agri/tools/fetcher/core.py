@@ -36,7 +36,7 @@ def media_type_of(name: str, raw: bytes) -> str:
         return "image"
     if raw.startswith(b"PK\x03\x04") and name.lower().endswith((".xlsx", ".xlsm")):
         return "xlsx"
-    head = raw[:2048].lstrip().lower()
+    head = raw[:2048].removeprefix(b"\xef\xbb\xbf").lstrip().lower()    # Windows editors add a BOM
     if head.startswith((b"{", b"[")):
         return "json"
     if head.startswith((b"<!doctype html", b"<html")) or b"<table" in raw[:200000].lower():

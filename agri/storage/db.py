@@ -110,7 +110,7 @@ def _seed_locations(conn):
     if not lgd_path.is_file():
         _log.warning("District reference %s not supplied yet: only the state location is seeded", lgd_path)
         return
-    lgd = json.loads(lgd_path.read_text(encoding="utf-8"))
+    lgd = json.loads(lgd_path.read_text(encoding="utf-8-sig"))
     curated = config.districts()
 
     # Coordinate list: district headquarters give each district a point location.

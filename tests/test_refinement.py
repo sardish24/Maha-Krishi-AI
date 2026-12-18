@@ -156,3 +156,16 @@ def test_acronym_with_marathi_suffix_is_good_text():
     from agri.core.indic import text_layer_quality
     assert text_layer_quality("DNAचे GISवर (NDVIच्या) विश्लेषण केले", "mr") == 1.0
     assert text_layer_quality("हेüटर Zेŕ महाराęŐातील", "mr") < 0.75
+
+
+def test_byte_order_mark_in_json_html_and_env(tmp_path, monkeypatch):
+    from agri import config
+    from agri.tools.fetcher.core import media_type_of
+    bom = b"\xef\xbb\xbf"
+    assert media_type_of("a.json", bom + b'{"a":1}') == "json" and media_type_of("a.htm", bom + b"<html>") == "html"
+    monkeypatch.delenv("AGRI_T_BOM", raising=False)
+    env = tmp_path / ".env"
+    env.write_bytes(bom + b"AGRI_T_BOM=1\n")
+    config._load_dotenv(env)
+    import os
+    assert os.environ.pop("AGRI_T_BOM", None) == "1"
