@@ -1,0 +1,21 @@
+agri/storage/db.py
+  s_8a85d10f3f58e9::t_035d5b31d62129 12,54-55
+tests/test_refinement.py
+  s_8a85d10f3f58e9::t_9cf7067e9de834 398-410
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c0421973986ce80dcb429d992b47f44d078dadf6",
+  "prompts": {},
+  "sessions": {
+    "s_8a85d10f3f58e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "03a064c2-21e5-4cb1-8a22-93b087a9cfee",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kaizer-sardish <f20240563@pilani.bits-pilani.ac.in>"
+    }
+  }
+}
