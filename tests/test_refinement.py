@@ -408,3 +408,13 @@ def test_read_only_database_in_an_unusual_folder(tmp_path, folder):
     conn = db.connect(path, read_only=True)
     assert conn.execute("SELECT COUNT(*) FROM marker").fetchone()[0] == 0
     conn.close()
+
+
+def test_long_digit_run_in_a_quote_is_handled():
+    from agri.core.observation import Observation, validate
+    from agri.core.text import number_tokens
+    garbage = "9" * 400
+    assert "12" in number_tokens(f"{garbage} 12")
+    obs = Observation(source_id="SY01", variable="area", value_raw="12", unit_raw="ha", locator="page:1",
+                      quote=f"{garbage} area 12 ha", period_raw="2023-24")
+    assert validate(obs, None).value == 12

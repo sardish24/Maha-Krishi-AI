@@ -1,6 +1,7 @@
 """Small text and number helpers shared by tools, agents and validation."""
 from __future__ import annotations
 
+import math
 import re
 import unicodedata
 
@@ -69,5 +70,7 @@ def normalise_number_token(token) -> str:
     try:
         value = float(text)
     except ValueError:
+        return text
+    if not math.isfinite(value):      # more than ~308 digits, e.g. OCR merging a row of numbers
         return text
     return repr(int(value)) if value == int(value) else repr(value)
