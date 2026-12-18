@@ -21,6 +21,8 @@ _FALSE_DANDA = re.compile(f"(?<=[\u0904-\u0963])[ \t]?[|Il](?=\\s|$)")
 # A word that starts with a dependent vowel sign or virama, or two vowel signs in a row: broken text layer.
 _ORPHAN_MARK = re.compile(r"(?:^|(?<=\s))[\u093e-\u094d]")
 _DOUBLE_MATRA = re.compile(r"[\u093e-\u094c]{2}")
+# A Devanagari character glued to a letter of another script ('हेüटर'): broken ToUnicode map in the PDF font.
+_MIXED_SCRIPT = re.compile(f"[{_DEVANAGARI}][^\\W\\d_{_DEVANAGARI}]|[^\\W\\d_{_DEVANAGARI}][{_DEVANAGARI}]")
 _LEGACY_FONT_SYMBOL = re.compile(r"(?<=[A-Za-z])[;\[\]{}\"=+\\<>@^~`|ª°¼½¾](?=[A-Za-z])")
 
 
@@ -60,6 +62,7 @@ def text_layer_quality(text: str, expected_lang: str | None = None) -> float:
     devanagari_words = [w for w in stripped.split() if any("\u0900" <= c <= "\u097f" for c in w)]
     if devanagari_words:
         bad = len(_ORPHAN_MARK.findall(stripped)) + len(_DOUBLE_MATRA.findall(stripped))
+        bad += sum(1 for word in devanagari_words if _MIXED_SCRIPT.search(word))
         penalty += bad / len(devanagari_words) * 3
     elif expected_lang in ("mr", "hi"):
         words = stripped.split()
