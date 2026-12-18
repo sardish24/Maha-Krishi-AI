@@ -7,6 +7,7 @@ import gzip
 import json
 import sqlite3
 import sys
+import zlib
 from contextlib import closing
 from datetime import datetime
 from pathlib import Path
@@ -303,24 +304,40 @@ def cmd_export(args):
     return 0
 
 
+def _load_dump(source: Path, into: Path) -> int:
+    """Create `into` from a SQL dump and return its observation count; raises if the dump is unusable."""
+    script = gzip.decompress(source.read_bytes()).decode("utf-8") if source.suffix == ".gz" else source.read_text("utf-8")
+    into.parent.mkdir(parents=True, exist_ok=True)
+    into.unlink(missing_ok=True)
+    with closing(sqlite3.connect(into)) as conn:
+        conn.executescript(script)
+        conn.commit()
+        count = conn.execute("SELECT COUNT(*) FROM observations").fetchone()[0]
+        check = conn.execute("PRAGMA integrity_check").fetchone()[0]
+    if check != "ok":
+        raise sqlite3.DatabaseError(f"integrity check failed: {check}")
+    return count
+
+
 def cmd_restore(args):
     target = Path(args.db) if args.db else config.path("database")
     if target.exists() and not args.force:
         print(t("db_exists_replace", path=target))
         return 1
-    if target.exists():
-        print(t("backup", path=_backup(target)))
-        target.unlink()
     source = Path(args.dump) if args.dump else _dump_path()
-    script = gzip.decompress(source.read_bytes()).decode("utf-8") if source.suffix == ".gz" else source.read_text("utf-8")
-    target.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(target)
-    conn.executescript(script)
-    count = conn.execute("SELECT COUNT(*) FROM observations").fetchone()[0]
-    ok = conn.execute("PRAGMA integrity_check").fetchone()[0]
-    conn.close()
-    print(t("restored", count=count, path=target, ok=ok))
-    return 0 if ok == "ok" else 1
+    staged = target.with_name(target.name + ".restoring")    # load and verify here; replace the target only at the end
+    try:
+        count = _load_dump(source, staged)
+        if target.exists():
+            print(t("backup", path=_backup(target)))
+        staged.replace(target)
+    except (OSError, EOFError, UnicodeDecodeError, sqlite3.Error, zlib.error) as exc:
+        print(t("restore_failed", path=target, error=f"{type(exc).__name__}: {exc}"))
+        return 1
+    finally:
+        staged.unlink(missing_ok=True)
+    print(t("restored", count=count, path=target, ok="ok"))
+    return 0
 
 
 def cmd_check_licenses(args):

@@ -16,6 +16,7 @@ failed: "अयशस्वी: {error}"
 ask_trace: "\nमाग (trace): {path}  ({seconds}s)"
 more_rows: "    ... {count} ओळी"
 db_missing: "डेटाबेस सापडला नाही: {path}. आधी ingest किंवा build चालवा."   # VERIFY(language)
+restore_failed: "डेटाबेस पुनर्संचयित झाला नाही, {path} जसाच्या तसा आहे: {error}"   # VERIFY(language)
 no_queries: "TODO(data): db/sample_queries.yaml मध्ये अजून प्रश्न नाहीत (महाराष्ट्राचा डेटा आवश्यक)."
 exported: "निर्यात केले: {path}"
 status_observations: "स्रोतानुसार नोंदी:"

@@ -248,3 +248,17 @@ def test_export_closes_every_connection(built_db, tmp_path, capsys, monkeypatch)
     for conn in opened:
         with pytest.raises(sqlite3.ProgrammingError):
             conn.execute("SELECT 1")
+
+
+@pytest.mark.parametrize("content", [None, b"CREATE TABLE broken (", b"CREATE TABLE unrelated (a);"])
+def test_restore_keeps_the_database_when_the_dump_is_bad(built_db, tmp_path, capsys, monkeypatch, content):
+    from agri import cli
+    monkeypatch.setenv("AGRI_SANDBOX", str(tmp_path))
+    target, dump = tmp_path / "live.sqlite", tmp_path / "bad.sql"
+    shutil.copy(built_db["db"], target)
+    before = target.read_bytes()
+    if content is not None:
+        dump.write_bytes(content)
+    assert cli.main(["--db", str(target), "restore", "--force", "--dump", str(dump)]) == 1
+    assert target.read_bytes() == before and sorted(p.name for p in tmp_path.glob("live*")) == ["live.sqlite"]
+    assert "not restored" in capsys.readouterr().out
