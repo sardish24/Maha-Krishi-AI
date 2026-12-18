@@ -15,4 +15,4 @@ Start only when the user says to proceed.
 - None.
 
 ## Current git commit
-COMMIT_PLACEHOLDER
+Phase 0 content: `d7468c8` (the commit after it only records this hash).
