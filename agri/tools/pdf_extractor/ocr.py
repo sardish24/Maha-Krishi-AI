@@ -7,7 +7,6 @@ TESSDATA_PREFIX point at non-default installs.
 from __future__ import annotations
 
 import os
-import shlex
 from functools import lru_cache
 
 from ... import config
@@ -24,6 +23,11 @@ def _pytesseract():
     command = os.environ.get("TESSERACT_CMD")
     if command:
         pytesseract.pytesseract.tesseract_cmd = command
+    directory = tessdata_dir()
+    if directory:
+        # Through the environment, not --tessdata-dir: on Windows pytesseract splits the config string without
+        # removing quotes, so a folder with a space (C:\Program Files\...) would reach Tesseract quoted.
+        os.environ["TESSDATA_PREFIX"] = directory
     return pytesseract
 
 
@@ -32,13 +36,8 @@ def tessdata_dir() -> str:
 
 
 def _config(psm: int | None = None) -> str:
-    parts = []
-    if tessdata_dir():
-        # pytesseract splits the config with shlex; quote so Windows paths with spaces survive.
-        parts.append(f"--tessdata-dir {shlex.quote(tessdata_dir().replace(os.sep, '/'))}")
-    if psm is not None:
-        parts.append(f"--psm {int(psm)}")
-    return " ".join(parts)
+    """Tesseract options; the tessdata folder is passed as TESSDATA_PREFIX (see _pytesseract)."""
+    return f"--psm {int(psm)}" if psm is not None else ""
 
 
 @lru_cache(maxsize=4)

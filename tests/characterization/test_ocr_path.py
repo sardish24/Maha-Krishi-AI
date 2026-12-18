@@ -1,5 +1,6 @@
 """OCR wrapper, preprocessing and PDF reading, with a fake Tesseract (no binary needed)."""
 import io
+import os
 import types
 
 import numpy as np
@@ -54,9 +55,11 @@ def raiser(exc):
 def test_tessdata_dir_and_config_string(monkeypatch):
     monkeypatch.setenv("TESSDATA_PREFIX", "C:/x y/tessdata")
     assert ocr.tessdata_dir() == "C:/x y/tessdata"
-    assert ocr._config(6) == "--tessdata-dir 'C:/x y/tessdata' --psm 6"
+    # Phase 5 (L65): the folder goes to Tesseract as TESSDATA_PREFIX, not as a quoted --tessdata-dir option.
+    assert ocr._config(6) == "--psm 6" and ocr._config() == ""
     monkeypatch.setitem(config.settings()["ocr"], "tessdata_dir", "D:/t")
-    assert ocr._config() == "--tessdata-dir D:/t"
+    ocr._pytesseract()
+    assert ocr.tessdata_dir() == "D:/t" and os.environ["TESSDATA_PREFIX"] == "D:/t"
 
 
 def test_tesseract_cmd_comes_from_environment(monkeypatch):

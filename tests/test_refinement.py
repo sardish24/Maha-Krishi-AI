@@ -461,3 +461,35 @@ def test_sauvola_matches_the_float64_formula():
     for gray in images:
         for window, k in ((41, 0.2), (3, 0.5), (15, 0.1)):
             assert np.array_equal(sauvola(gray, window, k), reference(gray, window, k))
+
+
+def test_tessdata_folder_with_a_space_reaches_tesseract(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    import numpy as np
+    import pytesseract.pytesseract as pt
+    from packaging.version import Version
+
+    from agri import config
+    from agri.tools.pdf_extractor import ocr
+
+    class Launched(Exception):
+        pass
+
+    seen = {}
+
+    def popen(args, **kwargs):
+        seen.update(args=list(args), env=dict(kwargs.get("env") or {}))
+        raise Launched
+
+    folder = tmp_path / "Program Files" / "tessdata"
+    monkeypatch.setitem(config.settings()["ocr"], "tessdata_dir", str(folder))
+    monkeypatch.setenv("TESSDATA_PREFIX", "unused")
+    monkeypatch.setattr(pt.subprocess, "Popen", popen)
+    monkeypatch.setattr(pt, "get_tesseract_version", lambda *a, **k: Version("5.3.0"))
+    monkeypatch.setattr(ocr, "available_languages", lambda: frozenset({"eng"}))
+    with pytest.raises(Launched):
+        ocr.recognize(np.full((20, 20), 255, np.uint8), "eng", 6)
+    args = seen["args"]
+    effective = args[args.index("--tessdata-dir") + 1] if "--tessdata-dir" in args else seen["env"].get("TESSDATA_PREFIX")
+    assert Path(effective) == folder and not any(a.startswith(("'", '"')) for a in args)
