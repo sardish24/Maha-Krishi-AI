@@ -337,9 +337,10 @@ def test_weather_response_with_a_short_array_is_a_clear_error():
 
 
 def test_weather_response_without_coordinates_has_a_missing_location(built_db):
+    from types import SimpleNamespace
+
     from agri.agents.web_api_agent import WebApiAgent
     from agri.storage import db
-    from types import SimpleNamespace
     conn = db.connect(built_db["db"], read_only=True)
     ctx = SimpleNamespace(conn=conn, trace=SimpleNamespace(step=lambda *a, **k: None))
     agent = WebApiAgent.__new__(WebApiAgent)
@@ -351,6 +352,7 @@ def test_weather_response_without_coordinates_has_a_missing_location(built_db):
 
 def test_huge_pdf_page_is_rendered_at_a_lower_resolution(monkeypatch):
     import pymupdf
+
     from agri.tools.pdf_extractor import core
     monkeypatch.setattr(core, "MAX_RENDER_PIXELS", 1_000_000, raising=False)
     doc = pymupdf.open()
