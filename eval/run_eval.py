@@ -32,7 +32,10 @@ sys.path.insert(0, str(ROOT))
 
 import yaml  # noqa: E402
 
+from openpyxl.utils import column_index_from_string  # noqa: E402
+
 from agri import config  # noqa: E402
+from agri.agents.tabular_agent import read_table  # noqa: E402
 from agri.core.text import compact, normalise_number_token, number_tokens  # noqa: E402
 from agri.orchestrator.supervisor import ingest  # noqa: E402
 from agri.storage import db  # noqa: E402
@@ -144,6 +147,11 @@ def trace_back(row: sqlite3.Row) -> bool:
         book = openpyxl.load_workbook(io.BytesIO(raw), data_only=True)
         value = book[sheet][cell].value
         return value is not None and normalise_number_token(str(value)) == token
+    if locator.startswith("csv:"):
+        number, column = re.match(r"csv:row:(\d+)/column:([A-Z]+)$", locator).groups()
+        _, rows = read_table({"media_type": "csv", "raw": raw})
+        cells, index = rows[int(number) - 1], column_index_from_string(column) - 1
+        return index < len(cells) and normalise_number_token(cells[index]) == token
     if locator.startswith("json:"):
         pointer = locator[len("json:"):].strip("/").split("/")
         node = json.loads(raw)

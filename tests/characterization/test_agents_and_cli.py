@@ -361,7 +361,7 @@ def test_provenance_sample_traces_every_locator_kind(built_db):
         return conn.execute("""SELECT o.*, d.local_path FROM observations o JOIN documents d USING(document_id)
                                WHERE o.source_id=?""", (source,)).fetchall()
     assert all(run_eval.trace_back(r) for r in rows("SY01") + rows("SY03"))
-    assert run_eval.trace_back(next(r for r in rows("EXT") if r["locator"].startswith("csv:"))) is False
+    assert run_eval.trace_back(next(r for r in rows("EXT") if r["locator"].startswith("csv:"))) is True
 
 
 def test_fault_injection(tmp_path, monkeypatch):
