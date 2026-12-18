@@ -279,6 +279,11 @@ def cmd_backup(args):
     return 0
 
 
+def _dump_path() -> Path:
+    path = config.path("dump")
+    return path.with_name(path.name + ".gz")
+
+
 def cmd_export(args):
     """Write the compressed SQL dump (db/dump/agriculture.sql.gz) and verify it restores."""
     source = Path(args.db) if args.db else config.path("database")
@@ -286,7 +291,7 @@ def cmd_export(args):
     dump = "\n".join(conn.iterdump()) + "\n"
     count = conn.execute("SELECT COUNT(*) FROM observations").fetchone()[0]
     conn.close()
-    target = config.ROOT / "db" / "dump" / "agriculture.sql.gz"
+    target = _dump_path()
     target.parent.mkdir(parents=True, exist_ok=True)
     with gzip.open(target, "wt", encoding="utf-8", compresslevel=9) as handle:
         handle.write(dump)
@@ -306,7 +311,7 @@ def cmd_restore(args):
     if target.exists():
         print(t("backup", path=_backup(target)))
         target.unlink()
-    source = Path(args.dump) if args.dump else config.ROOT / "db" / "dump" / "agriculture.sql.gz"
+    source = Path(args.dump) if args.dump else _dump_path()
     script = gzip.decompress(source.read_bytes()).decode("utf-8") if source.suffix == ".gz" else source.read_text("utf-8")
     target.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(target)

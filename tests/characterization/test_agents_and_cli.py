@@ -274,8 +274,8 @@ def test_cli_ingest_status_trace_sources_backup(capsys, database, tmp_path, inpu
 
 
 def test_cli_export_and_restore(capsys, database, tmp_path, monkeypatch):
-    """Export writes under the project root whatever --db says, so the root is redirected."""
-    monkeypatch.setattr(config, "ROOT", tmp_path)
+    """Export writes to the configured dump path, which the sandbox redirects."""
+    monkeypatch.setenv("AGRI_SANDBOX", str(tmp_path))
     assert run(capsys, "--db", database, "export")[0] == 0
     dump = tmp_path / "db" / "dump" / "agriculture.sql.gz"
     assert "INSERT INTO" in gzip.decompress(dump.read_bytes()).decode("utf-8")
@@ -283,7 +283,6 @@ def test_cli_export_and_restore(capsys, database, tmp_path, monkeypatch):
     code, out = run(capsys, "--db", target, "restore")
     assert code == 0 and "ok" in out
     assert run(capsys, "--db", target, "restore")[0] == 1
-    monkeypatch.setenv("AGRI_SANDBOX", str(tmp_path / "sandbox"))
     plain = tmp_path / "plain.sql"
     plain.write_text(gzip.decompress(dump.read_bytes()).decode("utf-8"), encoding="utf-8")
     assert run(capsys, "--db", target, "restore", "--force", "--dump", plain)[0] == 0

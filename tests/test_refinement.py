@@ -179,3 +179,13 @@ def test_aes_pdf_with_empty_password_is_read():
     doc.new_page().insert_text((50, 60), "Net area sown was 125 ha in 2023-24")
     raw = doc.tobytes(encryption=pymupdf.PDF_ENCRYPT_AES_256, user_pw="", owner_pw="o")
     assert "125 ha" in read_pages(raw, ocr="never")[0]["text"]
+
+
+def test_export_stays_inside_the_sandbox(built_db, tmp_path, capsys, monkeypatch):
+    from agri import cli, config
+    monkeypatch.setenv("AGRI_SANDBOX", str(tmp_path))
+    real = config.ROOT / "db" / "dump" / "agriculture.sql.gz"
+    before = real.stat().st_mtime_ns if real.exists() else None
+    assert cli.main(["--db", str(built_db["db"]), "export"]) == 0
+    assert (tmp_path / "db" / "dump" / "agriculture.sql.gz").is_file()
+    assert (real.stat().st_mtime_ns if real.exists() else None) == before

@@ -55,7 +55,7 @@ def settings() -> dict:
     return data
 
 
-SANDBOXED = {"raw_data", "manifest", "logs", "backups"}
+SANDBOXED = {"raw_data", "manifest", "logs", "backups", "dump"}
 
 
 def path(key: str) -> Path:
