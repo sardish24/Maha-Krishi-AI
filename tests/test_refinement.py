@@ -493,3 +493,20 @@ def test_tessdata_folder_with_a_space_reaches_tesseract(tmp_path, monkeypatch):
     args = seen["args"]
     effective = args[args.index("--tessdata-dir") + 1] if "--tessdata-dir" in args else seen["env"].get("TESSDATA_PREFIX")
     assert Path(effective) == folder and not any(a.startswith(("'", '"')) for a in args)
+
+
+@pytest.mark.parametrize("lines", [["1\u00b2 Alpha 10 20", "2 Beta 30 40"], ["1 Alpha 10 20", "2 Beta 30 40", "5 6 2\u00b9"]])
+def test_footnote_marker_on_a_serial_number(monkeypatch, lines):
+    import pymupdf
+
+    from agri.profiles import district_tables
+    doc = pymupdf.open()
+    page = doc.new_page()
+    for number, line in enumerate(["Synthetic Abstract", "Area table 1 .", "1 2 3 4", *lines]):
+        page.insert_text((50, 60 + 25 * number), line)
+    spec = {"fingerprint": "Synthetic Abstract", "tables": [
+        {"title": "Area table", "number": 1, "unit": "ha", "period": "2023-24", "columns": {3: "net_area_sown"}}]}
+    monkeypatch.setattr(district_tables, "specs", lambda source_id: spec)
+    _, found, _ = district_tables.extract({"media_type": "pdf", "raw": doc.tobytes()}, "SY03", "p")
+    assert ("Beta", "30") in [(o.location_raw, o.value_raw) for o in found]
+    assert district_tables._numbering(["1", "2", "3\u00b2"]) is None

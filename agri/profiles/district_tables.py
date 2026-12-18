@@ -43,7 +43,7 @@ def _is_value(token: str) -> bool:
 
 
 def _numbering(tokens: list[str]) -> list[int] | None:
-    if len(tokens) < 3 or not all(t.isdigit() for t in tokens):
+    if len(tokens) < 3 or not all(t.isdecimal() for t in tokens):    # isdigit() accepts '²', which int() rejects
         return None
     numbers = [int(t) for t in tokens]
     body = numbers[:-1] if numbers[-1] == 1 and numbers[0] != 1 else numbers
@@ -107,7 +107,7 @@ def extract(document: dict, source_id: str, profile_name: str):
                     if len(tokens) == len(columns):          # total row: values only, no serial number
                         serial, values, name = None, tokens, "TOTAL"
                     else:
-                        if not tokens[-1].isdigit():
+                        if not tokens[-1].isdecimal():
                             continue
                         serial, values, name = int(tokens[-1]), tokens[:-1], names.get(int(tokens[-1]))
                     if name is None:
@@ -120,7 +120,7 @@ def extract(document: dict, source_id: str, profile_name: str):
                     if split is None:
                         continue
                     lead, values = tokens[:split], tokens[split:]
-                    serial = int(lead[0]) if lead[0].isdigit() else None
+                    serial = int(lead[0]) if lead[0].isdecimal() else None
                     name = clean(" ".join(lead[1:] if serial is not None else lead))
                     if not name or not any(ch.isalpha() for ch in name):   # any script, not only Latin
                         continue
