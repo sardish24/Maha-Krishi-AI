@@ -287,3 +287,13 @@ def test_forced_build_with_nothing_to_rebuild_from_keeps_the_database(built_db, 
     before = target.read_bytes()
     assert cli.main(["--db", str(target), "build", "--force"]) == 1
     assert target.read_bytes() == before and "manifest" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("raw", ["कल्पित अल्फा जिल्हा", "कल्पित अल्फा जिल्ह्यातील", "जि. कल्पित अल्फा", "कल्पित अल्फा तालुका"])
+def test_marathi_place_words_are_ignored_when_resolving(built_db, raw):
+    from agri.storage import db
+    from agri.tools.location_resolver.core import LocationResolver
+    conn = db.connect(built_db["db"], read_only=True)
+    found = LocationResolver(conn).resolve(raw)
+    conn.close()
+    assert found == {"location_id": "D9001", "match": "alias_stripped"}

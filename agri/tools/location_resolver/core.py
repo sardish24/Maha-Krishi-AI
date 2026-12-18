@@ -10,9 +10,17 @@ import difflib
 import re
 import sqlite3
 
+from ... import config
 from ...core.text import clean, compact, is_missing
 
 _NOISE = re.compile(r"\b(district|dist\.?|jilla|taluka|state|city|\(p\)|\(ut\))\b", re.I)
+
+
+def _strip_noise(text: str) -> str:
+    """Drop words like 'district': English above, local-language whole words from the state profile.
+    (\\b does not work after Devanagari vowel signs, so local words are matched between spaces.)"""
+    local = set(config.state_profile()["language"].get("location_noise_words", []))
+    return " ".join(word for word in _NOISE.sub(" ", text).split() if word not in local)
 
 
 class LocationResolver:
@@ -30,7 +38,7 @@ class LocationResolver:
         key = compact(raw)
         if key in self.aliases:
             return {"location_id": self.aliases[key], "match": "alias"}
-        stripped = compact(_NOISE.sub(" ", clean(raw)))
+        stripped = compact(_strip_noise(clean(raw)))
         if stripped and stripped in self.aliases:
             return {"location_id": self.aliases[stripped], "match": "alias_stripped"}
         candidates = difflib.get_close_matches(stripped or key, list(self.aliases), n=1, cutoff=0.88)

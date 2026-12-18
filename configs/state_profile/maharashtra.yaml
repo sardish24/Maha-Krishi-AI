@@ -47,6 +47,7 @@ language:
   ocr_fallback_languages: hin+eng  # only when language ID says Hindi and `hin` is installed
   keywords:                        # VERIFY(language): page-ranking words, added to the English list
     [उत्पादन, क्षेत्र, उत्पादकता, हेक्टर, टन, पाऊस, पर्जन्य, पीक, पिक, जिल्ह, तालुक, खरीप, रब्बी, क्विंटल, किलो]
+  location_noise_words: [जिल्हा, जिल्ह्यात, जिल्ह्यातील, जिल्ह्याचा, जिल्ह्याची, जिल्ह्याचे, जि., तालुका, तालुक्यात, तालुक्यातील, ता., शहर]   # VERIFY(language)
   unit_aliases:                    # VERIFY(language)
     हेक्टर: ha
     टन: t

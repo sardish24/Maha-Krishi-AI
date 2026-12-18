@@ -32,6 +32,7 @@ language:
   ocr_languages: mar+eng
   ocr_fallback_languages: hin+eng
   keywords: [क्षेत्र, हेक्टर, उत्पादन, जिल्ह]
+  location_noise_words: [जिल्हा, जिल्ह्यातील, जि., तालुका]
   unit_aliases: {हेक्टर: ha, टन: t, मि.मी.: mm}
 prompts:
   state_label: Synthetic State
