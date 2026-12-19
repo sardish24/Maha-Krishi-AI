@@ -2,8 +2,14 @@
 # stays TODO(data). `approved: true` needs `robots_checked: true` and a known licence. NOT ENFORCED at download:
 # the code only reports unapproved sources (docs/03_pending_data_work.md, D-7). Schema: docs/02_migration_map.md §5.
 #
+# Phase 7 (2026-12-19): entries come from docs/06_data_source_catalogue.md, which has the full evidence (tag,
+# availability, OCR need, priority). The ids match the catalogue. Only sources whose data the current code can store
+# are listed here (decision 43); sources that need a new capability (prices, taluka level, advice text, schemes,
+# pests, soil, groundwater) are in the catalogue and in docs/07 only.
+# Nothing here is approved: approval is the user's decision. robots.txt was not read for any source.
+#
 # Entry template:
-#   - id: MH01                       # numbered in the order of the user's source list
+#   - id: MH01                       # numbered as in docs/06_data_source_catalogue.md
 #     name: TODO(data)
 #     publisher: TODO(data)
 #     url: TODO(data)
@@ -21,4 +27,403 @@
 #     status: TODO(data)             # done | partial | pending | superseded | TODO(data)
 #     notes: ""
 
-sources: []   # TODO(data): waiting for the source list
+sources:
+  # --- Administrative reference -------------------------------------------------------------------------------
+  - id: MH08
+    name: District headquarters and town coordinates (role of the Gujarat GJ14 list)
+    publisher: TODO(data)            # no official open list found; a team-compiled list is possible
+    url: TODO(data)
+    data_url: null
+    language: en
+    format: csv
+    access: download
+    license: TODO(data)
+    license_status: team_created
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: spatial_agent, profile: null}
+    ocr_profile: prose
+    schema: []
+    status: TODO(data)
+    notes: "Read by db._seed_locations from input/Maharashtra_Location_Coordinates.csv. Catalogue: not found online (P1)."
+
+  # --- Crop statistics, land use, irrigation ------------------------------------------------------------------
+  - id: MH11
+    name: District-wise area, production and productivity of principal crops (जिल्हानिहाय क्षेत्र, उत्पादन व उत्पादकता)
+    publisher: Commissionerate of Agriculture, Government of Maharashtra, Pune
+    url: https://krishi.maharashtra.gov.in/Site/Common/ViewGr.aspx?Doctype=01ce19af-d065-4817-ac1a-71c1c0f8874d?MenuID=2911
+    data_url: null                   # one PDF per year under https://krishi.maharashtra.gov.in/Site/Upload/GR/
+    language: en
+    format: pdf
+    access: download
+    license: Not stated on the pages read (site terms page not read)
+    license_status: gov_unstated
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: document_agent, profile: null}   # TODO(data): district_tables profile + table_specs entry
+    ocr_profile: table
+    schema: [area, production, yield]
+    status: pending
+    notes: "VERIFIED 2026-12-19. Text layer; '00' ha, '00' tonnes, kg/ha; division subtotal rows; #DIV/0! cells; old district names in 2016-18 files. Years seen: 2005-06, 2010-11, 2012-13, 2015-16, 2016-17, 2017-18, 2025-26, 2026-27 first advance estimate (index page 1 of 6). Advance estimates are revised: decision D-6."
+
+  - id: MH12
+    name: State-level area, production and productivity of principal crops
+    publisher: Commissionerate of Agriculture, Government of Maharashtra, Pune
+    url: https://krishi.maharashtra.gov.in/Site/Common/ViewGr.aspx?Doctype=5c55795d-4857-4d80-a183-278f7a74e030?MenuID=2910
+    data_url: null
+    language: en
+    format: pdf
+    access: download
+    license: Not stated on the pages read
+    license_status: gov_unstated
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: document_agent, profile: null}
+    ocr_profile: table
+    schema: [area, production, yield]
+    status: pending
+    notes: "VERIFIED (index). Seen: 2000-01, 2020-21, 2025-26, 2025-26 third advance estimate, 2026-27 first advance estimate."
+
+  - id: MH13
+    name: Crop sowing report (पीकपेरणी अहवाल)
+    publisher: Commissionerate of Agriculture, Government of Maharashtra
+    url: https://krishi.maharashtra.gov.in/Site/Common/ViewGr.aspx?Doctype=e8bdd10e-d33d-4ea0-865f-140a5284a2bc?MenuID=2906
+    data_url: null
+    language: mixed                  # TODO(data): language not seen
+    format: pdf
+    access: download
+    license: TODO(data)
+    license_status: gov_unstated
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: document_agent, profile: null}
+    ocr_profile: table
+    schema: [area]
+    status: TODO(data)
+    notes: "LISTED (menu link only; contents not seen). Language and format to confirm."
+
+  - id: MH15
+    name: Land use classification (भूमि उपयोग वर्गीकरण)
+    publisher: Commissionerate of Agriculture, Government of Maharashtra
+    url: https://krishi.maharashtra.gov.in/Site/Common/ViewGr.aspx?Doctype=ed92df94-b405-46a1-9078-5896b5c87b51?MenuID=2953
+    data_url: null
+    language: mixed                  # TODO(data): language not seen
+    format: pdf
+    access: download
+    license: TODO(data)
+    license_status: gov_unstated
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: document_agent, profile: null}
+    ocr_profile: table
+    schema: [geographical_area, reporting_area, forest_area, land_not_available, other_uncultivated_land, fallow_land, net_area_sown, area_sown_more_than_once, gross_cropped_area]
+    status: TODO(data)
+    notes: "LISTED (menu link only). P1 for land-use questions."
+
+  - id: MH16
+    name: Agriculture Census and Input Survey, Maharashtra district tables
+    publisher: TODO(data)
+    url: TODO(data)
+    data_url: null
+    language: en
+    format: pdf
+    access: download
+    license: TODO(data)
+    license_status: gov_unstated
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: document_agent, profile: null}
+    ocr_profile: table
+    schema: [fertilizer_consumption, gross_irrigated_area, net_irrigated_area, canal_irrigated_area, well_irrigated_area, other_source_irrigated_area]
+    status: TODO(data)
+    notes: "Official portal not reached; request (docs/07). Fills variables that were empty in Gujarat."
+
+  - id: MH17
+    name: ICRISAT District Level Data / VDSA meso data (Maharashtra)
+    publisher: ICRISAT
+    url: https://vdsa.icrisat.org/vdsa-mesodoc.aspx
+    data_url: null
+    language: en
+    format: xlsx
+    access: download
+    license: "@ICRISAT. All Rights Reserved (page footer); login required"
+    license_status: restricted
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: tabular_agent, profile: null}
+    ocr_profile: table
+    schema: [area, production, yield]
+    status: TODO(data)
+    notes: "Apportioned to 1966 district boundaries: values must carry a qualifier and must not be mixed with current districts."
+
+  - id: MH19
+    name: e-Peek Pahani digital crop survey, aggregated crop-wise sown area
+    publisher: TODO(data)            # Revenue Department / Settlement Commissioner (to confirm)
+    url: TODO(data)
+    data_url: null
+    language: mixed                  # TODO(data): language not seen
+    format: csv
+    access: download
+    license: TODO(data)
+    license_status: gov_unstated
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: tabular_agent, profile: null}
+    ocr_profile: table
+    schema: [area]
+    status: TODO(data)
+    notes: "Request aggregated figures only (district/taluka/circle by crop and season); never farmer-level or 7/12 records. Sub-district levels need a new location level."
+
+  - id: MH20
+    name: MahaAGRITECH satellite crop area estimates
+    publisher: Maharashtra Remote Sensing Applications Centre (MRSAC)
+    url: https://mrsac.gov.in/MRSAC/flipbook/project/mahaagritech
+    data_url: null
+    language: en
+    format: pdf
+    access: download
+    license: TODO(data)
+    license_status: gov_unstated
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: document_agent, profile: null}
+    ocr_profile: table
+    schema: [area]
+    status: TODO(data)
+    notes: "LISTED (site timed out). Remote-sensing area, like Gujarat GJ08: store with a data-origin qualifier."
+
+  - id: MH21
+    name: Economic Survey of Maharashtra (English 2025-26; Marathi 2024-25)
+    publisher: Directorate of Economics and Statistics, Planning Department, Government of Maharashtra
+    url: https://mls.org.in/PDF2026/budjet/ESM_25_26_Eng%20Book.pdf
+    data_url: null
+    language: mixed
+    format: pdf
+    access: download
+    license: TODO(data)
+    license_status: gov_unstated
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: document_agent, profile: null}
+    ocr_profile: table
+    schema: [area, production, rainfall, net_area_sown, gross_cropped_area, net_irrigated_area, milk_production, livestock_count]
+    status: TODO(data)
+    notes: "LISTED (file over 10 MB, not read). Hosted on mls.org.in; check for an official DES copy."
+
+  - id: MH22
+    name: District socio-economic review / abstract (one per district)
+    publisher: TODO(data)            # DES Maharashtra / district statistical offices (UNCHECKED)
+    url: TODO(data)
+    data_url: null
+    language: mixed                  # TODO(data): language not seen
+    format: pdf
+    access: download
+    license: TODO(data)
+    license_status: gov_unstated
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: document_agent, profile: null}
+    ocr_profile: table
+    schema: [net_area_sown, gross_cropped_area, net_irrigated_area, livestock_count, market_committees, cold_storage_count]
+    status: TODO(data)
+    notes: "UNCHECKED. The Gujarat GJ10 slot (district profile tables)."
+
+  - id: MH25
+    name: MSAMB Annual Report 2023-24
+    publisher: Maharashtra State Agricultural Marketing Board, Pune
+    url: https://www.msamb.com/Documents/AR_2023_24_English.pdf
+    data_url: https://www.msamb.com/Documents/AR_2023_24_English.pdf
+    language: en
+    format: pdf
+    access: download
+    license: Not stated
+    license_status: gov_unstated
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: document_agent, profile: null}
+    ocr_profile: table
+    schema: [market_committees, main_market_yards, sub_market_yards]
+    status: TODO(data)
+    notes: "VERIFIED (41 pages, text layer). District market tables not yet checked."
+
+  # --- Weather ------------------------------------------------------------------------------------------------
+  - id: MH34
+    name: IMD daily district rainfall, Maharashtra and Goa (actual, normal, departure)
+    publisher: India Meteorological Department, Regional Meteorological Centre Mumbai
+    url: https://mausam.imd.gov.in/mumbai/
+    data_url: https://mausam.imd.gov.in/mumbai/mcdata/Daily.pdf
+    language: en
+    format: pdf
+    access: download
+    license: Not stated (site footer © Regional Met Centre Mumbai)
+    license_status: gov_unstated
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: web_api_agent, profile: null}   # TODO(data): a parser for this layout (GJ09 slot)
+    ocr_profile: table
+    schema: [rainfall, rainfall_normal, rainfall_departure]
+    status: pending
+    notes: "VERIFIED 2026-12-19. Current day only; districts grouped by IMD subdivision; includes North/South Goa (rejected as out of state); new district names (AHILYANAGAR, CHH. SAMBHAJINAGAR, DHARASHIV)."
+
+  - id: MH35
+    name: IMD weekly, monthly and seasonal district rainfall
+    publisher: India Meteorological Department, Regional Meteorological Centre Mumbai
+    url: https://mausam.imd.gov.in/mumbai/
+    data_url: https://mausam.imd.gov.in/mumbai/mcdata/Seasonal.pdf
+    language: en
+    format: pdf
+    access: download
+    license: Not stated
+    license_status: gov_unstated
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: web_api_agent, profile: null}
+    ocr_profile: table
+    schema: [rainfall, rainfall_normal, rainfall_departure]
+    status: TODO(data)
+    notes: "LISTED (search results; also Weekly-rain.pdf and Monthly.pdf). Same parser as MH34 if the layout matches."
+
+  - id: MH39
+    name: District agromet advisory bulletins (Gramin Krishi Mausam Sewa)
+    publisher: Agromet field units at the agricultural universities (e.g. AMFU Kolhapur, hosted by MPKV)
+    url: https://mpkv.ac.in/Uploads/Weather/Satara_English_23.06.2026_20260624121238.pdf
+    data_url: null
+    language: en
+    format: pdf
+    access: download
+    license: Not stated
+    license_status: gov_unstated
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: document_agent, profile: null}
+    ocr_profile: table
+    schema: [rainfall, temperature_max, temperature_min]
+    status: TODO(data)
+    notes: "VERIFIED (one bulletin). Only the observed last-week weather fits existing variables; forecasts and advice need a new capability."
+
+  - id: MH42
+    name: Open-Meteo historical weather (ERA5 daily)
+    publisher: Open-Meteo (data from ECMWF ERA5)
+    url: https://open-meteo.com/en/docs/historical-weather-api
+    data_url: https://archive-api.open-meteo.com/v1/archive
+    language: en
+    format: json
+    access: api
+    license: "CC BY 4.0 (data); free API tier for non-commercial use only (https://open-meteo.com/en/terms)"
+    license_status: open
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: web_api_agent, profile: open_meteo_daily}
+    ocr_profile: prose
+    schema: [rainfall, temperature_max, temperature_min, wind_speed_max, solar_radiation, et0]
+    status: pending
+    notes: "VERIFIED (terms). Works with the existing profile once MH08 coordinates exist; set source_roles.weather_api."
+
+  # --- Markets, water, allied -----------------------------------------------------------------------------------
+  - id: MH47
+    name: Today's reservoir storage (आजचा पाणीसाठा) and dam list
+    publisher: Water Resources Department, Government of Maharashtra
+    url: https://wrd.maharashtra.gov.in/
+    data_url: null
+    language: mixed
+    format: pdf
+    access: download
+    license: TODO(data)              # copyright policy page not read
+    license_status: gov_unstated
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: document_agent, profile: null}
+    ocr_profile: table
+    schema: [dam_count, dam_storage_capacity]
+    status: TODO(data)
+    notes: "VERIFIED (home page and links). Live storage needs a new variable; only dam count and capacity fit today."
+
+  - id: MH58
+    name: Variety release lists with yields (MPKV, PDKV, VNMKV, DBSKKV)
+    publisher: State agricultural universities of Maharashtra
+    url: TODO(data)
+    data_url: null
+    language: en
+    format: pdf
+    access: download
+    license: TODO(data)
+    license_status: gov_unstated
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: document_agent, profile: null}
+    ocr_profile: table
+    schema: [grain_yield, seed_yield, fruit_yield, pod_yield, oil_yield]
+    status: TODO(data)
+    notes: "The Gujarat GJ06/GJ07 slot. Yields need a period and a recommended area to be useful (silent gap 2 in docs/05)."
+
+  - id: MH68
+    name: 20th Livestock Census (2019), district tables
+    publisher: Department of Animal Husbandry and Dairying; Commissionerate of Animal Husbandry, Maharashtra
+    url: https://dahd.gov.in/schemes/programmes/animal-husbandry-statistics
+    data_url: null
+    language: en
+    format: pdf
+    access: download
+    license: TODO(data)
+    license_status: gov_unstated
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: document_agent, profile: null}
+    ocr_profile: table
+    schema: [livestock_count]
+    status: TODO(data)
+    notes: "LISTED (HTTP 403 to scripts)."
+
+  - id: MH69
+    name: District-wise total milk production, Maharashtra, 2016-17 to 2020-21
+    publisher: data.gov.in (OGD)
+    url: https://www.data.gov.in/resource/district-wise-total-milk-production-000-mt-maharashtra-2016-17-2020-21
+    data_url: null
+    language: en
+    format: csv
+    access: api
+    license: TODO(data)              # GODL expected; not seen (HTTP 403)
+    license_status: gov_unstated
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: tabular_agent, profile: null}
+    ocr_profile: table
+    schema: [milk_production]
+    status: TODO(data)
+    notes: "LISTED (HTTP 403). Needs DATA_GOV_IN_API_KEY."
+
+  - id: MH70
+    name: District horticulture area and production
+    publisher: TODO(data)            # Directorate of Horticulture, Maharashtra (UNCHECKED)
+    url: TODO(data)
+    data_url: null
+    language: mixed                  # TODO(data): language not seen
+    format: pdf
+    access: download
+    license: TODO(data)
+    license_status: gov_unstated
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: document_agent, profile: null}
+    ocr_profile: table
+    schema: [area, production, yield]
+    status: TODO(data)
+    notes: "Request. Fruit crops must first be added to configs/crops.yaml or they are rejected."
+
+  - id: MH71
+    name: Cold storages by district (number and capacity)
+    publisher: TODO(data)
+    url: TODO(data)
+    data_url: null
+    language: mixed                  # TODO(data): language not seen
+    format: pdf
+    access: download
+    license: TODO(data)
+    license_status: gov_unstated
+    robots_checked: false
+    approved: false
+    ingest_adapter: {agent: document_agent, profile: null}
+    ocr_profile: table
+    schema: [cold_storage_count, cold_storage_capacity]
+    status: TODO(data)
+    notes: "UNCHECKED; request."
