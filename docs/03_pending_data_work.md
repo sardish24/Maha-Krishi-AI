@@ -4,6 +4,14 @@ Checklist for plugging real Maharashtra sources into the system, in order. Nothi
 repository holds no Maharashtra data. Fill values only from official or supplied material; never from memory.
 `python run.py status` lists the state-profile values still unfilled.
 
+**Phase 7 (2026-12-19):** what the system needs and where to get it:
+- `docs/05_data_coverage_matrix.md`: every table, variable and module against its sources; silent gaps.
+- `docs/06_data_source_catalogue.md`: 70 Maharashtra sources (MH01-MH72) and 12 general ones, with tags, URLs,
+  availability, OCR need, priority and adapter. IDs below refer to it.
+- `docs/07_authority_request_checklist.md`: what to ask each authority, and letter templates.
+- `docs/08_test_set_plan.md`: the question set and the two harness additions it needs (H1, H2).
+- `data/sources/maharashtra_sources.yaml` now holds 22 entries (all `approved: false`).
+
 ## 0. Decisions to take first
 
 - [ ] **D-7. Should the software itself block unapproved downloads?** `approved: false` in the source manifest is
@@ -20,7 +28,16 @@ repository holds no Maharashtra data. Fill values only from official or supplied
 - [ ] **D-5. Re-ingesting the same file with a better reading** keeps the old stored page text, so new facts may not
   trace to it. Options: replace the text (older facts may stop tracing) or version it (schema change).
 
-D-2, D-3 and D-4 need real files or a chosen model; they appear in the steps below.
+- [ ] **D-8. Devanagari text layers with wrong vowel-sign order (found in Phase 7, 06 finding F2).** IMD's Marathi
+  agromet bulletin and climate statement extract as Unicode Devanagari but with matras out of order ("ववभाग" for
+  "विभाग"). The garbled-text check (decision 18) looks only for letters of another script, so such pages are
+  trusted. Options: add a Devanagari ordering check to the text-layer quality score; OCR every Devanagari page;
+  or request the Word originals (07 §7.3). Decide before ingesting Marathi PDFs.
+- [ ] **D-9. New capabilities (06, "Code support today: new").** Price variables, a taluka/circle location level,
+  and a store for advice and scheme text with dates and status. Data is being requested for them anyway (07).
+
+D-2, D-3 and D-4 need real files or a chosen model; they appear in the steps below. **D-6 is now P1:** the district
+statistics (MH11) publish advance and final estimates for the same year (06 finding F5).
 
 ## 1. Install the parts that were never run
 
@@ -30,6 +47,10 @@ D-2, D-3 and D-4 need real files or a chosen model; they appear in the steps bel
 - [ ] `python run.py status` after the first ingest: the OCR line should report the language packs as found.
 
 ## 2. Official reference data
+
+Sources for each row: 06 §T1 (MH01 LGD, MH03 talukas, MH05 renames, MH06 IMD subdivisions, MH07 zones, MH08
+coordinates, MH09 boundaries, MH10 Marathi words). The `LGD` entry in `configs/sources.yaml` still has `url: TODO(data)`:
+use https://lgdirectory.gov.in/downloadDirectory.do (06, MH01) once the download is approved.
 
 | Done | What | Where | Format |
 |---|---|---|---|

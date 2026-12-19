@@ -1,7 +1,8 @@
 # Progress
 
 ## Current phase
-Phase 6 (Final report and handoff): complete. Tag `v1-refined`. All phases done.
+Phase 7 (Data source requirements and availability research, Maharashtra): complete, on branch `Ishaan`
+(local commits, not pushed). Phase 6 handoff is tag `v1-refined`.
 
 ## Done
 - Phase 0: reference cloned to `../reference/AI-Agriculture-Gujarat/` (commit `fdde3e7`, still clean); repo initialized.
@@ -26,6 +27,13 @@ Phase 6 (Final report and handoff): complete. Tag `v1-refined`. All phases done.
   Stopping rule met. Final: 248 passed, 2 skipped, 98% branch coverage; ruff and mypy clean. Decisions 37-40.
 - Phase 6: `docs/04_final_report.md`, `docs/03_pending_data_work.md` (ordered checklist). Found: download approval
   is not enforced (L82, D-7). Decision 41.
+- Phase 7 (read-only research, nothing downloaded): `docs/05_data_coverage_matrix.md` (what the code needs, silent
+  gaps), `docs/06_data_source_catalogue.md` (MH01-MH72 and G1-G12: 82 sources, 35 VERIFIED / 38 LISTED / 9
+  UNCHECKED; download and API proposals in Appendix A; spot-check of 15 VERIFIED entries in Appendix B, all held),
+  `docs/07_authority_request_checklist.md` (every request item with Priority and Code support; land records
+  aggregated only; English and Marathi letter templates), `docs/08_test_set_plan.md` (300 questions, 40 traps).
+  `data/sources/maharashtra_sources.yaml`: 22 entries, none approved. Pending-work D-8, D-9 added. Decisions 42-44.
+  Tests unchanged: 248 passed, 2 skipped.
 
 ## Not verified
 - Real OCR recognition (Marathi or English): Tesseract is not installed.
@@ -34,12 +42,18 @@ Phase 6 (Final report and handoff): complete. Tag `v1-refined`. All phases done.
 - Marathi UI strings (`agri/i18n/mr.yaml`) are marked VERIFY(language).
 
 ## Next
-Supply data: `docs/03_pending_data_work.md`, starting with decision D-7, installation and official reference files.
+Approve (or not) the download proposals in 06 Appendix A, send the requests in 07, then supply data following
+`docs/03_pending_data_work.md`.
 
 ## Open questions (for the user)
-- D-7 (block unapproved downloads?), D-1 (answer checking), D-6 (revised figures), D-5; D-2 to D-4 need real files.
+- D-6 (revised figures; now P1, advance estimates are revised), D-7 (block unapproved downloads?), D-8 (Devanagari
+  text layers come out in the wrong order), D-9 (new capabilities: prices, taluka level, advice text), D-1, D-5;
+  D-2 to D-4 need real files.
+- Which manifest entries to approve; a data.gov.in API key; the boundary licence conflict (06, MH09);
+  review of the Marathi letter template (07 §20).
 - Approval to download Tesseract 5 + language data, Noto Sans Devanagari and `qwen2.5:7b` (not given).
 - No Maharashtra sources yet. The user reads Marathi and will check the Marathi strings when sources arrive.
 
 ## Current git commit
-See `git log -1` (tag `v1-refined`); Phase 4 is tag `baseline`.
+See `git log -1` on branch `Ishaan` (Phase 7 commits are local only); tag `v1-refined` is Phase 6, `baseline`
+is Phase 4.

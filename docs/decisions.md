@@ -43,3 +43,6 @@
 | 39 | 5 | Stage 5b stopped after iteration 7: iterations 6 and 7 found no new Critical/High/Medium. | Stopping rule of the brief; cap was 8. |
 | 40 | 5 | Development tools pinned in requirements-dev.txt. | Before/after lint and type counts must be comparable. |
 | 41 | 6 | Download approval not enforced in code: recorded as D-7 and the false header comment corrected; behaviour unchanged. | Blocking downloads changes the interface's behaviour and is the user's choice. |
+| 42 | 7 | Each source gets a Priority (P1-P3, judged by farmers' questions) and a separate "Code support today" field; sources that need new capabilities are still catalogued and requested. | The user decides on code work separately; data value should not depend on today's schema. |
+| 43 | 7 | The manifest lists only sources whose data the current code can store; the rest stay in docs 06 and 07. | `run.py build` reads the manifest; entries it cannot store would mislead. |
+| 44 | 7 | Source tags: VERIFIED = page opened and seen; LISTED = search result only (including fetch failures); UNCHECKED = general knowledge. | No source, URL or licence is stated as fact without saying how it was seen. |

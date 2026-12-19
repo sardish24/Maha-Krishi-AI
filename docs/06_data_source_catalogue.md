@@ -250,6 +250,28 @@ Tags over all 82 rows: 35 VERIFIED, 38 LISTED, 9 UNCHECKED (before the spot-chec
 4. A data.gov.in API key (`DATA_GOV_IN_API_KEY`) for MH27, MH62, MH65, MH69: all return 403 to scripts.
 5. Open-Meteo requests for HQ points once MH08 exists (free tier, non-commercial use only).
 
-## Appendix B: spot-check of VERIFIED entries
+## Appendix B: spot-check of VERIFIED entries (19 December 2026)
 
-(Filled after re-opening; see the end of Phase 7.)
+15 VERIFIED entries were opened again and the stated contents checked. **All held; nothing was downgraded.**
+
+| ID | Checked | Result |
+|---|---|---|
+| MH01 | district/sub-district/village options, XLS format, CAPTCHA | held |
+| MH03 | Devanagari taluka names and Census 2011 codes | held; the licence line was seen only in a summary of the page end (already noted) |
+| MH04 | Census 2011 Administrative Atlas, Maharashtra | held (Volume II) |
+| MH09 | licence sentence on the page | held: "Creative Commons Attribution 2.5 India" (README conflict stays) |
+| MH11 | 2025-26 and 2026-27 first advance estimate files listed | held |
+| MH12 | state APY 2025-26 listed | held |
+| MH42 | free tier non-commercial; CC BY 4.0 | held; wording: free tier "You accept to the CC-BY 4.0 licence", the data-licence sentence sits under the paid tier |
+| MH45 | groundwater level section and observation-well PDFs | held (3698 wells, DWLR NHP 351, DWLR Atal 1133) |
+| MH47 | "आजचा पाणीसाठा" link | held |
+| MH49 | banned/refused/restricted list and date | held: as on 31.10.2026 |
+| MH53 | Recommended Technologies 2017-2021, nothing later | held |
+| MH56 | project districts | held: 21 |
+| MH61 | farmer scheme list (NFSM, Birsa Munda Krishi Kranti, MIDH) | held |
+| MH65 | AIKosh licence | held: "Open Government License, India" |
+| MH66 | licence on the dataset card | held: none shown |
+
+Also read directly from fetched copies with PyMuPDF (first pass): MH11 (2005-06, 2016-17, 2017-18 files), MH25,
+MH34, MH36, MH38, MH39, MH40, MH50, MH56 (PIP). Tags after the spot-check: unchanged (35 VERIFIED, 38 LISTED,
+9 UNCHECKED).

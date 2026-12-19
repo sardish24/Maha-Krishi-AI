@@ -48,3 +48,6 @@ adapters/
 .mypy_cache/
 .ruff_cache/
 .coverage
+
+# Personal Claude Code settings
+.claude/settings.local.json
