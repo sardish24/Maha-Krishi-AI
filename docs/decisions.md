@@ -46,3 +46,28 @@
 | 42 | 7 | Each source gets a Priority (P1-P3, judged by farmers' questions) and a separate "Code support today" field; sources that need new capabilities are still catalogued and requested. | The user decides on code work separately; data value should not depend on today's schema. |
 | 43 | 7 | The manifest lists only sources whose data the current code can store; the rest stay in docs 06 and 07. | `run.py build` reads the manifest; entries it cannot store would mislead. |
 | 44 | 7 | Source tags: VERIFIED = page opened and seen; LISTED = search result only (including fetch failures); UNCHECKED = general knowledge. | No source, URL or licence is stated as fact without saying how it was seen. |
+| 45 | 8 | v2 is additive: new modules, tables and nullable columns through a `PRAGMA user_version` migration runner; `facts`, `ask` and `location_aliases` keep their v1 behaviour. | The user requires the v1 tests to pass at every step. |
+| 46 | 8 | New document, page and location fields go into side tables (`doc_meta`, `page_quality`, `location_extra`, `location_names`). | `save_document`, `_seed_locations` and the alias insert use positional `VALUES (?,...)`, so a new column would break them. |
+| 47 | 8 | Forecasts are stored in a `forecasts` table, never in `observations`; answers read feeds from the cache only, and the network is never called while answering. | A forecast is not a published fact; a slow or down feed must not block an answer. |
+| 48 | 8 | FTS5 index uses `unicode61 categories 'L* N* Co M*' remove_diacritics 0`. | Tested in memory on SQLite 3.45.3: the default tokenizer splits Marathi words at vowel signs (doc 11 §3). |
+| 49 | 8 | Rules and templates before the model: code renders numbers, names, citations, language and refusals; the model plans and optionally summarises. | The local model is weak, and Qwen2.5 does not name Marathi among its languages (VERIFIED absence). |
+| 50 | 8 | No dose is ever generated, converted or translated; a dose is shown only inside a verbatim quote from an approved, current document naming a registered, non-banned product. | Safety; doc 13 §5. |
+
+## Open decisions (Phase 8)
+
+Each has options and a recommendation. None blocks the design. The roadmap step that needs each answer is given.
+
+| Id | Question | Options | Recommendation | Needed by |
+|---|---|---|---|---|
+| V-1 | How does v2 reach users? | (a) new `run.py answer` command, `ask` unchanged; (b) replace `ask` | (a); make `answer` the documented default only after the R11 gate | R6 |
+| V-2 | Retrieval method | (a) FTS5 + glossary only; (b) embeddings only; (c) hybrid | (a) as the MVL behind a `Retriever` interface; compare (c) with bge-m3 via Ollama and multilingual-e5-small / IndicSBERT in R10, and adopt only if hit@5 gains ≥ 0.05 (doc 15) | R5, R10 |
+| V-3 | Second index for romanised or OCR-noisy text | (a) none; (b) FTS5 trigram index | (a) first; add (b) only if the romanised eval block (Q10) misses its threshold | R10 |
+| V-4 | Thresholds for "fairly accurate" | doc 15 §4 values; stricter; looser | doc 15 §4 values as targets, revisited after the first live run with recorded reasons | R11 |
+| V-5 | D-6: advance and final estimates | (a) keep the latest only; (b) keep all stages and mark the current one | (b): append `estimate_stage` to `fact_key` only when set (v1 keys unchanged), set `superseded_by`, answer with the current stage unless asked | R2 |
+| V-6 | Model-based language ID and transliteration | IndicLID (MIT, 1.4 GB full), fastText lid.176 (CC BY-SA 3.0), IndicXlit (MIT, ~11M); or rules only | rules and glossary in the MVL; revisit after Q8 and Q10 live results; fastText needs a share-alike licence check first | R10 |
+| V-7 | Reply form for romanised Marathi and Hindi questions; digit style | romanised: Devanagari or romanised; Hindi: Marathi or Hindi; digits: ASCII or Devanagari | romanised → Devanagari Marathi; Hindi → Marathi with a note; digits ASCII by default (setting), user to confirm as the Marathi reviewer | R4 |
+| V-8 | Price source | (a) MSAMB daily prices (terms not read); (b) data.gov.in API (key needed, GODL UNCHECKED); (c) manual CSV import only | (c) now; then (b) once a key is obtained and terms are read; (a) after its terms are checked | R8, R9 |
+| V-9 | Pesticide scope | (a) registered and banned lists only; (b) also crop-wise label claims | (a) in the MVL; check whether CIB&RC label claims are published in usable form (UNCHECKED) before (b) | R7, R9 |
+| V-10 | Licence stance | keep v2 academic and non-commercial; or plan for commercial use | non-commercial: Open-Meteo's free tier is non-commercial only (VERIFIED), and Sarvam-1 has a non-commercial licence (VERIFIED); any other use needs a fresh review | R8 |
+| V-11 | When to move to a stronger model | proposed triggers in doc 09 §7; options: larger local model, hosted API | keep qwen2.5:7b; switch only if a trigger fires on the live eval; a hosted API needs a privacy and cost decision | R11 |
+| V-12 | Model summary under quotes and values | off; on | off by default; turn on after the support check passes Q3 and Q11 on the live set | R11 |
