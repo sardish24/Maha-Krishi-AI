@@ -1,0 +1,19 @@
+docs/07_authority_request_checklist.md
+  s_9344a73bc7ca2a::t_e11950e550ca0e 1-288
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cdc79e4585b8cb0288af27ace3ab70cda60d5a08",
+  "prompts": {},
+  "sessions": {
+    "s_9344a73bc7ca2a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7bef366e-6331-49cc-aced-b6646c46b250",
+        "model": "unknown"
+      },
+      "human_author": "Kaizer-sardish <f20240563@pilani.bits-pilani.ac.in>"
+    }
+  }
+}
