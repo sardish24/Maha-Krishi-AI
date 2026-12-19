@@ -1,0 +1,19 @@
+docs/05_data_coverage_matrix.md
+  s_9344a73bc7ca2a::t_ab614784eaf3ab 1-164
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7d21ca303b7b36e95d28621c2a5355a38d7462f4",
+  "prompts": {},
+  "sessions": {
+    "s_9344a73bc7ca2a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7bef366e-6331-49cc-aced-b6646c46b250",
+        "model": "unknown"
+      },
+      "human_author": "Kaizer-sardish <f20240563@pilani.bits-pilani.ac.in>"
+    }
+  }
+}
